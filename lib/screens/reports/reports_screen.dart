@@ -15,10 +15,8 @@ class ReportsScreen extends StatefulWidget {
     required this.heightCm,
     required this.distanceUnit,
   });
-
   final double heightCm;
   final DistanceUnit distanceUnit;
-
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
 }
@@ -27,7 +25,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   final _repository = ActivityRepository();
   final _dataService = ReportDataService();
   final _exportService = ReportExportService();
-
   ReportPeriod _period = ReportPeriod.daily;
   DateTime _selectedDate = DateTime.now();
   ReportRange? _customRange;
@@ -36,7 +33,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String? _error;
   int _selectedBar = -1;
   bool _exporting = false;
-
   @override
   void initState() {
     super.initState();
@@ -66,23 +62,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   ReportRange get _range =>
       _dataService.rangeFor(_period, _selectedDate, customRange: _customRange);
-
   ReportSummary get _summary =>
       _dataService.summarize(_records, _range, widget.heightCm);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       body: SafeArea(
         child: _loading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+            ? Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.primaryOf(context),
+                ),
               )
             : _error != null
             ? _ErrorState(message: _error!, onRetry: _load)
             : RefreshIndicator(
-                color: AppColors.primary,
+                color: AppColors.primaryOf(context),
                 onRefresh: _load,
                 child: CustomScrollView(
                   slivers: [
@@ -306,7 +302,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: Theme.of(context).colorScheme
-              .copyWith(primary: AppColors.primary),
+              .copyWith(primary: AppColors.primaryOf(context)),
         ),
         child: child!,
       ),
@@ -398,7 +394,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   String _shortDate(DateTime date) => '${date.month}/${date.day}/${date.year}';
-
   DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 }
 
@@ -408,11 +403,9 @@ class _ReportsHeader extends StatelessWidget {
     required this.onCalendar,
     required this.onExport,
   });
-
   final String dateLabel;
   final VoidCallback onCalendar;
   final VoidCallback onExport;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -422,25 +415,28 @@ class _ReportsHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Activity Reports',
                 style: TextStyle(
-                  color: AppColors.text,
+                  color: AppColors.textOf(context),
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 5),
-              const Text(
+              Text(
                 'Track your walking progress',
-                style: TextStyle(color: AppColors.secondaryText, fontSize: 14),
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 10),
               Text(
                 dateLabel,
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: AppColors.primaryOf(context),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -452,13 +448,13 @@ class _ReportsHeader extends StatelessWidget {
           onPressed: onCalendar,
           tooltip: 'Select date range',
           icon: const Icon(Icons.calendar_month_rounded),
-          color: AppColors.primary,
+          color: AppColors.primaryOf(context),
         ),
         IconButton(
           onPressed: onExport,
           tooltip: 'Export report',
           icon: const Icon(Icons.ios_share_rounded),
-          color: AppColors.primary,
+          color: AppColors.primaryOf(context),
         ),
       ],
     );
@@ -467,16 +463,14 @@ class _ReportsHeader extends StatelessWidget {
 
 class _PeriodSelector extends StatelessWidget {
   const _PeriodSelector({required this.selected, required this.onSelected});
-
   final ReportPeriod selected;
   final ValueChanged<ReportPeriod> onSelected;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -492,13 +486,17 @@ class _PeriodSelector extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: active ? AppColors.card : Colors.transparent,
+                  color: active
+                      ? AppColors.cardOf(context)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: active ? AppColors.primary : AppColors.secondaryText,
+                    color: active
+                        ? AppColors.primaryOf(context)
+                        : AppColors.secondaryTextOf(context),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -518,12 +516,10 @@ class _PeriodNavigation extends StatelessWidget {
     required this.onNext,
     required this.canNext,
   });
-
   final String label;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final bool canNext;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -531,14 +527,14 @@ class _PeriodNavigation extends StatelessWidget {
         IconButton(
           onPressed: onPrevious,
           icon: const Icon(Icons.chevron_left_rounded),
-          color: AppColors.primary,
+          color: AppColors.primaryOf(context),
         ),
         Expanded(
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -546,7 +542,7 @@ class _PeriodNavigation extends StatelessWidget {
         IconButton(
           onPressed: canNext ? onNext : null,
           icon: const Icon(Icons.chevron_right_rounded),
-          color: AppColors.primary,
+          color: AppColors.primaryOf(context),
         ),
       ],
     );
@@ -555,9 +551,7 @@ class _PeriodNavigation extends StatelessWidget {
 
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.summary});
-
   final ReportSummary summary;
-
   @override
   Widget build(BuildContext context) {
     final goal = summary.records.isEmpty ? 8000 : summary.records.last.goal;
@@ -567,11 +561,11 @@ class _SummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.07),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.07),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -579,10 +573,10 @@ class _SummaryCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Total Steps',
             style: TextStyle(
-              color: AppColors.secondaryText,
+              color: AppColors.secondaryTextOf(context),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -590,8 +584,8 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             _number(summary.steps),
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontSize: 38,
               fontWeight: FontWeight.w800,
               letterSpacing: -1,
@@ -602,8 +596,8 @@ class _SummaryCard extends StatelessWidget {
             summary.records.isEmpty
                 ? 'No activity recorded for this period'
                 : '${summary.averageSteps} average steps per recorded day',
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 12,
             ),
           ),
@@ -611,8 +605,8 @@ class _SummaryCard extends StatelessWidget {
           if (summary.records.isNotEmpty)
             Text(
               'Daily Goal: ${_number(summary.records.last.goal)} steps',
-              style: const TextStyle(
-                color: AppColors.secondaryText,
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
                 fontSize: 12,
               ),
             ),
@@ -622,8 +616,8 @@ class _SummaryCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 9,
-              backgroundColor: AppColors.secondary,
-              color: AppColors.primary,
+              backgroundColor: AppColors.secondaryOf(context),
+              color: AppColors.primaryOf(context),
             ),
           ),
           const SizedBox(height: 12),
@@ -632,15 +626,15 @@ class _SummaryCard extends StatelessWidget {
             children: [
               Text(
                 '${summary.completedDays} goals completed',
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
                   fontSize: 12,
                 ),
               ),
               Text(
                 '${(progress * 100).round()}%',
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -663,7 +657,6 @@ class _ActivityGraph extends StatelessWidget {
     required this.heightCm,
     required this.distanceUnit,
   });
-
   final ReportPeriod period;
   final DateTime selectedDate;
   final ReportRange range;
@@ -672,7 +665,6 @@ class _ActivityGraph extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final double heightCm;
   final DistanceUnit distanceUnit;
-
   @override
   Widget build(BuildContext context) {
     final points = _points();
@@ -682,11 +674,11 @@ class _ActivityGraph extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.05),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.05),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -695,18 +687,21 @@ class _ActivityGraph extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Activity Graph',
             style: TextStyle(
-              color: AppColors.text,
+              color: AppColors.textOf(context),
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Tap a bar for details',
-            style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: 18),
           if (points.isEmpty)
@@ -729,6 +724,8 @@ class _ActivityGraph extends StatelessWidget {
                   painter: _BarChartPainter(
                     points: points,
                     selectedIndex: selectedIndex,
+                    secondaryColor: AppColors.secondaryOf(context),
+                    labelColor: AppColors.secondaryTextOf(context),
                   ),
                   size: Size.infinite,
                 ),
@@ -771,7 +768,6 @@ class _ActivityGraph extends StatelessWidget {
           .toList()
         ..sort((a, b) => a.label.compareTo(b.label));
     }
-
     final points = <_ChartPoint>[];
     var date = range.start;
     while (!date.isAfter(range.end)) {
@@ -804,7 +800,6 @@ class _ChartPoint {
     required this.steps,
     required this.goal,
   });
-
   final String label;
   final DateTime date;
   final int steps;
@@ -812,11 +807,16 @@ class _ChartPoint {
 }
 
 class _BarChartPainter extends CustomPainter {
-  _BarChartPainter({required this.points, required this.selectedIndex});
-
+  _BarChartPainter({
+    required this.points,
+    required this.selectedIndex,
+    required this.secondaryColor,
+    required this.labelColor,
+  });
   final List<_ChartPoint> points;
   final int selectedIndex;
-
+  final Color secondaryColor;
+  final Color labelColor;
   @override
   void paint(Canvas canvas, Size size) {
     final maxValue = points.fold<int>(
@@ -838,13 +838,12 @@ class _BarChartPainter extends CustomPainter {
       );
       canvas.drawRRect(
         rect,
-        Paint()
-          ..color = selectedIndex == i ? AppColors.accent : AppColors.secondary,
+        Paint()..color = selectedIndex == i ? AppColors.accent : secondaryColor,
       );
       textPainter
         ..text = TextSpan(
           text: point.label,
-          style: const TextStyle(color: AppColors.secondaryText, fontSize: 9),
+          style: TextStyle(color: labelColor, fontSize: 9),
         )
         ..layout();
       textPainter.paint(
@@ -857,7 +856,9 @@ class _BarChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BarChartPainter oldDelegate) =>
       oldDelegate.points != points ||
-      oldDelegate.selectedIndex != selectedIndex;
+      oldDelegate.selectedIndex != selectedIndex ||
+      oldDelegate.secondaryColor != secondaryColor ||
+      oldDelegate.labelColor != labelColor;
 }
 
 class _SelectedBarDetails extends StatelessWidget {
@@ -866,11 +867,9 @@ class _SelectedBarDetails extends StatelessWidget {
     required this.heightCm,
     required this.distanceUnit,
   });
-
   final _ChartPoint point;
   final double heightCm;
   final DistanceUnit distanceUnit;
-
   @override
   Widget build(BuildContext context) {
     final distance = point.steps * (heightCm * .415 / 100) / 1000;
@@ -881,7 +880,7 @@ class _SelectedBarDetails extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -889,8 +888,8 @@ class _SelectedBarDetails extends StatelessWidget {
         children: [
           Text(
             _dateLabel(point.date),
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -920,10 +919,8 @@ class _SelectedBarDetails extends StatelessWidget {
 
 class _DetailChip extends StatelessWidget {
   const _DetailChip({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -931,14 +928,17 @@ class _DetailChip extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.primary,
+          style: TextStyle(
+            color: AppColors.primaryOf(context),
             fontWeight: FontWeight.w800,
           ),
         ),
         Text(
           label,
-          style: const TextStyle(color: AppColors.secondaryText, fontSize: 10),
+          style: TextStyle(
+            color: AppColors.secondaryTextOf(context),
+            fontSize: 10,
+          ),
         ),
       ],
     );
@@ -947,9 +947,7 @@ class _DetailChip extends StatelessWidget {
 
 class _GoalProgressCard extends StatelessWidget {
   const _GoalProgressCard({required this.summary});
-
   final ReportSummary summary;
-
   @override
   Widget build(BuildContext context) {
     return _ReportCard(
@@ -967,13 +965,13 @@ class _GoalProgressCard extends StatelessWidget {
                     CircularProgressIndicator(
                       value: summary.completionPercent / 100,
                       strokeWidth: 9,
-                      backgroundColor: AppColors.secondary,
-                      color: AppColors.primary,
+                      backgroundColor: AppColors.secondaryOf(context),
+                      color: AppColors.primaryOf(context),
                     ),
                     Text(
                       '${summary.completionPercent}%',
-                      style: const TextStyle(
-                        color: AppColors.text,
+                      style: TextStyle(
+                        color: AppColors.textOf(context),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -988,12 +986,12 @@ class _GoalProgressCard extends StatelessWidget {
                       label: 'Completed',
                       value: summary.completedDays,
                     ),
-                    const Divider(color: AppColors.secondary),
+                    Divider(color: AppColors.secondaryOf(context)),
                     _ProgressMetric(
                       label: 'Not completed',
                       value: summary.missedDays,
                     ),
-                    const Divider(color: AppColors.secondary),
+                    Divider(color: AppColors.secondaryOf(context)),
                     _ProgressMetric(
                       label: 'Active days',
                       value: summary.records.length,
@@ -1011,20 +1009,21 @@ class _GoalProgressCard extends StatelessWidget {
 
 class _ProgressMetric extends StatelessWidget {
   const _ProgressMetric({required this.label, required this.value});
-
   final String label;
   final int value;
-
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        Text(
+          label,
+          style: TextStyle(color: AppColors.secondaryTextOf(context)),
+        ),
         Text(
           '$value',
-          style: const TextStyle(
-            color: AppColors.text,
+          style: TextStyle(
+            color: AppColors.textOf(context),
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -1035,10 +1034,8 @@ class _ProgressMetric extends StatelessWidget {
 
 class _WeeklyComparison extends StatelessWidget {
   const _WeeklyComparison({required this.records, required this.heightCm});
-
   final List<ActivityRecord> records;
   final double heightCm;
-
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
@@ -1073,7 +1070,7 @@ class _WeeklyComparison extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.secondary,
+              color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -1084,7 +1081,7 @@ class _WeeklyComparison extends StatelessWidget {
                       : difference > 0
                       ? Icons.trending_up_rounded
                       : Icons.trending_flat_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1094,8 +1091,8 @@ class _WeeklyComparison extends StatelessWidget {
                         : difference > 0
                         ? 'Activity improved by ${difference.abs().toStringAsFixed(1)}%'
                         : 'Activity is steady compared with last week',
-                    style: const TextStyle(
-                      color: AppColors.text,
+                    style: TextStyle(
+                      color: AppColors.textOf(context),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1106,8 +1103,8 @@ class _WeeklyComparison extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Average: ${current == 0 ? 0 : (current / 7).round()} steps/day',
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 12,
             ),
           ),
@@ -1134,20 +1131,21 @@ class _WeeklyComparison extends StatelessWidget {
 
 class _ComparisonRow extends StatelessWidget {
   const _ComparisonRow({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        Text(
+          label,
+          style: TextStyle(color: AppColors.secondaryTextOf(context)),
+        ),
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.text,
+          style: TextStyle(
+            color: AppColors.textOf(context),
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -1161,10 +1159,8 @@ class _ActivityStatistics extends StatelessWidget {
     required this.summary,
     required this.distanceUnit,
   });
-
   final ReportSummary summary;
   final DistanceUnit distanceUnit;
-
   @override
   Widget build(BuildContext context) {
     final duration = summary.activeMinutes;
@@ -1173,10 +1169,10 @@ class _ActivityStatistics extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Activity Statistics',
           style: TextStyle(
-            color: AppColors.text,
+            color: AppColors.textOf(context),
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -1232,28 +1228,26 @@ class _StatCard extends StatelessWidget {
     required this.label,
     required this.value,
   });
-
   final IconData icon;
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 22),
+          Icon(icon, color: AppColors.primaryOf(context), size: 22),
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -1261,8 +1255,8 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 11,
             ),
           ),
@@ -1278,11 +1272,9 @@ class _BestDayCard extends StatelessWidget {
     required this.heightCm,
     required this.distanceUnit,
   });
-
   final ReportSummary summary;
   final double heightCm;
   final DistanceUnit distanceUnit;
-
   @override
   Widget build(BuildContext context) {
     final best = summary.bestDay;
@@ -1295,13 +1287,13 @@ class _BestDayCard extends StatelessWidget {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondary,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryOf(context),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.emoji_events_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryOf(context),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -1311,23 +1303,23 @@ class _BestDayCard extends StatelessWidget {
                     children: [
                       Text(
                         _dateLabel(best.date),
-                        style: const TextStyle(
-                          color: AppColors.text,
+                        style: TextStyle(
+                          color: AppColors.textOf(context),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
                         '${_number(best.steps)} steps · '
                         '${_distanceLabel(best.steps * (heightCm * .415 / 100) / 1000, distanceUnit)}',
-                        style: const TextStyle(
-                          color: AppColors.secondaryText,
+                        style: TextStyle(
+                          color: AppColors.secondaryTextOf(context),
                           fontSize: 12,
                         ),
                       ),
                       Text(
                         best.completed ? 'Goal completed' : 'Goal in progress',
-                        style: const TextStyle(
-                          color: AppColors.primary,
+                        style: TextStyle(
+                          color: AppColors.primaryOf(context),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1348,12 +1340,10 @@ class _HistorySection extends StatelessWidget {
     required this.distanceUnit,
     required this.onDate,
   });
-
   final ReportSummary summary;
   final double heightCm;
   final DistanceUnit distanceUnit;
   final ValueChanged<ActivityRecord> onDate;
-
   @override
   Widget build(BuildContext context) {
     return _ReportCard(
@@ -1377,15 +1367,15 @@ class _HistorySection extends StatelessWidget {
                         Container(
                           width: 42,
                           height: 42,
-                          decoration: const BoxDecoration(
-                            color: AppColors.secondary,
+                          decoration: BoxDecoration(
+                            color: AppColors.secondaryOf(context),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             record.completed
                                 ? Icons.check_rounded
                                 : Icons.directions_walk_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryOf(context),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -1395,16 +1385,16 @@ class _HistorySection extends StatelessWidget {
                             children: [
                               Text(
                                 _dateLabel(record.date),
-                                style: const TextStyle(
-                                  color: AppColors.text,
+                                style: TextStyle(
+                                  color: AppColors.textOf(context),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               Text(
                                 '${_number(record.steps)} steps · '
                                 '${_distanceLabel(distance, distanceUnit)}',
-                                style: const TextStyle(
-                                  color: AppColors.secondaryText,
+                                style: TextStyle(
+                                  color: AppColors.secondaryTextOf(context),
                                   fontSize: 12,
                                 ),
                               ),
@@ -1416,15 +1406,15 @@ class _HistorySection extends StatelessWidget {
                           children: [
                             Text(
                               '$progress%',
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              style: TextStyle(
+                                color: AppColors.primaryOf(context),
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                             Text(
                               record.completed ? 'Completed' : 'In progress',
-                              style: const TextStyle(
-                                color: AppColors.secondaryText,
+                              style: TextStyle(
+                                color: AppColors.secondaryTextOf(context),
                                 fontSize: 10,
                               ),
                             ),
@@ -1442,10 +1432,8 @@ class _HistorySection extends StatelessWidget {
 
 class _AchievementsCard extends StatelessWidget {
   const _AchievementsCard({required this.summary, required this.onTap});
-
   final ReportSummary summary;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     final milestone = summary.totalGoals >= 30
@@ -1510,11 +1498,9 @@ class _Achievement extends StatelessWidget {
     required this.label,
     required this.value,
   });
-
   final IconData icon;
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -1522,11 +1508,11 @@ class _Achievement extends StatelessWidget {
         Container(
           width: 42,
           height: 42,
-          decoration: const BoxDecoration(
-            color: AppColors.secondary,
+          decoration: BoxDecoration(
+            color: AppColors.secondaryOf(context),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: AppColors.primary, size: 20),
+          child: Icon(icon, color: AppColors.primaryOf(context), size: 20),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -1535,16 +1521,16 @@ class _Achievement extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
                   fontSize: 10,
                 ),
               ),
@@ -1558,10 +1544,8 @@ class _Achievement extends StatelessWidget {
 
 class _ExportCard extends StatelessWidget {
   const _ExportCard({required this.exporting, required this.onTap});
-
   final bool exporting;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1571,12 +1555,15 @@ class _ExportCard extends StatelessWidget {
         title: 'Export Report',
         child: Row(
           children: [
-            const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary),
+            Icon(
+              Icons.picture_as_pdf_rounded,
+              color: AppColors.primaryOf(context),
+            ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Create a PDF report and share it',
-                style: TextStyle(color: AppColors.secondaryText),
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ),
             if (exporting)
@@ -1586,7 +1573,10 @@ class _ExportCard extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             else
-              const Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: AppColors.primaryOf(context),
+              ),
           ],
         ),
       ),
@@ -1596,20 +1586,18 @@ class _ExportCard extends StatelessWidget {
 
 class _ReportCard extends StatelessWidget {
   const _ReportCard({required this.title, required this.child});
-
   final String title;
   final Widget child;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.05),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.05),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -1620,8 +1608,8 @@ class _ReportCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -1640,19 +1628,17 @@ class _HistoryDetailSheet extends StatelessWidget {
     required this.heightCm,
     required this.distanceUnit,
   });
-
   final ActivityRecord record;
   final double heightCm;
   final DistanceUnit distanceUnit;
-
   @override
   Widget build(BuildContext context) {
     final distance = record.steps * (heightCm * .415 / 100) / 1000;
     final calories = (record.steps * .04).round();
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -1663,8 +1649,8 @@ class _HistoryDetailSheet extends StatelessWidget {
           children: [
             Text(
               _dateLabel(record.date),
-              style: const TextStyle(
-                color: AppColors.text,
+              style: TextStyle(
+                color: AppColors.textOf(context),
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -1693,10 +1679,8 @@ class _HistoryDetailSheet extends StatelessWidget {
 
 class _DetailRow extends StatelessWidget {
   const _DetailRow({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -1704,11 +1688,14 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+          Text(
+            label,
+            style: TextStyle(color: AppColors.secondaryTextOf(context)),
+          ),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1720,16 +1707,14 @@ class _DetailRow extends StatelessWidget {
 
 class _ExportSheet extends StatelessWidget {
   const _ExportSheet({required this.exporting, required this.onExport});
-
   final bool exporting;
   final ValueChanged<ReportPeriod> onExport;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -1743,16 +1728,16 @@ class _ExportSheet extends StatelessWidget {
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.secondary,
+                  color: AppColors.secondaryOf(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Export report',
               style: TextStyle(
-                color: AppColors.text,
+                color: AppColors.textOf(context),
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -1761,17 +1746,17 @@ class _ExportSheet extends StatelessWidget {
             ...ReportPeriod.values.map(
               (period) => ListTile(
                 onTap: exporting ? null : () => onExport(period),
-                leading: const Icon(
+                leading: Icon(
                   Icons.picture_as_pdf_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 ),
                 title: Text(
                   'Export ${period.name[0].toUpperCase()}${period.name.substring(1)} Report',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.ios_share_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 ),
               ),
             ),
@@ -1784,22 +1769,20 @@ class _ExportSheet extends StatelessWidget {
 
 class _EmptyInline extends StatelessWidget {
   const _EmptyInline({required this.message});
-
   final String message;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.secondaryText),
+        style: TextStyle(color: AppColors.secondaryTextOf(context)),
       ),
     );
   }
@@ -1807,10 +1790,8 @@ class _EmptyInline extends StatelessWidget {
 
 class _ErrorState extends StatelessWidget {
   const _ErrorState({required this.message, required this.onRetry});
-
   final String message;
   final VoidCallback onRetry;
-
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -1819,16 +1800,16 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
               size: 42,
             ),
             const SizedBox(height: 14),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.secondaryText),
+              style: TextStyle(color: AppColors.secondaryTextOf(context)),
             ),
             const SizedBox(height: 18),
             ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
@@ -1843,7 +1824,6 @@ String _number(int value) => value.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
   (match) => '${match[1]},',
 );
-
 String _dateLabel(DateTime date) {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const months = [

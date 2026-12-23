@@ -4,15 +4,13 @@ import 'package:step_counting/theme/app_colors.dart';
 
 class AchievementDetailSheet extends StatelessWidget {
   const AchievementDetailSheet({super.key, required this.summary});
-
   final ReportSummary summary;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -21,10 +19,10 @@ class AchievementDetailSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Achievement details',
               style: TextStyle(
-                color: AppColors.text,
+                color: AppColors.textOf(context),
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -62,12 +60,10 @@ class _AchievementDetail extends StatelessWidget {
     required this.value,
     required this.description,
   });
-
   final IconData icon;
   final String title;
   final String value;
   final String description;
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -78,11 +74,11 @@ class _AchievementDetail extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: AppColors.secondary,
+            decoration: BoxDecoration(
+              color: AppColors.secondaryOf(context),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.primary),
+            child: Icon(icon, color: AppColors.primaryOf(context)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -91,23 +87,23 @@ class _AchievementDetail extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: AppColors.primaryOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   description,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 12,
                   ),
                 ),

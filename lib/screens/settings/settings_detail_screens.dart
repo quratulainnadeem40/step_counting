@@ -23,18 +23,16 @@ class SettingsPageScaffold extends StatelessWidget {
     required this.title,
     required this.child,
   });
-
   final String title;
   final Widget child;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         title: Text(title),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.text,
+        backgroundColor: AppColors.backgroundOf(context),
+        foregroundColor: AppColors.textOf(context),
       ),
       body: child,
     );
@@ -43,9 +41,7 @@ class SettingsPageScaffold extends StatelessWidget {
 
 class ProfileDetailsPage extends StatefulWidget {
   const ProfileDetailsPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   State<ProfileDetailsPage> createState() => _ProfileDetailsPageState();
 }
@@ -55,7 +51,6 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   late final TextEditingController _lastName;
   late SettingsSnapshot _value;
   String? _error;
-
   @override
   void initState() {
     super.initState();
@@ -106,25 +101,28 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
               borderRadius: BorderRadius.circular(54),
               child: CircleAvatar(
                 radius: 54,
-                backgroundColor: AppColors.secondary,
+                backgroundColor: AppColors.secondaryOf(context),
                 backgroundImage: _value.profilePicturePath.isEmpty
                     ? null
                     : FileImage(File(_value.profilePicturePath)),
                 child: _value.profilePicturePath.isEmpty
-                    ? const Icon(
+                    ? Icon(
                         Icons.person_rounded,
                         size: 54,
-                        color: AppColors.primary,
+                        color: AppColors.primaryOf(context),
                       )
                     : null,
               ),
             ),
           ),
           const SizedBox(height: 8),
-          const Center(
+          Center(
             child: Text(
               'Tap to choose profile picture',
-              style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                fontSize: 12,
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -134,7 +132,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             initialValue: _value.gender.isEmpty ? null : _value.gender,
-            decoration: _inputDecoration('Gender'),
+            decoration: _inputDecoration(context, 'Gender'),
             items: const [
               DropdownMenuItem(value: 'Male', child: Text('Male')),
               DropdownMenuItem(value: 'Female', child: Text('Female')),
@@ -156,7 +154,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             label: Text('Birthday: ${_dateLabel(_value.birthday)}'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              foregroundColor: AppColors.primary,
+              foregroundColor: AppColors.primaryOf(context),
             ),
           ),
           const SizedBox(height: 10),
@@ -221,16 +219,13 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
 
 class GoalSettingsPage extends StatefulWidget {
   const GoalSettingsPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   State<GoalSettingsPage> createState() => _GoalSettingsPageState();
 }
 
 class _GoalSettingsPageState extends State<GoalSettingsPage> {
   late int _goal;
-
   @override
   void initState() {
     super.initState();
@@ -282,15 +277,15 @@ class _GoalSettingsPageState extends State<GoalSettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Current Daily Step Goal',
-                  style: TextStyle(color: AppColors.secondaryText),
+                  style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${_number(_goal)} steps',
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
                   ),
@@ -323,7 +318,6 @@ class _GoalSettingsPageState extends State<GoalSettingsPage> {
 
 class TrackingSettingsPage extends StatefulWidget {
   const TrackingSettingsPage({super.key});
-
   @override
   State<TrackingSettingsPage> createState() => _TrackingSettingsPageState();
 }
@@ -331,7 +325,6 @@ class TrackingSettingsPage extends StatefulWidget {
 class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
   PermissionStatus _activity = PermissionStatus.denied;
   PermissionStatus _notification = PermissionStatus.denied;
-
   @override
   void initState() {
     super.initState();
@@ -370,10 +363,10 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                   granted: _notification.isGranted,
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'StepTrack reads the Android step sensor only while the app is active or supported by the system. No fake step counts are shown.',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     height: 1.45,
                   ),
                 ),
@@ -387,13 +380,13 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
           ),
           const SizedBox(height: 14),
           _SettingsCard(
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Sensor Availability',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -401,7 +394,7 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                 Text(
                   'Sensor availability is verified by the Home screen. If no sensor event is received, the Home screen displays a retry and troubleshooting state.',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     height: 1.45,
                   ),
                 ),
@@ -416,9 +409,7 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
 
 class MeasurementPreferencesPage extends StatelessWidget {
   const MeasurementPreferencesPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -493,9 +484,7 @@ class MeasurementPreferencesPage extends StatelessWidget {
 
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   State<NotificationSettingsPage> createState() =>
       _NotificationSettingsPageState();
@@ -503,7 +492,6 @@ class NotificationSettingsPage extends StatefulWidget {
 
 class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   late SettingsSnapshot _value;
-
   @override
   void initState() {
     super.initState();
@@ -582,16 +570,13 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
 
 class WaterPreferencesPage extends StatefulWidget {
   const WaterPreferencesPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   State<WaterPreferencesPage> createState() => _WaterPreferencesPageState();
 }
 
 class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
   late SettingsSnapshot _value;
-
   @override
   void initState() {
     super.initState();
@@ -631,10 +616,10 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Daily Water Goal',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -644,14 +629,14 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                   min: 500,
                   max: 5000,
                   divisions: 45,
-                  activeColor: AppColors.primary,
+                  activeColor: AppColors.primaryOf(context),
                   onChanged: (value) =>
                       _save(_value.copyWith(waterGoal: value.round())),
                 ),
                 Text(
                   _waterLabel(_value.waterGoal, _value.waterUnit),
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: AppColors.primaryOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -678,10 +663,10 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Reminder Interval',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -702,7 +687,7 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
           ),
           const SizedBox(height: 14),
           SwitchListTile(
-            tileColor: AppColors.card,
+            tileColor: AppColors.cardOf(context),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
@@ -742,9 +727,7 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
 
 class WidgetSettingsPage extends StatelessWidget {
   const WidgetSettingsPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -773,11 +756,14 @@ class WidgetSettingsPage extends StatelessWidget {
             icon: Icons.water_drop_rounded,
             value: '${_waterLabel(initial.waterGoal, initial.waterUnit)} goal',
           ),
-          const SizedBox(height: 18),
-          const _SettingsCard(
+          SizedBox(height: 18),
+          _SettingsCard(
             child: Text(
               'To add: long press an empty area on your Android Home Screen, choose Widgets, find StepTrack, then drag your preferred widget.',
-              style: TextStyle(color: AppColors.secondaryText, height: 1.45),
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                height: 1.45,
+              ),
             ),
           ),
         ],
@@ -788,9 +774,7 @@ class WidgetSettingsPage extends StatelessWidget {
 
 class AppearanceSettingsPage extends StatelessWidget {
   const AppearanceSettingsPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -832,9 +816,7 @@ class AppearanceSettingsPage extends StatelessWidget {
 
 class LanguageSettingsPage extends StatelessWidget {
   const LanguageSettingsPage({super.key, required this.initial});
-
   final SettingsSnapshot initial;
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -869,7 +851,6 @@ class LanguageSettingsPage extends StatelessWidget {
 
 class DataManagementPage extends StatefulWidget {
   const DataManagementPage({super.key});
-
   @override
   State<DataManagementPage> createState() => _DataManagementPageState();
 }
@@ -877,7 +858,6 @@ class DataManagementPage extends StatefulWidget {
 class _DataManagementPageState extends State<DataManagementPage> {
   int _recordCount = 0;
   bool _working = false;
-
   @override
   void initState() {
     super.initState();
@@ -1018,8 +998,8 @@ class _DataManagementPageState extends State<DataManagementPage> {
           _SettingsCard(
             child: Text(
               'Stored activity records: $_recordCount',
-              style: const TextStyle(
-                color: AppColors.text,
+              style: TextStyle(
+                color: AppColors.textOf(context),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -1065,7 +1045,6 @@ class _DataManagementPageState extends State<DataManagementPage> {
 
 class PrivacyPermissionsPage extends StatelessWidget {
   const PrivacyPermissionsPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -1077,18 +1056,18 @@ class PrivacyPermissionsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Data stays on this device',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'StepTrack stores profile preferences, daily activity and water records locally. Activity permission is required to read the Android step sensor. You can delete data from Data & Storage.',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     height: 1.45,
                   ),
                 ),
@@ -1119,7 +1098,6 @@ class PrivacyPermissionsPage extends StatelessWidget {
 
 class HelpSupportPage extends StatelessWidget {
   const HelpSupportPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     final questions = [
@@ -1156,8 +1134,8 @@ class HelpSupportPage extends StatelessWidget {
                 children: [
                   Text(
                     item.$2,
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
+                    style: TextStyle(
+                      color: AppColors.secondaryTextOf(context),
                       height: 1.45,
                     ),
                   ),
@@ -1172,7 +1150,6 @@ class HelpSupportPage extends StatelessWidget {
 
 class AboutStepTrackPage extends StatelessWidget {
   const AboutStepTrackPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -1184,10 +1161,10 @@ class AboutStepTrackPage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const Center(
+              Center(
                 child: CircleAvatar(
                   radius: 48,
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryOf(context),
                   child: Icon(
                     Icons.directions_walk_rounded,
                     color: Colors.white,
@@ -1196,11 +1173,11 @@ class AboutStepTrackPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Center(
+              Center(
                 child: Text(
                   'StepTrack',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1210,25 +1187,25 @@ class AboutStepTrackPage extends StatelessWidget {
               Center(
                 child: Text(
                   'Version $version',
-                  style: const TextStyle(color: AppColors.secondaryText),
+                  style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
               ),
-              const SizedBox(height: 28),
-              const _SettingsCard(
+              SizedBox(height: 28),
+              _SettingsCard(
                 child: Text(
                   'StepTrack is a local-first walking and activity companion. The app does not display advertisements or subscriptions.',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     height: 1.45,
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
-              const _SettingsCard(
+              SizedBox(height: 14),
+              _SettingsCard(
                 child: Text(
                   'Developer information: StepTrack application. Terms and conditions are provided with the app release.',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     height: 1.45,
                   ),
                 ),
@@ -1243,7 +1220,6 @@ class AboutStepTrackPage extends StatelessWidget {
 
 class RateSharePage extends StatelessWidget {
   const RateSharePage({super.key});
-
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -1276,25 +1252,24 @@ class RateSharePage extends StatelessWidget {
 
 class _TextField extends StatelessWidget {
   const _TextField({required this.label, required this.controller});
-
   final String label;
   final TextEditingController controller;
-
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
-      decoration: _inputDecoration(label),
+      decoration: _inputDecoration(context, label),
     );
   }
 }
 
-InputDecoration _inputDecoration(String label) => InputDecoration(
-  labelText: label,
-  filled: true,
-  fillColor: AppColors.card,
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-);
+InputDecoration _inputDecoration(BuildContext context, String label) =>
+    InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: AppColors.cardOf(context),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    );
 
 class _MeasurementSlider extends StatelessWidget {
   const _MeasurementSlider({
@@ -1305,14 +1280,12 @@ class _MeasurementSlider extends StatelessWidget {
     required this.unit,
     required this.onChanged,
   });
-
   final String label;
   final double value;
   final double min;
   final double max;
   final String unit;
   final ValueChanged<double> onChanged;
-
   @override
   Widget build(BuildContext context) {
     return _SettingsCard(
@@ -1325,8 +1298,8 @@ class _MeasurementSlider extends StatelessWidget {
               Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(
                 '${value.toStringAsFixed(1)} $unit',
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1336,7 +1309,7 @@ class _MeasurementSlider extends StatelessWidget {
             value: value,
             min: min,
             max: max,
-            activeColor: AppColors.primary,
+            activeColor: AppColors.primaryOf(context),
             onChanged: onChanged,
           ),
         ],
@@ -1347,16 +1320,14 @@ class _MeasurementSlider extends StatelessWidget {
 
 class _InfoTile extends StatelessWidget {
   const _InfoTile({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -1372,15 +1343,13 @@ class _InfoTile extends StatelessWidget {
 
 class _SettingsCard extends StatelessWidget {
   const _SettingsCard({required this.child});
-
   final Widget child;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: child,
@@ -1395,12 +1364,10 @@ class _ChoiceTile extends StatelessWidget {
     required this.onTap,
     this.icon = Icons.directions_walk_rounded,
   });
-
   final String title;
   final bool selected;
   final VoidCallback onTap;
   final IconData icon;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1409,15 +1376,19 @@ class _ChoiceTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondary : AppColors.card,
+          color: selected
+              ? AppColors.secondaryOf(context)
+              : AppColors.cardOf(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.secondary,
+            color: selected
+                ? AppColors.primaryOf(context)
+                : AppColors.secondaryOf(context),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.primary),
+            Icon(icon, color: AppColors.primaryOf(context)),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
@@ -1426,7 +1397,10 @@ class _ChoiceTile extends StatelessWidget {
               ),
             ),
             if (selected)
-              const Icon(Icons.check_circle_rounded, color: AppColors.primary),
+              Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primaryOf(context),
+              ),
           ],
         ),
       ),
@@ -1441,12 +1415,10 @@ class _UnitSection extends StatelessWidget {
     required this.selected,
     required this.onSelected,
   });
-
   final String title;
   final List<String> options;
   final String selected;
   final ValueChanged<String> onSelected;
-
   @override
   Widget build(BuildContext context) {
     return _SettingsCard(
@@ -1455,8 +1427,8 @@ class _UnitSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1478,10 +1450,8 @@ class _UnitSection extends StatelessWidget {
 
 class _StatusRow extends StatelessWidget {
   const _StatusRow({required this.label, required this.granted});
-
   final String label;
   final bool granted;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -1500,7 +1470,7 @@ class _StatusRow extends StatelessWidget {
         Text(
           granted ? 'Granted' : 'Denied',
           style: TextStyle(
-            color: granted ? AppColors.primary : Colors.redAccent,
+            color: granted ? AppColors.primaryOf(context) : Colors.redAccent,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1517,19 +1487,17 @@ class _SwitchTile extends StatelessWidget {
     this.time,
     this.onTime,
   });
-
   final String title;
   final bool value;
   final ValueChanged<bool> onChanged;
   final TimeOfDay? time;
   final ValueChanged<TimeOfDay>? onTime;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -1567,12 +1535,10 @@ class _ThemeChoice extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   final String title;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1581,15 +1547,19 @@ class _ThemeChoice extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondary : AppColors.card,
+          color: selected
+              ? AppColors.secondaryOf(context)
+              : AppColors.cardOf(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.secondary,
+            color: selected
+                ? AppColors.primaryOf(context)
+                : AppColors.secondaryOf(context),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.primary),
+            Icon(icon, color: AppColors.primaryOf(context)),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
@@ -1598,7 +1568,10 @@ class _ThemeChoice extends StatelessWidget {
               ),
             ),
             if (selected)
-              const Icon(Icons.check_circle_rounded, color: AppColors.primary),
+              Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primaryOf(context),
+              ),
           ],
         ),
       ),
@@ -1614,31 +1587,29 @@ class _ActionTile extends StatelessWidget {
     this.onTap,
     this.destructive = false,
   });
-
   final IconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
   final bool destructive;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
       ),
       child: ListTile(
         onTap: onTap,
         leading: Icon(
           icon,
-          color: destructive ? Colors.redAccent : AppColors.primary,
+          color: destructive ? Colors.redAccent : AppColors.primaryOf(context),
         ),
         title: Text(
           title,
           style: TextStyle(
-            color: destructive ? Colors.redAccent : AppColors.text,
+            color: destructive ? Colors.redAccent : AppColors.textOf(context),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1646,11 +1617,11 @@ class _ActionTile extends StatelessWidget {
             ? null
             : Text(
                 subtitle!,
-                style: const TextStyle(color: AppColors.secondaryText),
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right_rounded,
-          color: AppColors.secondaryText,
+          color: AppColors.secondaryTextOf(context),
         ),
       ),
     );
@@ -1663,11 +1634,9 @@ class _WidgetPreview extends StatelessWidget {
     required this.icon,
     required this.value,
   });
-
   final String title;
   final IconData icon;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return _SettingsCard(
@@ -1676,11 +1645,11 @@ class _WidgetPreview extends StatelessWidget {
           Container(
             width: 54,
             height: 54,
-            decoration: const BoxDecoration(
-              color: AppColors.secondary,
+            decoration: BoxDecoration(
+              color: AppColors.secondaryOf(context),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.primary),
+            child: Icon(icon, color: AppColors.primaryOf(context)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1693,8 +1662,8 @@ class _WidgetPreview extends StatelessWidget {
                 ),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 12,
                   ),
                 ),
@@ -1709,20 +1678,18 @@ class _WidgetPreview extends StatelessWidget {
 
 class _InfoBanner extends StatelessWidget {
   const _InfoBanner({required this.text});
-
   final String text;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         text,
-        style: const TextStyle(color: AppColors.text, height: 1.45),
+        style: TextStyle(color: AppColors.textOf(context), height: 1.45),
       ),
     );
   }
@@ -1758,12 +1725,10 @@ Future<bool> showConfirm(
 String _dateLabel(DateTime date) =>
     '${date.year}-${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
-
 String _number(int value) => value.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
   (match) => '${match[1]},',
 );
-
 String _waterLabel(int milliliters, WaterUnit unit) {
   if (unit == WaterUnit.fluidOunces) {
     return '${(milliliters / 29.5735).toStringAsFixed(1)} fl oz';

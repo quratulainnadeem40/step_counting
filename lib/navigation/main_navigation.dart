@@ -79,10 +79,10 @@ class _MainNavigationState extends State<MainNavigation> {
       body: IndexedStack(index: _selectedIndex, children: pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: AppColors.cardOf(context),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.08),
+              color: AppColors.primaryOf(context).withValues(alpha: 0.08),
               blurRadius: 24,
               offset: const Offset(0, -6),
             ),
@@ -93,8 +93,8 @@ class _MainNavigationState extends State<MainNavigation> {
           child: NavigationBar(
             height: 74,
             selectedIndex: _selectedIndex,
-            backgroundColor: AppColors.card,
-            indicatorColor: AppColors.secondary,
+            backgroundColor: AppColors.cardOf(context),
+            indicatorColor: AppColors.secondaryOf(context),
             elevation: 0,
             onDestinationSelected: (index) {
               setState(() => _selectedIndex = index);

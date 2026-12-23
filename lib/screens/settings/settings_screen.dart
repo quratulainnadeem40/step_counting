@@ -7,14 +7,12 @@ import 'package:step_counting/theme/app_colors.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
-
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _store = SettingsStore.instance;
-
   @override
   void initState() {
     super.initState();
@@ -40,7 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final value = _store.value;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -235,9 +233,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 class _SettingsHeader extends StatelessWidget {
   const _SettingsHeader({required this.value});
-
   final SettingsSnapshot value;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -248,8 +244,8 @@ class _SettingsHeader extends StatelessWidget {
             children: [
               Text(
                 value.localeCode == 'ur' ? 'ترتیبات' : 'Settings',
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -260,8 +256,8 @@ class _SettingsHeader extends StatelessWidget {
                 value.localeCode == 'ur'
                     ? 'اپلیکیشن اور ترجیحات کا انتظام کریں'
                     : 'Manage your app and preferences',
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
                   fontSize: 14,
                 ),
               ),
@@ -270,14 +266,14 @@ class _SettingsHeader extends StatelessWidget {
         ),
         CircleAvatar(
           radius: 26,
-          backgroundColor: AppColors.secondary,
+          backgroundColor: AppColors.secondaryOf(context),
           backgroundImage: value.profilePicturePath.isEmpty
               ? null
               : FileImage(File(value.profilePicturePath)),
           child: value.profilePicturePath.isEmpty
-              ? const Icon(
+              ? Icon(
                   Icons.person_outline_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 )
               : null,
         ),
@@ -288,10 +284,8 @@ class _SettingsHeader extends StatelessWidget {
 
 class _SettingsSection extends StatelessWidget {
   const _SettingsSection({required this.title, required this.tiles});
-
   final String title;
   final List<Widget> tiles;
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -303,8 +297,8 @@ class _SettingsSection extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 10),
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.secondaryText,
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
@@ -313,11 +307,11 @@ class _SettingsSection extends StatelessWidget {
           ),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.card,
+              color: AppColors.cardOf(context),
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.05),
+                  color: AppColors.primaryOf(context).withValues(alpha: 0.05),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -338,12 +332,10 @@ class _SettingsTile extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
   });
-
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -356,11 +348,11 @@ class _SettingsTile extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
-                color: AppColors.secondary,
+              decoration: BoxDecoration(
+                color: AppColors.secondaryOf(context),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primary, size: 22),
+              child: Icon(icon, color: AppColors.primaryOf(context), size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -369,8 +361,8 @@ class _SettingsTile extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: AppColors.text,
+                    style: TextStyle(
+                      color: AppColors.textOf(context),
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -378,17 +370,17 @@ class _SettingsTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
+                    style: TextStyle(
+                      color: AppColors.secondaryTextOf(context),
                       fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.secondaryText,
+              color: AppColors.secondaryTextOf(context),
             ),
           ],
         ),
@@ -401,7 +393,6 @@ String _number(int value) => value.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
   (match) => '${match[1]},',
 );
-
 String _waterLabel(int milliliters, WaterUnit unit) {
   if (unit == WaterUnit.fluidOunces) {
     return '${(milliliters / 29.5735).toStringAsFixed(1)} fl oz';

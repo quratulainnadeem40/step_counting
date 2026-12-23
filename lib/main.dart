@@ -10,14 +10,12 @@ void main() {
 
 class StepTrackApp extends StatefulWidget {
   const StepTrackApp({super.key});
-
   @override
   State<StepTrackApp> createState() => _StepTrackAppState();
 }
 
 class _StepTrackAppState extends State<StepTrackApp> {
   final _store = SettingsStore.instance;
-
   @override
   void initState() {
     super.initState();
@@ -43,45 +41,45 @@ class _StepTrackAppState extends State<StepTrackApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: AppColors.background,
+        scaffoldBackgroundColor: AppColors.backgroundOf(context),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          primary: AppColors.primary,
+          seedColor: AppColors.primaryOf(context),
+          primary: AppColors.primaryOf(context),
           secondary: AppColors.accent,
-          surface: AppColors.card,
+          surface: AppColors.cardOf(context),
         ),
-        textTheme: const TextTheme(
+        textTheme: TextTheme(
           headlineLarge: TextStyle(
-            color: AppColors.text,
+            color: AppColors.textOf(context),
             fontSize: 32,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.8,
           ),
           headlineMedium: TextStyle(
-            color: AppColors.text,
+            color: AppColors.textOf(context),
             fontSize: 24,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.4,
           ),
           titleLarge: TextStyle(
-            color: AppColors.text,
+            color: AppColors.textOf(context),
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
           bodyLarge: TextStyle(
-            color: AppColors.text,
+            color: AppColors.textOf(context),
             fontSize: 16,
             height: 1.5,
           ),
           bodyMedium: TextStyle(
-            color: AppColors.secondaryText,
+            color: AppColors.secondaryTextOf(context),
             fontSize: 14,
             height: 1.45,
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.primaryOf(context),
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(56),
             shape: RoundedRectangleBorder(
@@ -100,8 +98,8 @@ class _StepTrackAppState extends State<StepTrackApp> {
         scaffoldBackgroundColor: const Color(0xFF121A19),
         colorScheme: ColorScheme.fromSeed(
           brightness: Brightness.dark,
-          seedColor: AppColors.primary,
-          primary: AppColors.primary,
+          seedColor: AppColors.primaryOf(context),
+          primary: AppColors.primaryOf(context),
           secondary: AppColors.accent,
           surface: const Color(0xFF1E2927),
         ),
@@ -121,7 +119,6 @@ class _StepTrackAppState extends State<StepTrackApp> {
 
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key});
-
   @override
   State<OnboardingFlow> createState() => _OnboardingFlowState();
 }
@@ -139,7 +136,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   bool _activityPermission = false;
   bool _notificationPermission = false;
   String _firstName = 'Friend';
-
   void _next() {
     setState(() => _screen++);
   }
@@ -221,7 +217,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       ),
       ReadyScreen(dailyGoal: _dailyGoal, onStart: _openApp),
     ];
-
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -262,10 +257,8 @@ class OnboardingHeader extends StatelessWidget {
     required this.currentStep,
     required this.totalSteps,
   });
-
   final int currentStep;
   final int totalSteps;
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -278,16 +271,16 @@ class OnboardingHeader extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: currentStep / totalSteps,
                 minHeight: 6,
-                backgroundColor: AppColors.secondary,
-                color: AppColors.primary,
+                backgroundColor: AppColors.secondaryOf(context),
+                color: AppColors.primaryOf(context),
               ),
             ),
           ),
           const SizedBox(width: 16),
           Text(
             '${currentStep + 1} of ${totalSteps + 1}',
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -304,10 +297,8 @@ class WelcomeScreen extends StatelessWidget {
     required this.onStart,
     required this.onNameChanged,
   });
-
   final VoidCallback onStart;
   final ValueChanged<String> onNameChanged;
-
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
@@ -317,20 +308,20 @@ class WelcomeScreen extends StatelessWidget {
           const Spacer(),
           const StepTrackLogo(),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'StepTrack',
             style: TextStyle(
-              color: AppColors.text,
+              color: AppColors.textOf(context),
               fontSize: 38,
               fontWeight: FontWeight.w800,
               letterSpacing: -1,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Every Step Counts',
             style: TextStyle(
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -344,32 +335,32 @@ class WelcomeScreen extends StatelessWidget {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               hintText: 'Your first name',
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.person_outline_rounded,
-                color: AppColors.primary,
+                color: AppColors.primaryOf(context),
               ),
               filled: true,
-              fillColor: AppColors.card,
+              fillColor: AppColors.cardOf(context),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.secondary),
+                borderSide: BorderSide(color: AppColors.secondaryOf(context)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.secondary),
+                borderSide: BorderSide(color: AppColors.secondaryOf(context)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.primary),
+                borderSide: BorderSide(color: AppColors.primaryOf(context)),
               ),
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
+          Text(
             'A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.secondaryText,
+              color: AppColors.secondaryTextOf(context),
               fontSize: 15,
               height: 1.55,
             ),
@@ -388,20 +379,18 @@ class WelcomeScreen extends StatelessWidget {
 
 class StepTrackLogo extends StatelessWidget {
   const StepTrackLogo({super.key, this.size = 72});
-
   final double size;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.primaryOf(context),
         borderRadius: BorderRadius.circular(size * 0.31),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.22),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.22),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -418,7 +407,6 @@ class StepTrackLogo extends StatelessWidget {
 
 class WalkingIllustration extends StatelessWidget {
   const WalkingIllustration({super.key});
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -429,8 +417,8 @@ class WalkingIllustration extends StatelessWidget {
           Container(
             width: 245,
             height: 150,
-            decoration: const BoxDecoration(
-              color: AppColors.secondary,
+            decoration: BoxDecoration(
+              color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.all(Radius.circular(80)),
             ),
           ),
@@ -462,19 +450,19 @@ class WalkingIllustration extends StatelessWidget {
             width: 128,
             height: 128,
             decoration: BoxDecoration(
-              color: AppColors.card,
+              color: AppColors.cardOf(context),
               borderRadius: BorderRadius.circular(64),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: AppColors.primaryOf(context).withValues(alpha: 0.12),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.directions_walk_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
               size: 72,
             ),
           ),
@@ -491,11 +479,9 @@ class GenderScreen extends StatelessWidget {
     required this.onSelected,
     required this.onContinue,
   });
-
   final String selected;
   final ValueChanged<String> onSelected;
   final VoidCallback onContinue;
-
   @override
   Widget build(BuildContext context) {
     final options = [
@@ -542,11 +528,9 @@ class BirthdayScreen extends StatelessWidget {
     required this.onChanged,
     required this.onContinue,
   });
-
   final DateTime birthday;
   final ValueChanged<DateTime> onChanged;
   final VoidCallback onContinue;
-
   int get age {
     final now = DateTime.now();
     var result = now.year - birthday.year;
@@ -566,7 +550,7 @@ class BirthdayScreen extends StatelessWidget {
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: Theme.of(context).colorScheme
-              .copyWith(primary: AppColors.primary),
+              .copyWith(primary: AppColors.primaryOf(context)),
         ),
         child: child!,
       ),
@@ -631,9 +615,9 @@ class BirthdayScreen extends StatelessWidget {
             icon: const Icon(Icons.calendar_month_rounded),
             label: const Text('Open date picker'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
+              foregroundColor: AppColors.primaryOf(context),
               minimumSize: const Size.fromHeight(52),
-              side: const BorderSide(color: AppColors.secondary),
+              side: BorderSide(color: AppColors.secondaryOf(context)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -657,28 +641,26 @@ class DateDropdown extends StatelessWidget {
     required this.values,
     required this.onChanged,
   });
-
   final String label;
   final int value;
   final List<int> values;
   final ValueChanged<int> onChanged;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.secondary),
+        border: Border.all(color: AppColors.secondaryOf(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -694,8 +676,8 @@ class DateDropdown extends StatelessWidget {
                       value: item,
                       child: Text(
                         item.toString().padLeft(2, '0'),
-                        style: const TextStyle(
-                          color: AppColors.text,
+                        style: TextStyle(
+                          color: AppColors.textOf(context),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -715,15 +697,13 @@ class DateDropdown extends StatelessWidget {
 
 class AgeCard extends StatelessWidget {
   const AgeCard({super.key, required this.age});
-
   final int age;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -731,28 +711,31 @@ class AgeCard extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: AppColors.card,
+            decoration: BoxDecoration(
+              color: AppColors.cardOf(context),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.cake_rounded, color: AppColors.primary),
+            child: Icon(
+              Icons.cake_rounded,
+              color: AppColors.primaryOf(context),
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Your age',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 13,
                   ),
                 ),
                 Text(
                   '$age years',
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
@@ -775,13 +758,11 @@ class HeightScreen extends StatelessWidget {
     required this.onChanged,
     required this.onContinue,
   });
-
   final double heightCm;
   final bool inCm;
   final ValueChanged<bool> onUnitChanged;
   final ValueChanged<double> onChanged;
   final VoidCallback onContinue;
-
   @override
   Widget build(BuildContext context) {
     final displayHeight = inCm ? heightCm : heightCm / 2.54;
@@ -808,8 +789,8 @@ class HeightScreen extends StatelessWidget {
               children: [
                 Text(
                   displayHeight.toStringAsFixed(inCm ? 0 : 1),
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
                     fontSize: 64,
                     height: 1,
                     fontWeight: FontWeight.w800,
@@ -819,8 +800,8 @@ class HeightScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   displayUnit,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -834,15 +815,21 @@ class HeightScreen extends StatelessWidget {
             min: 120,
             max: 220,
             divisions: 100,
-            activeColor: AppColors.primary,
-            inactiveColor: AppColors.secondary,
+            activeColor: AppColors.primaryOf(context),
+            inactiveColor: AppColors.secondaryOf(context),
             onChanged: onChanged,
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('120 CM', style: TextStyle(color: AppColors.secondaryText)),
-              Text('220 CM', style: TextStyle(color: AppColors.secondaryText)),
+              Text(
+                '120 CM',
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
+              ),
+              Text(
+                '220 CM',
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
+              ),
             ],
           ),
           const Spacer(),
@@ -862,13 +849,11 @@ class WeightScreen extends StatelessWidget {
     required this.onChanged,
     required this.onContinue,
   });
-
   final double weightKg;
   final bool inKg;
   final ValueChanged<bool> onUnitChanged;
   final ValueChanged<double> onChanged;
   final VoidCallback onContinue;
-
   @override
   Widget build(BuildContext context) {
     final displayWeight = inKg ? weightKg : weightKg * 2.20462;
@@ -894,8 +879,8 @@ class WeightScreen extends StatelessWidget {
               children: [
                 Text(
                   displayWeight.toStringAsFixed(1),
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
                     fontSize: 64,
                     height: 1,
                     fontWeight: FontWeight.w800,
@@ -905,8 +890,8 @@ class WeightScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   inKg ? 'KG' : 'LB',
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -920,15 +905,21 @@ class WeightScreen extends StatelessWidget {
             min: 35,
             max: 180,
             divisions: 145,
-            activeColor: AppColors.primary,
-            inactiveColor: AppColors.secondary,
+            activeColor: AppColors.primaryOf(context),
+            inactiveColor: AppColors.secondaryOf(context),
             onChanged: onChanged,
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('35 KG', style: TextStyle(color: AppColors.secondaryText)),
-              Text('180 KG', style: TextStyle(color: AppColors.secondaryText)),
+              Text(
+                '35 KG',
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
+              ),
+              Text(
+                '180 KG',
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
+              ),
             ],
           ),
           const Spacer(),
@@ -947,18 +938,16 @@ class UnitToggle extends StatelessWidget {
     required this.firstSelected,
     required this.onChanged,
   });
-
   final String first;
   final String second;
   final bool firstSelected;
   final ValueChanged<bool> onChanged;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -990,11 +979,9 @@ class UnitButton extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   final String label;
   final bool selected;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1004,12 +991,12 @@ class UnitButton extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.card : Colors.transparent,
+          color: selected ? AppColors.cardOf(context) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.08),
+                    color: AppColors.primaryOf(context).withValues(alpha: 0.08),
                     blurRadius: 8,
                   ),
                 ]
@@ -1019,7 +1006,9 @@ class UnitButton extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.primary : AppColors.secondaryText,
+            color: selected
+                ? AppColors.primaryOf(context)
+                : AppColors.secondaryTextOf(context),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1035,11 +1024,9 @@ class FitnessGoalScreen extends StatelessWidget {
     required this.onSelected,
     required this.onContinue,
   });
-
   final String selected;
   final ValueChanged<String> onSelected;
   final VoidCallback onContinue;
-
   @override
   Widget build(BuildContext context) {
     final options = [
@@ -1087,11 +1074,9 @@ class DailyGoalScreen extends StatelessWidget {
     required this.onSelected,
     required this.onContinue,
   });
-
   final String selected;
   final ValueChanged<String> onSelected;
   final VoidCallback onContinue;
-
   Future<void> _showCustomGoal(BuildContext context) async {
     final controller = TextEditingController();
     final result = await showDialog<String>(
@@ -1177,13 +1162,11 @@ class PermissionsScreen extends StatelessWidget {
     required this.onNotificationsChanged,
     required this.onContinue,
   });
-
   final bool activityGranted;
   final bool notificationsGranted;
   final ValueChanged<bool> onActivityChanged;
   final ValueChanged<bool> onNotificationsChanged;
   final VoidCallback onContinue;
-
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
@@ -1227,10 +1210,8 @@ class ReadyScreen extends StatelessWidget {
     required this.dailyGoal,
     required this.onStart,
   });
-
   final String dailyGoal;
   final VoidCallback onStart;
-
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
@@ -1241,33 +1222,33 @@ class ReadyScreen extends StatelessWidget {
           Container(
             width: 116,
             height: 116,
-            decoration: const BoxDecoration(
-              color: AppColors.secondary,
+            decoration: BoxDecoration(
+              color: AppColors.secondaryOf(context),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.verified_rounded,
               size: 64,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
             ),
           ),
           const SizedBox(height: 28),
-          const Text(
+          Text(
             'Your journey is ready',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.text,
+              color: AppColors.textOf(context),
               fontSize: 30,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.7,
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Welcome to StepTrack. Every step you take\nmoves you closer to a healthier you.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.secondaryText,
+              color: AppColors.secondaryTextOf(context),
               fontSize: 15,
               height: 1.55,
             ),
@@ -1277,11 +1258,11 @@ class ReadyScreen extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: AppColors.card,
+              color: AppColors.cardOf(context),
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.08),
+                  color: AppColors.primaryOf(context).withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -1292,13 +1273,13 @@ class ReadyScreen extends StatelessWidget {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondary,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryOf(context),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.flag_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryOf(context),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -1306,17 +1287,17 @@ class ReadyScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Your daily goal',
                         style: TextStyle(
-                          color: AppColors.secondaryText,
+                          color: AppColors.secondaryTextOf(context),
                           fontSize: 13,
                         ),
                       ),
                       Text(
                         dailyGoal,
-                        style: const TextStyle(
-                          color: AppColors.text,
+                        style: TextStyle(
+                          color: AppColors.textOf(context),
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),
@@ -1340,10 +1321,8 @@ class ReadyScreen extends StatelessWidget {
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key, required this.child, required this.padding});
-
   final Widget child;
   final EdgeInsets padding;
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -1368,10 +1347,8 @@ class OnboardingTitle extends StatelessWidget {
     required this.title,
     required this.subtitle,
   });
-
   final String title;
   final String subtitle;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1393,12 +1370,10 @@ class SelectionCard extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   final String label;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1408,10 +1383,14 @@ class SelectionCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondary : AppColors.card,
+          color: selected
+              ? AppColors.secondaryOf(context)
+              : AppColors.cardOf(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.secondary,
+            color: selected
+                ? AppColors.primaryOf(context)
+                : AppColors.secondaryOf(context),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -1421,17 +1400,19 @@ class SelectionCard extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: selected ? AppColors.card : AppColors.secondary,
+                color: selected
+                    ? AppColors.cardOf(context)
+                    : AppColors.secondaryOf(context),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primary),
+              child: Icon(icon, color: AppColors.primaryOf(context)),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1440,15 +1421,15 @@ class SelectionCard extends StatelessWidget {
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 180),
               child: selected
-                  ? const Icon(
+                  ? Icon(
                       Icons.check_circle_rounded,
                       key: ValueKey(true),
-                      color: AppColors.primary,
+                      color: AppColors.primaryOf(context),
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.circle_outlined,
                       key: ValueKey(false),
-                      color: AppColors.secondaryText,
+                      color: AppColors.secondaryTextOf(context),
                     ),
             ),
           ],
@@ -1466,12 +1447,10 @@ class GoalCard extends StatelessWidget {
     required this.onTap,
     this.icon = Icons.directions_walk_rounded,
   });
-
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final IconData icon;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1481,31 +1460,41 @@ class GoalCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondary : AppColors.card,
+          color: selected
+              ? AppColors.secondaryOf(context)
+              : AppColors.cardOf(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.secondary,
+            color: selected
+                ? AppColors.primaryOf(context)
+                : AppColors.secondaryOf(context),
             width: selected ? 1.5 : 1,
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.primary),
+            Icon(icon, color: AppColors.primaryOf(context)),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             if (selected)
-              const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+              Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primaryOf(context),
+              )
             else
-              const Icon(Icons.circle_outlined, color: AppColors.secondaryText),
+              Icon(
+                Icons.circle_outlined,
+                color: AppColors.secondaryTextOf(context),
+              ),
           ],
         ),
       ),
@@ -1523,22 +1512,20 @@ class PermissionCard extends StatelessWidget {
     required this.onChanged,
     this.optional = false,
   });
-
   final IconData icon;
   final String title;
   final String description;
   final bool granted;
   final ValueChanged<bool> onChanged;
   final bool optional;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.secondary),
+        border: Border.all(color: AppColors.secondaryOf(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1548,11 +1535,11 @@ class PermissionCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondary,
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryOf(context),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: AppColors.primary),
+                child: Icon(icon, color: AppColors.primaryOf(context)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -1561,17 +1548,17 @@ class PermissionCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: AppColors.text,
+                      style: TextStyle(
+                        color: AppColors.textOf(context),
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (optional)
-                      const Text(
+                      Text(
                         'Optional',
                         style: TextStyle(
-                          color: AppColors.secondaryText,
+                          color: AppColors.secondaryTextOf(context),
                           fontSize: 12,
                         ),
                       ),
@@ -1581,7 +1568,7 @@ class PermissionCard extends StatelessWidget {
               Switch.adaptive(
                 value: granted,
                 activeTrackColor: AppColors.accent,
-                activeThumbColor: AppColors.card,
+                activeThumbColor: AppColors.cardOf(context),
                 onChanged: onChanged,
               ),
             ],
@@ -1589,8 +1576,8 @@ class PermissionCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             description,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 13,
               height: 1.45,
             ),

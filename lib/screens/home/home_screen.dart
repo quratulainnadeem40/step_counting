@@ -20,7 +20,6 @@ class HomeScreen extends StatefulWidget {
     required this.waterUnit,
     required this.onOpenReports,
   });
-
   final String firstName;
   final String gender;
   final double heightCm;
@@ -29,7 +28,6 @@ class HomeScreen extends StatefulWidget {
   final DistanceUnit distanceUnit;
   final WaterUnit waterUnit;
   final VoidCallback onOpenReports;
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -39,7 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _tracking = StepTrackingService();
   StreamSubscription<StepTrackingState>? _trackingSubscription;
   Timer? _celebrationTimer;
-
   int _steps = 0;
   int _goal = 8000;
   List<int> _waterEntries = [];
@@ -47,7 +44,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _trackingMessage;
   bool _celebrating = false;
   bool _achievementSaved = false;
-
   @override
   void initState() {
     super.initState();
@@ -63,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _goal = goal;
       _waterEntries = water;
     });
-
     _trackingSubscription = _tracking.stream.listen(_onTrackingState);
     await _tracking.start();
   }
@@ -138,7 +133,6 @@ class _HomeScreenState extends State<HomeScreen> {
   double get _distanceKm => _steps * (widget.heightCm * 0.415 / 100) / 1000;
   int get _calories => (_steps * 0.04).round();
   int get _activeMinutes => (_steps / 100).round();
-
   String get _dateLabel {
     const months = [
       'Jan',
@@ -168,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -409,14 +403,12 @@ class _Header extends StatelessWidget {
     required this.onProfile,
     required this.onNotifications,
   });
-
   final String greeting;
   final String firstName;
   final String dateLabel;
   final String gender;
   final VoidCallback onProfile;
   final VoidCallback onNotifications;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -427,8 +419,8 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 greeting,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -436,8 +428,8 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 firstName,
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -446,8 +438,8 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 dateLabel,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
                   fontSize: 13,
                 ),
               ),
@@ -457,7 +449,7 @@ class _Header extends StatelessWidget {
         IconButton(
           onPressed: onNotifications,
           icon: const Icon(Icons.notifications_none_rounded),
-          color: AppColors.text,
+          color: AppColors.textOf(context),
           tooltip: 'Notifications',
         ),
         const SizedBox(width: 6),
@@ -466,14 +458,14 @@ class _Header extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           child: CircleAvatar(
             radius: 24,
-            backgroundColor: AppColors.secondary,
+            backgroundColor: AppColors.secondaryOf(context),
             child: Icon(
               gender == 'Female'
                   ? Icons.female_rounded
                   : gender == 'Male'
                   ? Icons.male_rounded
                   : Icons.person_outline_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
             ),
           ),
         ),
@@ -494,7 +486,6 @@ class _StepCounterCard extends StatelessWidget {
     required this.onRetry,
     required this.onOpenSettings,
   });
-
   final int steps;
   final int goal;
   final double progress;
@@ -504,7 +495,6 @@ class _StepCounterCard extends StatelessWidget {
   final bool celebrating;
   final Future<void> Function() onRetry;
   final Future<bool> Function() onOpenSettings;
-
   @override
   Widget build(BuildContext context) {
     final isReady =
@@ -514,11 +504,11 @@ class _StepCounterCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.08),
             blurRadius: 28,
             offset: const Offset(0, 10),
           ),
@@ -537,22 +527,22 @@ class _StepCounterCard extends StatelessWidget {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.secondary,
+                  color: AppColors.secondaryOf(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.celebration_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryOf(context),
                       size: 18,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Daily Goal Completed! · $steps steps',
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: AppColors.primaryOf(context),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -574,8 +564,8 @@ class _StepCounterCard extends StatelessWidget {
                     value: value,
                     strokeWidth: 18,
                     strokeCap: StrokeCap.round,
-                    backgroundColor: AppColors.secondary,
-                    color: AppColors.primary,
+                    backgroundColor: AppColors.secondaryOf(context),
+                    color: AppColors.primaryOf(context),
                   ),
                 ),
                 if (isReady)
@@ -593,8 +583,8 @@ class _StepCounterCard extends StatelessWidget {
                           RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
                           (match) => '${match[1]},',
                         ),
-                        style: const TextStyle(
-                          color: AppColors.text,
+                        style: TextStyle(
+                          color: AppColors.textOf(context),
                           fontSize: 40,
                           height: 1,
                           fontWeight: FontWeight.w800,
@@ -604,8 +594,8 @@ class _StepCounterCard extends StatelessWidget {
                       const SizedBox(height: 7),
                       Text(
                         isLoading ? 'CONNECTING SENSOR...' : 'TODAY\'S STEPS',
-                        style: const TextStyle(
-                          color: AppColors.secondaryText,
+                        style: TextStyle(
+                          color: AppColors.secondaryTextOf(context),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1,
@@ -638,7 +628,7 @@ class _StepCounterCard extends StatelessWidget {
                 width: 1,
                 height: 38,
                 margin: const EdgeInsets.symmetric(horizontal: 24),
-                color: AppColors.secondary,
+                color: AppColors.secondaryOf(context),
               ),
               _CounterMetric(
                 label: 'Completed',
@@ -648,7 +638,7 @@ class _StepCounterCard extends StatelessWidget {
                 width: 1,
                 height: 38,
                 margin: const EdgeInsets.symmetric(horizontal: 24),
-                color: AppColors.secondary,
+                color: AppColors.secondaryOf(context),
               ),
               _CounterMetric(
                 label: 'Remaining',
@@ -672,16 +662,14 @@ class _SensorStatus extends StatelessWidget {
     required this.onRetry,
     required this.onOpenSettings,
   });
-
   final StepTrackingStatus status;
   final String? message;
   final Future<void> Function() onRetry;
   final Future<bool> Function() onOpenSettings;
-
   @override
   Widget build(BuildContext context) {
     if (status == StepTrackingStatus.loading) {
-      return const CircularProgressIndicator(color: AppColors.primary);
+      return CircularProgressIndicator(color: AppColors.primaryOf(context));
     }
     final denied = status == StepTrackingStatus.permissionDenied;
     return Padding(
@@ -691,15 +679,15 @@ class _SensorStatus extends StatelessWidget {
         children: [
           Icon(
             denied ? Icons.lock_outline_rounded : Icons.sensors_off_rounded,
-            color: AppColors.primary,
+            color: AppColors.primaryOf(context),
             size: 34,
           ),
           const SizedBox(height: 10),
           Text(
             denied ? 'Permission needed' : 'Sensor unavailable',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -707,8 +695,8 @@ class _SensorStatus extends StatelessWidget {
           Text(
             message ?? 'Step tracking is not available right now.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 12,
             ),
           ),
@@ -725,18 +713,16 @@ class _SensorStatus extends StatelessWidget {
 
 class _CounterMetric extends StatelessWidget {
   const _CounterMetric({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.text,
+          style: TextStyle(
+            color: AppColors.textOf(context),
             fontSize: 16,
             fontWeight: FontWeight.w800,
           ),
@@ -744,7 +730,10 @@ class _CounterMetric extends StatelessWidget {
         const SizedBox(height: 3),
         Text(
           label,
-          style: const TextStyle(color: AppColors.secondaryText, fontSize: 10),
+          style: TextStyle(
+            color: AppColors.secondaryTextOf(context),
+            fontSize: 10,
+          ),
         ),
       ],
     );
@@ -758,12 +747,10 @@ class _ActivityStats extends StatelessWidget {
     required this.activeMinutes,
     required this.distanceUnit,
   });
-
   final double distanceKm;
   final int calories;
   final int activeMinutes;
   final DistanceUnit distanceUnit;
-
   @override
   Widget build(BuildContext context) {
     final hours = activeMinutes ~/ 60;
@@ -806,22 +793,20 @@ class _StatCard extends StatelessWidget {
     required this.value,
     this.estimate = false,
   });
-
   final IconData icon;
   final String label;
   final String value;
   final bool estimate;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.05),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
@@ -830,12 +815,12 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 22),
+          Icon(icon, color: AppColors.primaryOf(context), size: 22),
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
@@ -843,8 +828,8 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             estimate ? '$label · estimate' : label,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
               fontSize: 10,
             ),
           ),
@@ -861,12 +846,10 @@ class _DailyGoalCard extends StatelessWidget {
     required this.progress,
     required this.onEdit,
   });
-
   final int goal;
   final int steps;
   final double progress;
   final VoidCallback onEdit;
-
   @override
   Widget build(BuildContext context) {
     return _DashboardCard(
@@ -875,11 +858,11 @@ class _DailyGoalCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Daily Goal',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -894,15 +877,15 @@ class _DailyGoalCard extends StatelessWidget {
             children: [
               Text(
                 '$steps / ${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} steps',
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 '${(progress * 100).round()}%',
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -917,8 +900,8 @@ class _DailyGoalCard extends StatelessWidget {
               builder: (_, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 10,
-                backgroundColor: AppColors.secondary,
-                color: AppColors.primary,
+                backgroundColor: AppColors.secondaryOf(context),
+                color: AppColors.primaryOf(context),
               ),
             ),
           ),
@@ -937,14 +920,12 @@ class _WaterCard extends StatelessWidget {
     required this.onAdd,
     required this.onRemove,
   });
-
   final int intake;
   final int goal;
   final WaterUnit unit;
   final List<int> entries;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
-
   @override
   Widget build(BuildContext context) {
     final progress = (intake / goal).clamp(0.0, 1.0);
@@ -957,13 +938,13 @@ class _WaterCard extends StatelessWidget {
               Container(
                 width: 46,
                 height: 46,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondary,
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryOf(context),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.water_drop_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 ),
               ),
               const SizedBox(width: 14),
@@ -971,18 +952,18 @@ class _WaterCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Water Intake',
                       style: TextStyle(
-                        color: AppColors.text,
+                        color: AppColors.textOf(context),
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     Text(
                       '${_waterLabel(intake, unit)} / ${_waterLabel(goal, unit)}',
-                      style: const TextStyle(
-                        color: AppColors.secondaryText,
+                      style: TextStyle(
+                        color: AppColors.secondaryTextOf(context),
                         fontSize: 13,
                       ),
                     ),
@@ -993,7 +974,7 @@ class _WaterCard extends StatelessWidget {
                 onPressed: entries.isEmpty ? null : onRemove,
                 tooltip: 'Remove last entry',
                 icon: const Icon(Icons.undo_rounded),
-                color: AppColors.secondaryText,
+                color: AppColors.secondaryTextOf(context),
               ),
             ],
           ),
@@ -1006,7 +987,7 @@ class _WaterCard extends StatelessWidget {
               builder: (_, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 10,
-                backgroundColor: AppColors.secondary,
+                backgroundColor: AppColors.secondaryOf(context),
                 color: AppColors.accent,
               ),
             ),
@@ -1019,8 +1000,8 @@ class _WaterCard extends StatelessWidget {
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add Water'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.secondary),
+                foregroundColor: AppColors.primaryOf(context),
+                side: BorderSide(color: AppColors.secondaryOf(context)),
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -1043,14 +1024,12 @@ class _TodayActivity extends StatelessWidget {
     required this.distanceUnit,
     required this.onOpenReports,
   });
-
   final int steps;
   final double distanceKm;
   final int activeMinutes;
   final int goal;
   final DistanceUnit distanceUnit;
   final VoidCallback onOpenReports;
-
   @override
   Widget build(BuildContext context) {
     final hours = activeMinutes ~/ 60;
@@ -1062,13 +1041,13 @@ class _TodayActivity extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Expanded(
                   child: Text(
                     "Today's Activity",
                     style: TextStyle(
-                      color: AppColors.text,
+                      color: AppColors.textOf(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1076,7 +1055,7 @@ class _TodayActivity extends StatelessWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                   size: 20,
                 ),
               ],
@@ -1132,16 +1111,14 @@ class _ActivityMetric extends StatelessWidget {
     required this.label,
     required this.value,
   });
-
   final IconData icon;
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.primary, size: 20),
+        Icon(icon, color: AppColors.primaryOf(context), size: 20),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -1150,16 +1127,16 @@ class _ActivityMetric extends StatelessWidget {
               Text(
                 value,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
                   fontSize: 11,
                 ),
               ),
@@ -1173,18 +1150,21 @@ class _ActivityMetric extends StatelessWidget {
 
 class _MotivationCard extends StatelessWidget {
   const _MotivationCard();
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(22),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 30),
+          Icon(
+            Icons.auto_awesome_rounded,
+            color: AppColors.primaryOf(context),
+            size: 30,
+          ),
           SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -1193,7 +1173,7 @@ class _MotivationCard extends StatelessWidget {
                 Text(
                   'Every Step Makes a Difference',
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.textOf(context),
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1202,7 +1182,7 @@ class _MotivationCard extends StatelessWidget {
                 Text(
                   'Keep moving. You are making progress.',
                   style: TextStyle(
-                    color: AppColors.secondaryText,
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 13,
                   ),
                 ),
@@ -1217,9 +1197,7 @@ class _MotivationCard extends StatelessWidget {
 
 class _WidgetShortcut extends StatelessWidget {
   const _WidgetShortcut({required this.onTap});
-
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -1231,24 +1209,24 @@ class _WidgetShortcut extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
-                color: AppColors.secondary,
+              decoration: BoxDecoration(
+                color: AppColors.secondaryOf(context),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.widgets_outlined,
-                color: AppColors.primary,
+                color: AppColors.primaryOf(context),
               ),
             ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Home Screen Widgets',
                     style: TextStyle(
-                      color: AppColors.text,
+                      color: AppColors.textOf(context),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1256,16 +1234,16 @@ class _WidgetShortcut extends StatelessWidget {
                   Text(
                     'Add synced steps and water widgets',
                     style: TextStyle(
-                      color: AppColors.secondaryText,
+                      color: AppColors.secondaryTextOf(context),
                       fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
               size: 17,
             ),
           ],
@@ -1277,19 +1255,17 @@ class _WidgetShortcut extends StatelessWidget {
 
 class _DashboardCard extends StatelessWidget {
   const _DashboardCard({required this.child});
-
   final Widget child;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.05),
+            color: AppColors.primaryOf(context).withValues(alpha: 0.05),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -1307,18 +1283,16 @@ class GoalSelectionSheet extends StatelessWidget {
     required this.onSelected,
     required this.onCustom,
   });
-
   final int selectedGoal;
   final ValueChanged<int> onSelected;
   final VoidCallback onCustom;
-
   @override
   Widget build(BuildContext context) {
     final options = [3000, 5000, 8000, 10000];
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -1332,16 +1306,16 @@ class GoalSelectionSheet extends StatelessWidget {
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.secondary,
+                  color: AppColors.secondaryOf(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Choose your daily goal',
               style: TextStyle(
-                color: AppColors.text,
+                color: AppColors.textOf(context),
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -1353,18 +1327,18 @@ class GoalSelectionSheet extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
-                leading: const Icon(
+                leading: Icon(
                   Icons.directions_walk_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 ),
                 title: Text(
                   '${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} Steps',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 trailing: selectedGoal == goal
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_circle_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.primaryOf(context),
                       )
                     : null,
               ),
@@ -1374,7 +1348,10 @@ class GoalSelectionSheet extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
-              leading: const Icon(Icons.tune_rounded, color: AppColors.primary),
+              leading: Icon(
+                Icons.tune_rounded,
+                color: AppColors.primaryOf(context),
+              ),
               title: const Text(
                 'Custom Goal',
                 style: TextStyle(fontWeight: FontWeight.w700),
@@ -1393,16 +1370,14 @@ class WaterSelectionSheet extends StatelessWidget {
     required this.onAmount,
     required this.onCustom,
   });
-
   final ValueChanged<int> onAmount;
   final VoidCallback onCustom;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -1414,17 +1389,17 @@ class WaterSelectionSheet extends StatelessWidget {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.secondary,
+                color: AppColors.secondaryOf(context),
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
             const SizedBox(height: 18),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'Add water',
                 style: TextStyle(
-                  color: AppColors.text,
+                  color: AppColors.textOf(context),
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1434,9 +1409,9 @@ class WaterSelectionSheet extends StatelessWidget {
             ...[150, 250, 500].map(
               (amount) => ListTile(
                 onTap: () => onAmount(amount),
-                leading: const Icon(
+                leading: Icon(
                   Icons.water_drop_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryOf(context),
                 ),
                 title: Text(
                   '$amount ml',
@@ -1446,7 +1421,10 @@ class WaterSelectionSheet extends StatelessWidget {
             ),
             ListTile(
               onTap: onCustom,
-              leading: const Icon(Icons.tune_rounded, color: AppColors.primary),
+              leading: Icon(
+                Icons.tune_rounded,
+                color: AppColors.primaryOf(context),
+              ),
               title: const Text(
                 'Custom Amount',
                 style: TextStyle(fontWeight: FontWeight.w700),
@@ -1467,28 +1445,26 @@ class ProfilePage extends StatelessWidget {
     required this.heightCm,
     required this.goal,
   });
-
   final String firstName;
   final String gender;
   final double heightCm;
   final int goal;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.backgroundOf(context),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 42,
-            backgroundColor: AppColors.secondary,
+            backgroundColor: AppColors.secondaryOf(context),
             child: Icon(
               Icons.person_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
               size: 42,
             ),
           ),
@@ -1496,8 +1472,8 @@ class ProfilePage extends StatelessWidget {
           Center(
             child: Text(
               firstName,
-              style: const TextStyle(
-                color: AppColors.text,
+              style: TextStyle(
+                color: AppColors.textOf(context),
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
               ),
@@ -1515,27 +1491,28 @@ class ProfilePage extends StatelessWidget {
 
 class _DetailTile extends StatelessWidget {
   const _DetailTile({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+          Text(
+            label,
+            style: TextStyle(color: AppColors.secondaryTextOf(context)),
+          ),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: AppColors.textOf(context),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1547,14 +1524,12 @@ class _DetailTile extends StatelessWidget {
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
-
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
   PermissionStatus _status = PermissionStatus.denied;
-
   @override
   void initState() {
     super.initState();
@@ -1573,7 +1548,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications'),
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.backgroundOf(context),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -1581,16 +1556,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.notifications_none_rounded,
-                color: AppColors.primary,
+                color: AppColors.primaryOf(context),
                 size: 42,
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'StepTrack reminders',
                 style: TextStyle(
-                  color: AppColors.text,
+                  color: AppColors.textOf(context),
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1599,7 +1574,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               Text(
                 _status.isGranted ? 'Notifications are enabled.' : 'Enable optional reminders to keep your walking habit going.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.secondaryText),
+                style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
               const SizedBox(height: 18),
               ElevatedButton(
@@ -1624,18 +1599,16 @@ class WidgetSelectionPage extends StatelessWidget {
     required this.waterIntake,
     required this.waterUnit,
   });
-
   final int steps;
   final int goal;
   final int waterIntake;
   final WaterUnit waterUnit;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home Screen Widgets'),
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.backgroundOf(context),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -1673,18 +1646,16 @@ class _WidgetPreview extends StatelessWidget {
     required this.value,
     required this.subtitle,
   });
-
   final String title;
   final IconData icon;
   final String value;
   final String subtitle;
-
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -1692,11 +1663,11 @@ class _WidgetPreview extends StatelessWidget {
           Container(
             width: 54,
             height: 54,
-            decoration: const BoxDecoration(
-              color: AppColors.secondary,
+            decoration: BoxDecoration(
+              color: AppColors.secondaryOf(context),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.primary),
+            child: Icon(icon, color: AppColors.primaryOf(context)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1705,15 +1676,15 @@ class _WidgetPreview extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
                     fontSize: 12,
                   ),
                 ),
@@ -1722,8 +1693,8 @@ class _WidgetPreview extends StatelessWidget {
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: AppColors.primaryOf(context),
               fontWeight: FontWeight.w800,
             ),
           ),
