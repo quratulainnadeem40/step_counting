@@ -71,8 +71,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Home Step Counter'), findsOneWidget);
 
-    await tester.tap(find.text('Back'));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Back').last);
+    await tester.pumpAndSettle();
     expect(find.text('Welcome to Home'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
@@ -101,7 +101,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.text('Settings'), findsOneWidget);
 
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('Finish'));
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.text('Welcome to Home'), findsNothing);
     expect(find.text('Home'), findsOneWidget);
@@ -146,9 +146,7 @@ void main() {
     expect(find.text('Welcome to Home'), findsNothing);
   });
 
-  testWidgets('replay tutorial starts from Home', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('replay tutorial starts from Home', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_completed': true});
     await SettingsStore.instance.reload();
     await tester.pumpWidget(

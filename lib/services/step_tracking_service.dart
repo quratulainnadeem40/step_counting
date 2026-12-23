@@ -43,26 +43,29 @@ class StepTrackingService {
       const StepTrackingState(steps: 0, status: StepTrackingStatus.loading),
     );
 
-    final permission = await Permission.activityRecognition.request();
-    if (!permission.isGranted) {
+    try {
+      final permission = await Permission.activityRecognition.request();
+      if (!permission.isGranted) {
+        _controller.add(
+          const StepTrackingState(
+            steps: 0,
+            status: StepTrackingStatus.permissionDenied,
+            message: 'Physical activity permission is required to read your Android step sensor.',
+          ),
+        );
+        return;
+      }
+
+      _prefs ??= await SharedPreferences.getInstance();
+      await _loadStoredData();
       _controller.add(
-        const StepTrackingState(
-          steps: 0,
-          status: StepTrackingStatus.permissionDenied,
-          message: 'Physical activity permission is required to read your Android step sensor.',
+        StepTrackingState(
+          steps: _todaySteps,
+          status: StepTrackingStatus.loading,
         ),
       );
-      return;
-    }
 
-    _prefs ??= await SharedPreferences.getInstance();
-    await _loadStoredData();
-    _controller.add(
-      StepTrackingState(steps: _todaySteps, status: StepTrackingStatus.loading),
-    );
-
-    await _subscription?.cancel();
-    try {
+      await _subscription?.cancel();
       _sensorTimeout = Timer(const Duration(seconds: 8), () {
         _controller.add(
           StepTrackingState(
@@ -76,13 +79,13 @@ class StepTrackingService {
         _onStepCount,
         onError: _onError,
       );
-    } on Exception catch (_) {
+    } on Exception catch (error) {
       _sensorTimeout?.cancel();
       _controller.add(
-        const StepTrackingState(
-          steps: 0,
+        StepTrackingState(
+          steps: _todaySteps,
           status: StepTrackingStatus.unavailable,
-          message: 'The Android step sensor is unavailable on this device.',
+          message: 'Step tracking could not start: ${error.toString()}',
         ),
       );
     }
@@ -114,34 +117,45 @@ class StepTrackingService {
   }
 
   Future<void> _onStepCount(StepCount event) async {
-    _sensorTimeout?.cancel();
-    final today = _dateKey(DateTime.now());
-    if (_storedDate != today) {
-      _storedDate = today;
-      _baseline = event.steps;
-      _todaySteps = 0;
-    } else if (_baseline < 0 || event.steps < _storedRaw) {
-      _baseline = event.steps;
-      _todaySteps = 0;
-    } else {
-      _todaySteps = event.steps - _baseline;
-    }
+    try {
+      _sensorTimeout?.cancel();
+      final today = _dateKey(DateTime.now());
+      if (_storedDate != today) {
+        _storedDate = today;
+        _baseline = event.steps;
+        _todaySteps = 0;
+      } else if (_baseline < 0 || event.steps < _storedRaw) {
+        _baseline = event.steps;
+        _todaySteps = 0;
+      } else {
+        _todaySteps = event.steps - _baseline;
+      }
 
-    _storedRaw = event.steps;
-    final currentHour = DateTime.now().hour;
-    final previousRaw = _prefs!.getInt('step_tracking_raw') ?? -1;
-    if (previousRaw >= 0 && event.steps >= previousRaw) {
-      final delta = event.steps - previousRaw;
-      _hourlySteps[currentHour] = (_hourlySteps[currentHour] ?? 0) + delta;
+      _storedRaw = event.steps;
+      final currentHour = DateTime.now().hour;
+      final previousRaw = _prefs!.getInt('step_tracking_raw') ?? -1;
+      if (previousRaw >= 0 && event.steps >= previousRaw) {
+        final delta = event.steps - previousRaw;
+        _hourlySteps[currentHour] = (_hourlySteps[currentHour] ?? 0) + delta;
+      }
+      await _saveStoredData();
+      await _saveActivityRecord();
+      _controller.add(
+        StepTrackingState(
+          steps: _todaySteps,
+          status: StepTrackingStatus.tracking,
+        ),
+      );
+    } on Exception catch (error) {
+      _sensorTimeout?.cancel();
+      _controller.add(
+        StepTrackingState(
+          steps: _todaySteps,
+          status: StepTrackingStatus.unavailable,
+          message: 'Step data could not be saved: ${error.toString()}',
+        ),
+      );
     }
-    await _saveStoredData();
-    await _saveActivityRecord();
-    _controller.add(
-      StepTrackingState(
-        steps: _todaySteps,
-        status: StepTrackingStatus.tracking,
-      ),
-    );
   }
 
   Future<void> _saveActivityRecord() async {

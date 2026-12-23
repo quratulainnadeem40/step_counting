@@ -104,7 +104,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('Finish'));
     await tester.pump();
     expect(getStarted, 1);
   });

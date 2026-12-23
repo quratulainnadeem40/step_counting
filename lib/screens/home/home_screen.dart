@@ -97,7 +97,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialGoal != widget.initialGoal) {
-      setState(() => _goal = widget.initialGoal);
+      setState(() {
+        _goal = widget.initialGoal;
+        _achievementSaved = false;
+      });
     }
   }
 
