@@ -5,6 +5,7 @@ import 'package:step_counting/screens/settings/settings_screen.dart';
 import 'package:step_counting/navigation/tutorial_overlay.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
+import 'package:step_counting/widgets/step_track_logo.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({
@@ -130,8 +131,8 @@ class _MainNavigationState extends State<MainNavigation> {
                 },
                 destinations: [
                   NavigationDestination(
-                    icon: const Icon(Icons.directions_walk_outlined),
-                    selectedIcon: const Icon(Icons.directions_walk_rounded),
+                    icon: const StepTrackLogoMark(size: 24, compact: true),
+                    selectedIcon: const StepTrackLogoMark(size: 24),
                     label: urdu ? 'گھر' : 'Home',
                   ),
                   NavigationDestination(

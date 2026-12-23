@@ -4,6 +4,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
+import 'package:step_counting/widgets/step_track_logo.dart';
 
 void main() {
   runApp(const StepTrackApp());
@@ -511,26 +512,7 @@ class StepTrackLogo extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: AppColors.primaryOf(context),
-        borderRadius: BorderRadius.circular(size * 0.31),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryOf(context).withValues(alpha: 0.22),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.directions_walk_rounded,
-        color: Colors.white,
-        size: size * 0.58,
-      ),
-    );
+    return StepTrackLogoMark(size: size);
   }
 }
 
