@@ -15,18 +15,33 @@ class StepTrackLogoMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = AppColors.isDark(context);
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _StepTrackLogoPainter(compact: compact)),
+      child: CustomPaint(
+        painter: _StepTrackLogoPainter(
+          compact: compact,
+          ringColor: AppColors.primaryOf(context),
+          footprintColor: dark
+              ? AppColors.softMint
+              : AppColors.secondary,
+        ),
+      ),
     );
   }
 }
 
 class _StepTrackLogoPainter extends CustomPainter {
-  _StepTrackLogoPainter({required this.compact});
+  _StepTrackLogoPainter({
+    required this.compact,
+    required this.ringColor,
+    required this.footprintColor,
+  });
 
   final bool compact;
+  final Color ringColor;
+  final Color footprintColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -36,7 +51,7 @@ class _StepTrackLogoPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.shortestSide * .09
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.primary;
+      ..color = ringColor;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,
@@ -56,7 +71,7 @@ class _StepTrackLogoPainter extends CustomPainter {
         ..color = AppColors.accent,
     );
 
-    final footprintPaint = Paint()..color = AppColors.secondary;
+    final footprintPaint = Paint()..color = footprintColor;
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(
@@ -87,7 +102,7 @@ class _StepTrackLogoPainter extends CustomPainter {
         text: TextSpan(
           text: 'S',
           style: TextStyle(
-            color: AppColors.primary,
+            color: ringColor,
             fontSize: size.shortestSide * .34,
             fontWeight: FontWeight.w900,
             height: 1,
