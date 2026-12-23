@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
@@ -33,6 +34,29 @@ void main() {
       await service.dispose();
     },
   );
+
+  test('web emits sensor unavailable without querying permissions', () async {
+    var permissionChecked = false;
+    final service = StepTrackingService(
+      isWeb: true,
+      permissionStatus: () async {
+        permissionChecked = true;
+        return PermissionStatus.granted;
+      },
+    );
+    final states = <StepTrackingState>[];
+    final subscription = service.stream.listen(states.add);
+
+    await service.start();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(permissionChecked, isFalse);
+    expect(states.last.status, StepTrackingStatus.sensorUnavailable);
+    expect(states.last.message, contains('not supported in this browser'));
+
+    await subscription.cancel();
+    await service.dispose();
+  });
 
   test('permission denial emits permission denied', () async {
     SharedPreferences.setMockInitialValues({});

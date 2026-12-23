@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -36,6 +37,7 @@ class StepTrackingService {
     Future<bool> Function()? hasStepCounter,
     Stream<StepCount> Function()? stepCountStream,
     Duration sensorTimeout = const Duration(seconds: 8),
+    this.isWeb = kIsWeb,
   }) : _permissionStatus =
            permissionStatus ?? (() => Permission.activityRecognition.status),
        _requestPermission =
@@ -51,6 +53,7 @@ class StepTrackingService {
   final Future<bool> Function() _hasStepCounter;
   final Stream<StepCount> Function() _stepCountStream;
   final Duration _sensorTimeoutDuration;
+  final bool isWeb;
   StreamSubscription<StepCount>? _subscription;
   Timer? _sensorTimeout;
   SharedPreferences? _prefs;
@@ -77,6 +80,13 @@ class StepTrackingService {
     );
 
     try {
+      if (isWeb) {
+        _emitSensorUnavailable(
+          'Step sensing is not supported in this browser. Use the Android app for live step tracking.',
+        );
+        return;
+      }
+
       final permission = await _permissionStatus();
       if (permission.isPermanentlyDenied || permission.isRestricted) {
         _controller.add(

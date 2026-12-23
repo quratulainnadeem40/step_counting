@@ -328,9 +328,18 @@ class _CardContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: 480, maxHeight: maxHeight),
-      child: SingleChildScrollView(child: child),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.clamp(0.0, 480.0).toDouble();
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: width,
+            maxWidth: width,
+            maxHeight: maxHeight,
+          ),
+          child: SingleChildScrollView(child: child),
+        );
+      },
     );
   }
 }

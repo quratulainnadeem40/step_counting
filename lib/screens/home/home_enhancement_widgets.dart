@@ -256,25 +256,73 @@ class SevenDayChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final points = _sevenDayPoints(records);
+    final total = points.fold<int>(0, (sum, point) => sum + point.steps);
+    final activeDays = points.where((point) => point.steps > 0).length;
     return _Card(
       title: 'Last 7 Days',
-      child: records.isEmpty
-          ? Text(
-              'No saved activity is available for the last seven days.',
-              style: TextStyle(color: AppColors.secondaryTextOf(context)),
-            )
-          : SizedBox(
-              height: 150,
-              child: CustomPaint(
-                painter: _MiniChartPainter(
-                  records: records,
-                  barColor: AppColors.primaryOf(context),
-                  backgroundColor: AppColors.secondaryOf(context),
-                  labelColor: AppColors.secondaryTextOf(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${_number(total)} steps',
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-                size: Size.infinite,
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryOf(context),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  '$activeDays active ${activeDays == 1 ? 'day' : 'days'}',
+                  style: TextStyle(
+                    color: AppColors.primaryOf(context),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            height: 176,
+            child: CustomPaint(
+              painter: _MiniChartPainter(
+                points: points,
+                barColor: AppColors.primaryOf(context),
+                todayColor: AppColors.accent,
+                backgroundColor: AppColors.secondaryOf(context),
+                gridColor: AppColors.secondaryOf(context),
+                labelColor: AppColors.secondaryTextOf(context),
+              ),
+              size: Size.infinite,
+            ),
+          ),
+          if (records.isEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              'No saved activity is available for the last seven days.',
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                fontSize: 12,
               ),
             ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -427,60 +475,153 @@ class _Card extends StatelessWidget {
 
 class _MiniChartPainter extends CustomPainter {
   _MiniChartPainter({
-    required this.records,
+    required this.points,
     required this.barColor,
+    required this.todayColor,
     required this.backgroundColor,
+    required this.gridColor,
     required this.labelColor,
   });
 
-  final List<ActivityRecord> records;
+  final List<_SevenDayPoint> points;
   final Color barColor;
+  final Color todayColor;
   final Color backgroundColor;
+  final Color gridColor;
   final Color labelColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final max = records.fold<int>(
+    final maxValue = points.fold<int>(
       0,
-      (value, record) => math.max(value, record.steps),
+      (value, point) => math.max(value, math.max(point.steps, point.goal)),
     );
-    final space = size.width / records.length;
-    final width = math.min(22.0, space * .55);
+    final chartTop = 8.0;
+    final chartBottom = size.height - 28;
+    final chartHeight = chartBottom - chartTop;
+    final gridPaint = Paint()
+      ..color = gridColor.withValues(alpha: .55)
+      ..strokeWidth = 1;
+    for (var i = 0; i <= 3; i++) {
+      final y = chartTop + chartHeight * i / 3;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    final space = size.width / points.length;
+    final width = math.min(26.0, space * .48);
     final textPainter = TextPainter(textDirection: TextDirection.ltr);
-    for (var i = 0; i < records.length; i++) {
-      final record = records[i];
-      final height = max == 0 ? 0.0 : (record.steps / max) * (size.height - 30);
+    for (var i = 0; i < points.length; i++) {
+      final point = points[i];
+      final height = maxValue == 0
+          ? 0.0
+          : (point.steps / maxValue) * chartHeight;
       final left = i * space + (space - width) / 2;
+      final barHeight = point.steps == 0 ? 4.0 : height;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(left, size.height - 24 - height, width, height),
-          const Radius.circular(7),
+          Rect.fromLTWH(left, chartBottom - barHeight, width, barHeight),
+          const Radius.circular(8),
         ),
-        Paint()..color = record.steps > 0 ? barColor : backgroundColor,
+        Paint()
+          ..color = point.steps == 0
+              ? backgroundColor
+              : point.isToday
+              ? todayColor
+              : barColor,
       );
+
+      if (point.steps > 0) {
+        textPainter
+          ..text = TextSpan(
+            text: _compactNumber(point.steps),
+            style: TextStyle(
+              color: labelColor,
+              fontSize: 8,
+              fontWeight: FontWeight.w700,
+            ),
+          )
+          ..layout();
+        textPainter.paint(
+          canvas,
+          Offset(
+            left + (width - textPainter.width) / 2,
+            math.max(0.0, chartBottom - barHeight - textPainter.height - 3),
+          ),
+        );
+      }
+
       textPainter
         ..text = TextSpan(
-          text: _weekday(record.date),
-          style: TextStyle(color: labelColor, fontSize: 9),
+          text: _weekday(point.date),
+          style: TextStyle(
+            color: point.isToday ? todayColor : labelColor,
+            fontSize: 9,
+            fontWeight: point.isToday ? FontWeight.w800 : FontWeight.w600,
+          ),
         )
         ..layout();
       textPainter.paint(
         canvas,
-        Offset(left + (width - textPainter.width) / 2, size.height - 18),
+        Offset(
+          left + (width - textPainter.width) / 2,
+          size.height - textPainter.height,
+        ),
       );
     }
   }
 
   @override
   bool shouldRepaint(covariant _MiniChartPainter oldDelegate) =>
-      oldDelegate.records != records ||
+      oldDelegate.points != points ||
       oldDelegate.barColor != barColor ||
+      oldDelegate.todayColor != todayColor ||
       oldDelegate.backgroundColor != backgroundColor ||
+      oldDelegate.gridColor != gridColor ||
       oldDelegate.labelColor != labelColor;
 }
 
+class _SevenDayPoint {
+  const _SevenDayPoint({
+    required this.date,
+    required this.steps,
+    required this.goal,
+    required this.isToday,
+  });
+
+  final DateTime date;
+  final int steps;
+  final int goal;
+  final bool isToday;
+}
+
+List<_SevenDayPoint> _sevenDayPoints(List<ActivityRecord> records) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final byDate = <String, ActivityRecord>{
+    for (final record in records) ActivityRecord.dateKey(record.date): record,
+  };
+  return List.generate(7, (index) {
+    final date = today.subtract(Duration(days: 6 - index));
+    final record = byDate[ActivityRecord.dateKey(date)];
+    return _SevenDayPoint(
+      date: date,
+      steps: record?.steps ?? 0,
+      goal: record?.goal ?? 8000,
+      isToday: index == 6,
+    );
+  });
+}
+
 String _weekday(DateTime date) =>
-    const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][date.weekday - 1];
+    const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1];
+
+String _compactNumber(int value) {
+  if (value >= 1000) {
+    final thousands = value / 1000;
+    return '${thousands.toStringAsFixed(thousands.truncateToDouble() == thousands ? 0 : 1)}k';
+  }
+  return value.toString();
+}
 
 String _number(int value) => value.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
