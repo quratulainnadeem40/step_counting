@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/navigation/main_navigation.dart';
+import 'package:step_counting/theme/app_colors.dart';
 
 void main() {
   runApp(const StepTrackApp());
@@ -70,16 +72,6 @@ class StepTrackApp extends StatelessWidget {
   }
 }
 
-abstract final class AppColors {
-  static const primary = Color(0xFF176B63);
-  static const secondary = Color(0xFFDDF2EB);
-  static const accent = Color(0xFF48A88A);
-  static const background = Color(0xFFF7F9F8);
-  static const card = Color(0xFFFFFFFF);
-  static const text = Color(0xFF202B2A);
-  static const secondaryText = Color(0xFF84918E);
-}
-
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key});
 
@@ -99,6 +91,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   String _dailyGoal = '8,000 Steps';
   bool _activityPermission = false;
   bool _notificationPermission = false;
+  String _firstName = 'Friend';
 
   void _next() {
     setState(() => _screen++);
@@ -113,7 +106,12 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void _openApp() {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: (_, animation, _) => const MainNavigation(),
+        pageBuilder: (_, animation, _) => MainNavigation(
+          firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
+          gender: _gender,
+          heightCm: _heightCm,
+          initialGoal: _parseStepGoal(_dailyGoal),
+        ),
         transitionDuration: const Duration(milliseconds: 450),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(
@@ -125,10 +123,18 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     );
   }
 
+  int _parseStepGoal(String value) {
+    final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+    return int.tryParse(digits) ?? 8000;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      WelcomeScreen(onStart: _next),
+      WelcomeScreen(
+        onStart: _next,
+        onNameChanged: (value) => setState(() => _firstName = value),
+      ),
       GenderScreen(
         selected: _gender,
         onSelected: (value) => setState(() => _gender = value),
@@ -264,9 +270,14 @@ class OnboardingHeader extends StatelessWidget {
 }
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, required this.onStart});
+  const WelcomeScreen({
+    super.key,
+    required this.onStart,
+    required this.onNameChanged,
+  });
 
   final VoidCallback onStart;
+  final ValueChanged<String> onNameChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +308,34 @@ class WelcomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 30),
           const WalkingIllustration(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 22),
+          TextField(
+            key: const Key('first_name'),
+            onChanged: onNameChanged,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: 'Your first name',
+              prefixIcon: const Icon(
+                Icons.person_outline_rounded,
+                color: AppColors.primary,
+              ),
+              filled: true,
+              fillColor: AppColors.card,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: AppColors.secondary),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: AppColors.secondary),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: AppColors.primary),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
           const Text(
             'A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
             textAlign: TextAlign.center,
@@ -1266,110 +1304,6 @@ class ReadyScreen extends StatelessWidget {
             child: const Text('Start Walking'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
-
-  @override
-  State<MainNavigation> createState() => _MainNavigationState();
-}
-
-class _MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 0;
-
-  final _pages = const [
-    PlaceholderTab(title: 'Home', icon: Icons.directions_walk_rounded),
-    PlaceholderTab(title: 'Reports', icon: Icons.analytics_rounded),
-    PlaceholderTab(title: 'Settings', icon: Icons.settings_rounded),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, -6),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: NavigationBar(
-            height: 74,
-            selectedIndex: _selectedIndex,
-            backgroundColor: AppColors.card,
-            indicatorColor: AppColors.secondary,
-            elevation: 0,
-            onDestinationSelected: (index) {
-              setState(() => _selectedIndex = index);
-            },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.directions_walk_outlined),
-                selectedIcon: Icon(Icons.directions_walk_rounded),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.analytics_outlined),
-                selectedIcon: Icon(Icons.analytics_rounded),
-                label: 'Reports',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings_rounded),
-                label: 'Settings',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class PlaceholderTab extends StatelessWidget {
-  const PlaceholderTab({super.key, required this.title, required this.icon});
-
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: const BoxDecoration(
-                color: AppColors.secondary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 42, color: AppColors.primary),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.text,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
