@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
@@ -47,6 +48,7 @@ class _StepTrackAppState extends State<StepTrackApp> {
           primary: AppColors.primaryOf(context),
           secondary: AppColors.accent,
           surface: AppColors.cardOf(context),
+          contrastLevel: settings.highContrast ? 1 : 0,
         ),
         textTheme: TextTheme(
           headlineLarge: TextStyle(
@@ -91,6 +93,13 @@ class _StepTrackAppState extends State<StepTrackApp> {
             ),
           ),
         ),
+        pageTransitionsTheme: PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: settings.reduceMotion
+                ? const _NoPageTransitionBuilder()
+                : const FadeUpwardsPageTransitionsBuilder(),
+          },
+        ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
@@ -102,6 +111,14 @@ class _StepTrackAppState extends State<StepTrackApp> {
           primary: AppColors.primaryOf(context),
           secondary: AppColors.accent,
           surface: const Color(0xFF1E2927),
+          contrastLevel: settings.highContrast ? 1 : 0,
+        ),
+        pageTransitionsTheme: PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: settings.reduceMotion
+                ? const _NoPageTransitionBuilder()
+                : const FadeUpwardsPageTransitionsBuilder(),
+          },
         ),
       ),
       themeMode: settings.themeMode,
@@ -112,9 +129,121 @@ class _StepTrackAppState extends State<StepTrackApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const OnboardingFlow(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(settings.accessibilityTextScale),
+        ),
+        child: child!,
+      ),
+      home: const AppLockGate(child: OnboardingFlow()),
     );
   }
+}
+
+class AppLockGate extends StatefulWidget {
+  const AppLockGate({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<AppLockGate> createState() => _AppLockGateState();
+}
+
+class _AppLockGateState extends State<AppLockGate> {
+  final _store = SettingsStore.instance;
+  final _auth = LocalAuthentication();
+  bool _checking = true;
+  bool _unlocked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _store.load().then((_) => _check());
+  }
+
+  Future<void> _check() async {
+    if (!_store.value.appLockEnabled) {
+      if (mounted) setState(() => _checking = false);
+      return;
+    }
+    await _unlock();
+  }
+
+  Future<void> _unlock() async {
+    final authenticated = await _auth.authenticate(
+      localizedReason: 'Unlock StepTrack',
+      biometricOnly: false,
+      persistAcrossBackgrounding: true,
+    );
+    if (!mounted) return;
+    setState(() {
+      _unlocked = authenticated;
+      _checking = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_checking) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundOf(context),
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primaryOf(context)),
+        ),
+      );
+    }
+    if (_store.value.appLockEnabled && !_unlocked) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundOf(context),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock_outline_rounded,
+                  color: AppColors.primaryOf(context),
+                  size: 52,
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Unlock StepTrack',
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Use your Android device authentication to continue.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.secondaryTextOf(context)),
+                ),
+                const SizedBox(height: 22),
+                ElevatedButton(onPressed: _unlock, child: const Text('Unlock')),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return widget.child;
+  }
+}
+
+class _NoPageTransitionBuilder extends PageTransitionsBuilder {
+  const _NoPageTransitionBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }
 
 class OnboardingFlow extends StatefulWidget {

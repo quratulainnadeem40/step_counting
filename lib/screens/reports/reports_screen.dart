@@ -2,11 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/models/walking_session.dart';
 import 'package:step_counting/screens/reports/report_detail_sheets.dart';
 import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/report_data_service.dart';
 import 'package:step_counting/services/report_export_service.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/services/activity_analytics.dart';
+import 'package:step_counting/services/session_repository.dart';
+import 'package:step_counting/screens/reports/reports_enhancement_widgets.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -23,12 +27,15 @@ class ReportsScreen extends StatefulWidget {
 
 class _ReportsScreenState extends State<ReportsScreen> {
   final _repository = ActivityRepository();
+  final _sessionRepository = SessionRepository();
   final _dataService = ReportDataService();
   final _exportService = ReportExportService();
+  final _analytics = ActivityAnalytics();
   ReportPeriod _period = ReportPeriod.daily;
   DateTime _selectedDate = DateTime.now();
   ReportRange? _customRange;
   List<ActivityRecord> _records = [];
+  List<WalkingSession> _sessions = [];
   bool _loading = true;
   String? _error;
   int _selectedBar = -1;
@@ -46,9 +53,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     });
     try {
       final records = await _repository.getRecords();
+      final sessions = await _sessionRepository.getSessions();
       if (!mounted) return;
       setState(() {
         _records = records;
+        _sessions = sessions;
         _loading = false;
       });
     } on Exception catch (error) {
@@ -89,6 +98,64 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           dateLabel: _rangeLabel,
                           onCalendar: _selectDateRange,
                           onExport: _openExportSheet,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: PersonalRecordsCard(
+                          best: _analytics.personalBest(_records),
+                          totalGoals: _records
+                              .where((record) => record.completed)
+                              .length,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: ActivityCalendarCard(
+                          records: _records,
+                          month: DateTime(
+                            _selectedDate.year,
+                            _selectedDate.month,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: MonthlyComparisonCard(
+                          currentMonth: _analytics
+                              .monthlyComparison(_records)
+                              .$1,
+                          previousMonth: _analytics
+                              .monthlyComparison(_records)
+                              .$2,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: WalkingSessionsHistoryCard(sessions: _sessions),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: AverageDurationCard(
+                          averageMinutes: _analytics.averageDuration(_records),
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: ActivityInsightsCard(
+                          insights: _analytics.insights(_records),
                         ),
                       ),
                     ),
@@ -340,6 +407,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
           Navigator.pop(context);
           await _export(period);
         },
+        onCsv: () async {
+          Navigator.pop(context);
+          await _exportCsv();
+        },
       ),
     );
   }
@@ -359,6 +430,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('PDF export failed. ${error.toString()}'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> _exportCsv() async {
+    setState(() => _exporting = true);
+    try {
+      final summary = _dataService.summarize(_records, _range, widget.heightCm);
+      await _exportService.exportCsvAndShare(summary);
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('CSV export failed. ${error.toString()}'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1706,9 +1795,15 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _ExportSheet extends StatelessWidget {
-  const _ExportSheet({required this.exporting, required this.onExport});
+  const _ExportSheet({
+    required this.exporting,
+    required this.onExport,
+    required this.onCsv,
+  });
+
   final bool exporting;
   final ValueChanged<ReportPeriod> onExport;
+  final VoidCallback onCsv;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1758,6 +1853,21 @@ class _ExportSheet extends StatelessWidget {
                   Icons.ios_share_rounded,
                   color: AppColors.primaryOf(context),
                 ),
+              ),
+            ),
+            ListTile(
+              onTap: exporting ? null : onCsv,
+              leading: Icon(
+                Icons.table_view_rounded,
+                color: AppColors.primaryOf(context),
+              ),
+              title: const Text(
+                'Export CSV',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              trailing: Icon(
+                Icons.ios_share_rounded,
+                color: AppColors.primaryOf(context),
               ),
             ),
           ],

@@ -4,8 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/services/preferences_service.dart';
 import 'package:step_counting/services/notification_service.dart';
+import 'package:step_counting/services/activity_repository.dart';
+import 'package:step_counting/services/activity_analytics.dart';
+import 'package:step_counting/services/session_repository.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/models/walking_session.dart';
+import 'package:step_counting/screens/home/home_enhancement_widgets.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +25,9 @@ class HomeScreen extends StatefulWidget {
     required this.distanceUnit,
     required this.waterUnit,
     required this.onOpenReports,
+    required this.stepCounterKey,
+    required this.dailyGoalKey,
+    required this.waterKey,
   });
   final String firstName;
   final String gender;
@@ -28,6 +37,9 @@ class HomeScreen extends StatefulWidget {
   final DistanceUnit distanceUnit;
   final WaterUnit waterUnit;
   final VoidCallback onOpenReports;
+  final GlobalKey stepCounterKey;
+  final GlobalKey dailyGoalKey;
+  final GlobalKey waterKey;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -35,8 +47,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _preferences = PreferencesService();
   final _tracking = StepTrackingService();
+  final _activityRepository = ActivityRepository();
+  final _sessionRepository = SessionRepository();
+  final _analytics = ActivityAnalytics();
   StreamSubscription<StepTrackingState>? _trackingSubscription;
   Timer? _celebrationTimer;
+  Timer? _sessionTimer;
   int _steps = 0;
   int _goal = 8000;
   List<int> _waterEntries = [];
@@ -44,6 +60,13 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _trackingMessage;
   bool _celebrating = false;
   bool _achievementSaved = false;
+  List<ActivityRecord> _records = [];
+  WalkingSessionPhase _sessionPhase = WalkingSessionPhase.idle;
+  int _sessionSteps = 0;
+  int _sessionElapsedSeconds = 0;
+  int _sessionBaseline = 0;
+  int _pausedSessionSteps = 0;
+  DateTime? _sessionStartedAt;
   @override
   void initState() {
     super.initState();
@@ -54,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _initialize() async {
     final goal = await _preferences.getDailyGoal(widget.initialGoal);
     final water = await _preferences.getWaterEntries();
+    await _refreshActivityData();
     if (!mounted) return;
     setState(() {
       _goal = goal;
@@ -80,7 +104,19 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     if (state.status == StepTrackingStatus.tracking) {
       _handleGoalCompletion();
+      _refreshActivityData();
+      if (_sessionPhase == WalkingSessionPhase.running) {
+        setState(
+          () => _sessionSteps = (_steps - _sessionBaseline).clamp(0, 999999),
+        );
+      }
     }
+  }
+
+  Future<void> _refreshActivityData() async {
+    final records = await _activityRepository.getRecords();
+    if (!mounted) return;
+    setState(() => _records = records);
   }
 
   Future<void> _handleGoalCompletion() async {
@@ -124,6 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _celebrationTimer?.cancel();
     _trackingSubscription?.cancel();
     _tracking.dispose();
+    _sessionTimer?.cancel();
     super.dispose();
   }
 
@@ -133,6 +170,26 @@ class _HomeScreenState extends State<HomeScreen> {
   double get _distanceKm => _steps * (widget.heightCm * 0.415 / 100) / 1000;
   int get _calories => (_steps * 0.04).round();
   int get _activeMinutes => (_steps / 100).round();
+
+  ActivityRecord? get _todayRecord {
+    final today = DateTime.now();
+    for (final record in _records) {
+      if (record.date.year == today.year &&
+          record.date.month == today.month &&
+          record.date.day == today.day) {
+        return record;
+      }
+    }
+    return null;
+  }
+
+  int get _streak => _analytics.streaks(_records).$1;
+
+  ActivityRecord? get _personalBest => _analytics.personalBest(_records);
+
+  List<ActivityRecord> get _lastSeven => _analytics.lastSevenDays(_records);
+
+  Map<int, int> get _hourlySteps => _todayRecord?.hourlySteps ?? {};
   String get _dateLabel {
     const months = [
       'Jan',
@@ -159,6 +216,71 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Good Evening';
   }
 
+  void _startSession() {
+    _sessionTimer?.cancel();
+    setState(() {
+      _sessionPhase = WalkingSessionPhase.running;
+      _sessionBaseline = _steps;
+      _sessionSteps = 0;
+      _sessionElapsedSeconds = 0;
+      _pausedSessionSteps = 0;
+      _sessionStartedAt = DateTime.now();
+    });
+    _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _sessionElapsedSeconds++);
+    });
+  }
+
+  void _pauseSession() {
+    _sessionTimer?.cancel();
+    setState(() {
+      _pausedSessionSteps = _sessionSteps;
+      _sessionPhase = WalkingSessionPhase.paused;
+    });
+  }
+
+  void _resumeSession() {
+    _sessionTimer?.cancel();
+    setState(() {
+      _sessionBaseline = _steps - _pausedSessionSteps;
+      _sessionPhase = WalkingSessionPhase.running;
+    });
+    _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _sessionElapsedSeconds++);
+    });
+  }
+
+  Future<void> _finishSession() async {
+    _sessionTimer?.cancel();
+    final startedAt = _sessionStartedAt;
+    final finishedAt = DateTime.now();
+    final steps = _sessionPhase == WalkingSessionPhase.paused
+        ? _pausedSessionSteps
+        : _sessionSteps;
+    if (startedAt != null && (steps > 0 || _sessionElapsedSeconds > 0)) {
+      await _sessionRepository.saveSession(
+        WalkingSession(
+          id: '${startedAt.microsecondsSinceEpoch}',
+          startedAt: startedAt,
+          finishedAt: finishedAt,
+          steps: steps,
+          activeMinutes: (_sessionElapsedSeconds / 60).floor(),
+        ),
+      );
+    }
+    await _refreshActivityData();
+    if (!mounted) return;
+    setState(() {
+      _sessionPhase = WalkingSessionPhase.idle;
+      _sessionSteps = 0;
+      _sessionElapsedSeconds = 0;
+      _sessionStartedAt = null;
+      _pausedSessionSteps = 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -183,6 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
               sliver: SliverToBoxAdapter(
                 child: _StepCounterCard(
+                  key: widget.stepCounterKey,
                   steps: _steps,
                   goal: _goal,
                   progress: _progress,
@@ -193,6 +316,47 @@ class _HomeScreenState extends State<HomeScreen> {
                   onRetry: _tracking.start,
                   onOpenSettings: openAppSettings,
                 ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: StreakRecordCard(
+                  streak: _streak,
+                  personalBest: _personalBest,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: WalkingSessionCard(
+                  phase: _sessionPhase,
+                  steps: _sessionSteps,
+                  elapsedSeconds: _sessionElapsedSeconds,
+                  onStart: _startSession,
+                  onPause: _pauseSession,
+                  onResume: _resumeSession,
+                  onFinish: _finishSession,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: HourlySummaryCard(hourlySteps: _hourlySteps),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: SevenDayChartCard(records: _lastSeven),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: DailyMotivationCard(progress: _progress),
               ),
             ),
             SliverPadding(
@@ -210,6 +374,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               sliver: SliverToBoxAdapter(
                 child: _DailyGoalCard(
+                  key: widget.dailyGoalKey,
                   goal: _goal,
                   steps: _steps,
                   progress: _progress,
@@ -221,6 +386,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               sliver: SliverToBoxAdapter(
                 child: _WaterCard(
+                  key: widget.waterKey,
                   intake: _waterIntake,
                   goal: widget.waterGoal,
                   unit: widget.waterUnit,
@@ -476,6 +642,7 @@ class _Header extends StatelessWidget {
 
 class _StepCounterCard extends StatelessWidget {
   const _StepCounterCard({
+    super.key,
     required this.steps,
     required this.goal,
     required this.progress,
@@ -841,6 +1008,7 @@ class _StatCard extends StatelessWidget {
 
 class _DailyGoalCard extends StatelessWidget {
   const _DailyGoalCard({
+    super.key,
     required this.goal,
     required this.steps,
     required this.progress,
@@ -913,6 +1081,7 @@ class _DailyGoalCard extends StatelessWidget {
 
 class _WaterCard extends StatelessWidget {
   const _WaterCard({
+    super.key,
     required this.intake,
     required this.goal,
     required this.unit,

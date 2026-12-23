@@ -98,6 +98,27 @@ class ReportExportService {
     );
   }
 
+  Future<void> exportCsvAndShare(ReportSummary summary) async {
+    final buffer = StringBuffer()
+      ..writeln('Date,Steps,Goal,Completed,Active Minutes')
+      ..writeAll(
+        summary.records.map(
+          (record) =>
+              '${_date(record.date)},${record.steps},${record.goal},'
+              '${record.completed ? 'Yes' : 'No'},'
+              '${record.activeMinutes}\n',
+        ),
+      );
+    final directory = await getTemporaryDirectory();
+    final file = File(
+      '${directory.path}/steptrack_${DateTime.now().millisecondsSinceEpoch}.csv',
+    );
+    await file.writeAsString(buffer.toString());
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], text: 'StepTrack activity CSV'),
+    );
+  }
+
   pw.Widget _metric(String label, String value) => pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 8),
     child: pw.Row(

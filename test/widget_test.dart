@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:step_counting/main.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
+import 'package:step_counting/services/settings_store.dart';
 
 void main() {
   testWidgets('welcome starts onboarding', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const StepTrackApp());
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('StepTrack'), findsOneWidget);
     expect(find.text('Every Step Counts'), findsOneWidget);
@@ -20,6 +24,8 @@ void main() {
   testWidgets('main navigation has exactly three tabs', (
     WidgetTester tester,
   ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': true});
+    await SettingsStore.instance.reload();
     await tester.pumpWidget(
       const MaterialApp(
         home: MainNavigation(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:step_counting/screens/settings/settings_detail_screens.dart';
+import 'package:step_counting/screens/settings/settings_enhancement_pages.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
@@ -34,6 +35,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
+  Future<void> _replayTutorial() async {
+    await _store.replayTutorial();
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Tutorial replay requested.')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final value = _store.value;
@@ -58,6 +67,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'Personal Information',
                         subtitle: 'Profile, birthday, height and weight',
                         onTap: () => _open(ProfileDetailsPage(initial: value)),
+                      ),
+                      _SettingsTile(
+                        icon: Icons.school_outlined,
+                        title: 'Replay App Tutorial',
+                        subtitle: 'Show the four-step guided tour',
+                        onTap: _replayTutorial,
                       ),
                     ],
                   ),
@@ -105,6 +120,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () =>
                             _open(NotificationSettingsPage(initial: value)),
                       ),
+                      _SettingsTile(
+                        icon: Icons.schedule_rounded,
+                        title: 'Custom Reminder Schedule',
+                        subtitle: value.customReminderSchedule,
+                        onTap: () =>
+                            _open(ReminderSchedulePage(initial: value)),
+                      ),
                     ],
                   ),
                   _SettingsSection(
@@ -129,6 +151,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Preview and Android widget instructions',
                         onTap: () => _open(WidgetSettingsPage(initial: value)),
                       ),
+                      _SettingsTile(
+                        icon: Icons.tune_rounded,
+                        title: 'Widget Customization',
+                        subtitle: '${value.widgetSize} · ${value.widgetMetric}',
+                        onTap: () =>
+                            _open(WidgetCustomizationPage(initial: value)),
+                      ),
                     ],
                   ),
                   _SettingsSection(
@@ -140,6 +169,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: _themeLabel(value.themeMode),
                         onTap: () =>
                             _open(AppearanceSettingsPage(initial: value)),
+                      ),
+                      _SettingsTile(
+                        icon: Icons.volume_up_outlined,
+                        title: 'Sound & Haptic',
+                        subtitle: 'Interface sounds and vibration',
+                        onTap: () => _open(SoundHapticPage(initial: value)),
+                      ),
+                      _SettingsTile(
+                        icon: Icons.accessibility_new_rounded,
+                        title: 'Accessibility',
+                        subtitle: 'Text size, contrast and motion',
+                        onTap: () =>
+                            _open(AccessibilitySettingsPage(initial: value)),
                       ),
                     ],
                   ),
@@ -175,6 +217,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Local storage and Android permissions',
                         onTap: () => _open(const PrivacyPermissionsPage()),
                       ),
+                      _SettingsTile(
+                        icon: Icons.lock_outline_rounded,
+                        title: 'Optional App Lock',
+                        subtitle: value.appLockEnabled
+                            ? 'Device authentication enabled'
+                            : 'Device authentication off',
+                        onTap: () => _open(AppLockPage(initial: value)),
+                      ),
+                      _SettingsTile(
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'Privacy Controls',
+                        subtitle: value.privacyLocalOnly
+                            ? 'Local-only storage'
+                            : 'Standard local storage',
+                        onTap: () => _open(PrivacyControlsPage(initial: value)),
+                      ),
                     ],
                   ),
                   _SettingsSection(
@@ -185,6 +243,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'FAQs and Troubleshooting',
                         subtitle: 'Learn how StepTrack works',
                         onTap: () => _open(const HelpSupportPage()),
+                      ),
+                      _SettingsTile(
+                        icon: Icons.feedback_outlined,
+                        title: 'Feedback & Support',
+                        subtitle: 'Share feedback through Android',
+                        onTap: () => _open(const FeedbackSupportPage()),
                       ),
                     ],
                   ),

@@ -43,24 +43,27 @@ class NotificationService {
 
     await _plugin.cancelAll();
     if (settings.dailyReminder) {
-      await _scheduleDaily(
-        id: 1,
+      await _scheduleForDays(
+        baseId: 100,
+        days: _reminderDays(settings),
         time: settings.dailyReminderTime,
         title: 'Time for a walk',
         body: 'A few steps now can make your day healthier.',
       );
     }
     if (settings.dailySummary) {
-      await _scheduleDaily(
-        id: 3,
+      await _scheduleForDays(
+        baseId: 200,
+        days: _reminderDays(settings),
         time: settings.summaryTime,
         title: 'Your daily activity summary',
         body: 'Review today\'s steps, distance and goal progress.',
       );
     }
     if (settings.motivationReminder) {
-      await _scheduleDaily(
-        id: 4,
+      await _scheduleForDays(
+        baseId: 300,
+        days: _reminderDays(settings),
         time: settings.motivationTime,
         title: 'Keep moving',
         body: 'Every step makes a difference. Keep growing!',
@@ -102,12 +105,14 @@ class NotificationService {
     var hour = settings.waterReminderTime.hour;
     var id = 10;
     while (hour < 22 && id < 30) {
-      await _scheduleDaily(
-        id: id++,
+      await _scheduleForDays(
+        baseId: id,
+        days: _reminderDays(settings),
         time: TimeOfDay(hour: hour, minute: settings.waterReminderTime.minute),
         title: 'Water reminder',
         body: 'Take a short break and drink some water.',
       );
+      id += 10;
       hour += (interval / 60).ceil();
     }
   }
@@ -117,6 +122,7 @@ class NotificationService {
     required TimeOfDay time,
     required String title,
     required String body,
+    int? weekday,
   }) async {
     var scheduled = tz.TZDateTime(
       tz.local,
@@ -126,8 +132,13 @@ class NotificationService {
       time.hour,
       time.minute,
     );
+    if (weekday != null) {
+      while (scheduled.weekday != weekday) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+    }
     if (scheduled.isBefore(tz.TZDateTime.now(tz.local))) {
-      scheduled = scheduled.add(const Duration(days: 1));
+      scheduled = scheduled.add(Duration(days: weekday == null ? 1 : 7));
     }
     await _plugin.zonedSchedule(
       id: id,
@@ -144,7 +155,41 @@ class NotificationService {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       title: title,
       body: body,
-      matchDateTimeComponents: DateTimeComponents.time,
+      matchDateTimeComponents: weekday == null
+          ? DateTimeComponents.time
+          : DateTimeComponents.dayOfWeekAndTime,
     );
+  }
+
+  Future<void> _scheduleForDays({
+    required int baseId,
+    required List<int> days,
+    required TimeOfDay time,
+    required String title,
+    required String body,
+  }) async {
+    if (days.length == 7) {
+      await _scheduleDaily(id: baseId, time: time, title: title, body: body);
+      return;
+    }
+    for (final day in days) {
+      await _scheduleDaily(
+        id: baseId + day,
+        weekday: day,
+        time: time,
+        title: title,
+        body: body,
+      );
+    }
+  }
+
+  List<int> _reminderDays(SettingsSnapshot settings) {
+    if (settings.customReminderSchedule == 'Every day') {
+      return [1, 2, 3, 4, 5, 6, 7];
+    }
+    if (settings.customReminderSchedule == 'Weekdays') {
+      return [1, 2, 3, 4, 5];
+    }
+    return settings.reminderDays;
   }
 }

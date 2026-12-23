@@ -38,6 +38,20 @@ class SettingsSnapshot {
     required this.motivationTime,
     required this.themeMode,
     required this.localeCode,
+    required this.tutorialCompleted,
+    required this.soundEnabled,
+    required this.hapticEnabled,
+    required this.customReminderSchedule,
+    required this.reminderDays,
+    required this.inactivityReminder,
+    required this.inactivityInterval,
+    required this.privacyLocalOnly,
+    required this.appLockEnabled,
+    required this.widgetMetric,
+    required this.widgetSize,
+    required this.accessibilityTextScale,
+    required this.highContrast,
+    required this.reduceMotion,
   });
 
   final String firstName;
@@ -65,6 +79,20 @@ class SettingsSnapshot {
   final TimeOfDay motivationTime;
   final ThemeMode themeMode;
   final String localeCode;
+  final bool tutorialCompleted;
+  final bool soundEnabled;
+  final bool hapticEnabled;
+  final String customReminderSchedule;
+  final List<int> reminderDays;
+  final bool inactivityReminder;
+  final int inactivityInterval;
+  final bool privacyLocalOnly;
+  final bool appLockEnabled;
+  final String widgetMetric;
+  final String widgetSize;
+  final double accessibilityTextScale;
+  final bool highContrast;
+  final bool reduceMotion;
 
   factory SettingsSnapshot.defaults() => SettingsSnapshot(
     firstName: 'Friend',
@@ -92,6 +120,20 @@ class SettingsSnapshot {
     motivationTime: const TimeOfDay(hour: 16, minute: 0),
     themeMode: ThemeMode.system,
     localeCode: 'en',
+    tutorialCompleted: false,
+    soundEnabled: true,
+    hapticEnabled: true,
+    customReminderSchedule: 'Every day',
+    reminderDays: const [1, 2, 3, 4, 5, 6, 7],
+    inactivityReminder: false,
+    inactivityInterval: 60,
+    privacyLocalOnly: true,
+    appLockEnabled: false,
+    widgetMetric: 'Steps',
+    widgetSize: 'Small',
+    accessibilityTextScale: 1,
+    highContrast: false,
+    reduceMotion: false,
   );
 
   SettingsSnapshot copyWith({
@@ -120,6 +162,20 @@ class SettingsSnapshot {
     TimeOfDay? motivationTime,
     ThemeMode? themeMode,
     String? localeCode,
+    bool? tutorialCompleted,
+    bool? soundEnabled,
+    bool? hapticEnabled,
+    String? customReminderSchedule,
+    List<int>? reminderDays,
+    bool? inactivityReminder,
+    int? inactivityInterval,
+    bool? privacyLocalOnly,
+    bool? appLockEnabled,
+    String? widgetMetric,
+    String? widgetSize,
+    double? accessibilityTextScale,
+    bool? highContrast,
+    bool? reduceMotion,
   }) {
     return SettingsSnapshot(
       firstName: firstName ?? this.firstName,
@@ -148,6 +204,22 @@ class SettingsSnapshot {
       motivationTime: motivationTime ?? this.motivationTime,
       themeMode: themeMode ?? this.themeMode,
       localeCode: localeCode ?? this.localeCode,
+      tutorialCompleted: tutorialCompleted ?? this.tutorialCompleted,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
+      hapticEnabled: hapticEnabled ?? this.hapticEnabled,
+      customReminderSchedule:
+          customReminderSchedule ?? this.customReminderSchedule,
+      reminderDays: reminderDays ?? this.reminderDays,
+      inactivityReminder: inactivityReminder ?? this.inactivityReminder,
+      inactivityInterval: inactivityInterval ?? this.inactivityInterval,
+      privacyLocalOnly: privacyLocalOnly ?? this.privacyLocalOnly,
+      appLockEnabled: appLockEnabled ?? this.appLockEnabled,
+      widgetMetric: widgetMetric ?? this.widgetMetric,
+      widgetSize: widgetSize ?? this.widgetSize,
+      accessibilityTextScale:
+          accessibilityTextScale ?? this.accessibilityTextScale,
+      highContrast: highContrast ?? this.highContrast,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
     );
   }
 
@@ -252,7 +324,38 @@ class SettingsStore {
     );
     await prefs.setString('theme_mode', snapshot.themeMode.name);
     await prefs.setString('locale_code', snapshot.localeCode);
+    await prefs.setBool('tutorial_completed', snapshot.tutorialCompleted);
+    await prefs.setBool('sound_enabled', snapshot.soundEnabled);
+    await prefs.setBool('haptic_enabled', snapshot.hapticEnabled);
+    await prefs.setString(
+      'custom_reminder_schedule',
+      snapshot.customReminderSchedule,
+    );
+    await prefs.setStringList(
+      'reminder_days',
+      snapshot.reminderDays.map((day) => day.toString()).toList(),
+    );
+    await prefs.setBool('inactivity_reminder', snapshot.inactivityReminder);
+    await prefs.setInt('inactivity_interval', snapshot.inactivityInterval);
+    await prefs.setBool('privacy_local_only', snapshot.privacyLocalOnly);
+    await prefs.setBool('app_lock_enabled', snapshot.appLockEnabled);
+    await prefs.setString('widget_metric', snapshot.widgetMetric);
+    await prefs.setString('widget_size', snapshot.widgetSize);
+    await prefs.setDouble(
+      'accessibility_text_scale',
+      snapshot.accessibilityTextScale,
+    );
+    await prefs.setBool('high_contrast', snapshot.highContrast);
+    await prefs.setBool('reduce_motion', snapshot.reduceMotion);
     notifier.value = snapshot;
+  }
+
+  Future<void> completeTutorial() async {
+    await update(value.copyWith(tutorialCompleted: true));
+  }
+
+  Future<void> replayTutorial() async {
+    await update(value.copyWith(tutorialCompleted: false));
   }
 
   Future<String> backupJson() async {
@@ -353,6 +456,25 @@ class SettingsStore {
         prefs.getString('theme_mode') ?? 'system',
       ),
       localeCode: prefs.getString('locale_code') ?? 'en',
+      tutorialCompleted: prefs.getBool('tutorial_completed') ?? false,
+      soundEnabled: prefs.getBool('sound_enabled') ?? true,
+      hapticEnabled: prefs.getBool('haptic_enabled') ?? true,
+      customReminderSchedule:
+          prefs.getString('custom_reminder_schedule') ?? 'Every day',
+      reminderDays:
+          (prefs.getStringList('reminder_days') ??
+                  ['1', '2', '3', '4', '5', '6', '7'])
+              .map(int.parse)
+              .toList(),
+      inactivityReminder: prefs.getBool('inactivity_reminder') ?? false,
+      inactivityInterval: prefs.getInt('inactivity_interval') ?? 60,
+      privacyLocalOnly: prefs.getBool('privacy_local_only') ?? true,
+      appLockEnabled: prefs.getBool('app_lock_enabled') ?? false,
+      widgetMetric: prefs.getString('widget_metric') ?? 'Steps',
+      widgetSize: prefs.getString('widget_size') ?? 'Small',
+      accessibilityTextScale: prefs.getDouble('accessibility_text_scale') ?? 1,
+      highContrast: prefs.getBool('high_contrast') ?? false,
+      reduceMotion: prefs.getBool('reduce_motion') ?? false,
     );
   }
 
