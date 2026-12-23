@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:step_counting/l10n/app_strings.dart';
@@ -690,14 +691,22 @@ class _StepCounterCard extends StatelessWidget {
         status == StepTrackingStatus.connected ||
         status == StepTrackingStatus.initializing;
     final isLoading = status == StepTrackingStatus.initializing;
+    const cardColor = Color(0xFF003D35);
+    const cardAccent = Color(0xFF19D3A2);
+    const cardText = Color(0xFFF4FFFC);
+    const cardSecondaryText = Color(0xFFA7CCC4);
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
       decoration: BoxDecoration(
-        color: AppColors.cardOf(context),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF00483E), cardColor],
+        ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryOf(context).withValues(alpha: 0.08),
+            color: cardColor.withValues(alpha: 0.28),
             blurRadius: 28,
             offset: const Offset(0, 10),
           ),
@@ -728,7 +737,8 @@ class _StepCounterCard extends StatelessWidget {
                       size: 18,
                     ),
                     const SizedBox(width: 8),
-                    LocalizedText('Daily Goal Completed! · $steps steps',
+                    LocalizedText(
+                      'Daily Goal Completed! · $steps steps',
                       style: TextStyle(
                         color: AppColors.primaryOf(context),
                         fontWeight: FontWeight.w700,
@@ -738,79 +748,76 @@ class _StepCounterCard extends StatelessWidget {
                 ),
               ),
             ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 238),
-            child: AspectRatio(
-              aspectRatio: 1,
+          if (isReady)
+            SizedBox(
+              width: double.infinity,
+              height: 302,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  TweenAnimationBuilder<double>(
-                    duration: const Duration(milliseconds: 650),
-                    curve: Curves.easeOutCubic,
-                    tween: Tween(begin: 0, end: progress),
-                    builder: (_, value, _) => CircularProgressIndicator(
-                      value: value,
-                      strokeWidth: 18,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: AppColors.secondaryOf(context),
-                      color: AppColors.primaryOf(context),
+                  Positioned(
+                    top: 0,
+                    child: CustomPaint(
+                      size: const Size(230, 178),
+                      painter: _WalkingPersonPainter(glowColor: cardAccent),
                     ),
                   ),
-                  if (isReady)
-                    Column(
+                  Positioned(
+                    top: 178,
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.directions_walk_rounded,
-                          color: AppColors.accent,
-                          size: 30,
-                        ),
-                        const SizedBox(height: 7),
                         Text(
                           steps.toString().replaceAllMapped(
                             RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
                             (match) => '${match[1]},',
                           ),
-                          style: TextStyle(
-                            color: AppColors.textOf(context),
-                            fontSize: 40,
+                          style: const TextStyle(
+                            color: cardText,
+                            fontSize: 62,
                             height: 1,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1.2,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -2,
                           ),
                         ),
-                        const SizedBox(height: 7),
+                        const SizedBox(height: 10),
                         Text(
                           isLoading
                               ? 'INITIALIZING SENSOR...'
                               : 'TODAY\'S STEPS',
-                          style: TextStyle(
-                            color: AppColors.secondaryTextOf(context),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
+                          style: const TextStyle(
+                            color: cardSecondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.6,
                           ),
                         ),
                       ],
-                    )
-                  else
-                    _SensorStatus(
-                      status: status,
-                      message: message,
-                      onRetry: onRetry,
-                      onOpenSettings: onOpenSettings,
                     ),
+                  ),
                 ],
               ),
+            )
+          else
+            SizedBox(
+              height: 302,
+              child: _SensorStatus(
+                status: status,
+                message: message,
+                onRetry: onRetry,
+                onOpenSettings: onOpenSettings,
+                foreground: cardText,
+                secondaryForeground: cardSecondaryText,
+              ),
             ),
-          ),
           const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
                 child: _CounterMetric(
                   label: 'Daily Goal',
+                  foreground: cardText,
+                  secondaryForeground: cardSecondaryText,
                   value: goal.toString().replaceAllMapped(
                     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
                     (match) => '${match[1]},',
@@ -821,11 +828,13 @@ class _StepCounterCard extends StatelessWidget {
                 width: 1,
                 height: 38,
                 margin: const EdgeInsets.symmetric(horizontal: 10),
-                color: AppColors.secondaryOf(context),
+                color: cardSecondaryText.withValues(alpha: 0.25),
               ),
               Expanded(
                 child: _CounterMetric(
                   label: 'Completed',
+                  foreground: cardText,
+                  secondaryForeground: cardSecondaryText,
                   value: '${(progress * 100).round()}%',
                 ),
               ),
@@ -833,11 +842,13 @@ class _StepCounterCard extends StatelessWidget {
                 width: 1,
                 height: 38,
                 margin: const EdgeInsets.symmetric(horizontal: 10),
-                color: AppColors.secondaryOf(context),
+                color: cardSecondaryText.withValues(alpha: 0.25),
               ),
               Expanded(
                 child: _CounterMetric(
                   label: 'Remaining',
+                  foreground: cardText,
+                  secondaryForeground: cardSecondaryText,
                   value: remaining.toString().replaceAllMapped(
                     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
                     (match) => '${match[1]},',
@@ -852,21 +863,170 @@ class _StepCounterCard extends StatelessWidget {
   }
 }
 
+class _WalkingPersonPainter extends CustomPainter {
+  const _WalkingPersonPainter({required this.glowColor});
+
+  final Color glowColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 230;
+    canvas.scale(scale);
+
+    final glow = Paint()
+      ..color = glowColor.withValues(alpha: 0.15)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+    canvas.drawOval(const Rect.fromLTWH(35, 43, 160, 116), glow);
+
+    final arcPaint = Paint()
+      ..color = glowColor.withValues(alpha: 0.78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      const Rect.fromLTWH(28, 20, 174, 154),
+      math.pi * 1.08,
+      math.pi * 0.84,
+      false,
+      arcPaint,
+    );
+    canvas.drawArc(
+      const Rect.fromLTWH(42, 34, 146, 126),
+      math.pi * 1.11,
+      math.pi * 0.78,
+      false,
+      Paint()
+        ..color = glowColor.withValues(alpha: 0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+
+    final floorGlow = Paint()
+      ..color = glowColor.withValues(alpha: 0.55)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawOval(const Rect.fromLTWH(56, 150, 118, 18), floorGlow);
+    canvas.drawOval(
+      const Rect.fromLTWH(56, 151, 118, 14),
+      Paint()
+        ..color = glowColor.withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+
+    final skin = const Color(0xFFD69A72);
+    final shirt = const Color(0xFF19D3A2);
+    final dark = const Color(0xFF102A27);
+    final shoe = const Color(0xFFEAFBF6);
+
+    final head = Paint()..color = skin;
+    canvas.drawOval(const Rect.fromLTWH(106, 30, 28, 34), head);
+    canvas.drawOval(
+      const Rect.fromLTWH(104, 28, 31, 18),
+      Paint()..color = const Color(0xFF1A2D29),
+    );
+    canvas.drawArc(
+      const Rect.fromLTWH(108, 34, 25, 24),
+      math.pi * 0.05,
+      math.pi * 0.9,
+      false,
+      Paint()
+        ..color = const Color(0xFF1A2D29)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(91, 61, 58, 49),
+        const Radius.circular(18),
+      ),
+      Paint()..color = shirt,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(99, 67, 42, 38),
+        const Radius.circular(14),
+      ),
+      Paint()..color = const Color(0xFF23E0B2),
+    );
+
+    final limb = Paint()
+      ..color = skin
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(96, 75), const Offset(72, 94), limb);
+    canvas.drawLine(const Offset(72, 94), const Offset(58, 83), limb);
+    canvas.drawLine(const Offset(143, 76), const Offset(164, 91), limb);
+    canvas.drawLine(const Offset(164, 91), const Offset(179, 82), limb);
+
+    final leg = Paint()
+      ..color = dark
+      ..strokeWidth = 13
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(105, 105), const Offset(88, 132), leg);
+    canvas.drawLine(const Offset(88, 132), const Offset(69, 151), leg);
+    canvas.drawLine(const Offset(127, 105), const Offset(146, 128), leg);
+    canvas.drawLine(const Offset(146, 128), const Offset(168, 143), leg);
+
+    final shoePaint = Paint()..color = shoe;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(54, 145, 32, 13),
+        const Radius.circular(7),
+      ),
+      shoePaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(157, 137, 33, 13),
+        const Radius.circular(7),
+      ),
+      shoePaint,
+    );
+    canvas.drawLine(
+      const Offset(58, 151),
+      const Offset(83, 151),
+      Paint()
+        ..color = glowColor
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      const Offset(161, 143),
+      const Offset(187, 143),
+      Paint()
+        ..color = glowColor
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _WalkingPersonPainter oldDelegate) =>
+      oldDelegate.glowColor != glowColor;
+}
+
 class _SensorStatus extends StatelessWidget {
   const _SensorStatus({
     required this.status,
     required this.message,
     required this.onRetry,
     required this.onOpenSettings,
+    this.foreground,
+    this.secondaryForeground,
   });
   final StepTrackingStatus status;
   final String? message;
   final Future<void> Function() onRetry;
   final Future<bool> Function() onOpenSettings;
+  final Color? foreground;
+  final Color? secondaryForeground;
   @override
   Widget build(BuildContext context) {
     if (status == StepTrackingStatus.initializing) {
-      return CircularProgressIndicator(color: AppColors.primaryOf(context));
+      return CircularProgressIndicator(
+        color: foreground ?? AppColors.primaryOf(context),
+      );
     }
     final denied = status == StepTrackingStatus.permissionDenied;
     final permissionRequired = status == StepTrackingStatus.permissionRequired;
@@ -899,7 +1059,7 @@ class _SensorStatus extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.textOf(context),
+                color: foreground ?? AppColors.textOf(context),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -908,7 +1068,8 @@ class _SensorStatus extends StatelessWidget {
               message ?? 'Step tracking is not available right now.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.secondaryTextOf(context),
+                color:
+                    secondaryForeground ?? AppColors.secondaryTextOf(context),
                 fontSize: 12,
               ),
             ),
@@ -925,9 +1086,16 @@ class _SensorStatus extends StatelessWidget {
 }
 
 class _CounterMetric extends StatelessWidget {
-  const _CounterMetric({required this.label, required this.value});
+  const _CounterMetric({
+    required this.label,
+    required this.value,
+    this.foreground,
+    this.secondaryForeground,
+  });
   final String label;
   final String value;
+  final Color? foreground;
+  final Color? secondaryForeground;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -935,7 +1103,7 @@ class _CounterMetric extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            color: AppColors.textOf(context),
+            color: foreground ?? AppColors.textOf(context),
             fontSize: 16,
             fontWeight: FontWeight.w800,
           ),
@@ -944,7 +1112,7 @@ class _CounterMetric extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: AppColors.secondaryTextOf(context),
+            color: secondaryForeground ?? AppColors.secondaryTextOf(context),
             fontSize: 10,
           ),
         ),
@@ -1073,7 +1241,8 @@ class _DailyGoalCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: LocalizedText('Daily Goal',
+                child: LocalizedText(
+                  'Daily Goal',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 18,
@@ -1088,13 +1257,15 @@ class _DailyGoalCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              LocalizedText('$steps / ${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} steps',
+              LocalizedText(
+                '$steps / ${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} steps',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              LocalizedText('${(progress * 100).round()}%',
+              LocalizedText(
+                '${(progress * 100).round()}%',
                 style: TextStyle(
                   color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
@@ -1164,14 +1335,16 @@ class _WaterCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LocalizedText('Water Intake',
+                    LocalizedText(
+                      'Water Intake',
                       style: TextStyle(
                         color: AppColors.textOf(context),
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    LocalizedText('${_waterLabel(intake, unit)} / ${_waterLabel(goal, unit)}',
+                    LocalizedText(
+                      '${_waterLabel(intake, unit)} / ${_waterLabel(goal, unit)}',
                       style: TextStyle(
                         color: AppColors.secondaryTextOf(context),
                         fontSize: 13,
@@ -1254,7 +1427,8 @@ class _TodayActivity extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: LocalizedText("Today's Activity",
+                  child: LocalizedText(
+                    "Today's Activity",
                     style: TextStyle(
                       color: AppColors.textOf(context),
                       fontSize: 18,
@@ -1379,7 +1553,8 @@ class _MotivationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Every Step Makes a Difference',
+                LocalizedText(
+                  'Every Step Makes a Difference',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 16,
@@ -1387,7 +1562,8 @@ class _MotivationCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 4),
-                LocalizedText('Keep moving. You are making progress.',
+                LocalizedText(
+                  'Keep moving. You are making progress.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     fontSize: 13,
@@ -1430,14 +1606,16 @@ class _WidgetShortcut extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LocalizedText('Home Screen Widgets',
+                  LocalizedText(
+                    'Home Screen Widgets',
                     style: TextStyle(
                       color: AppColors.textOf(context),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  LocalizedText('Add synced steps and water widgets',
+                  LocalizedText(
+                    'Add synced steps and water widgets',
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
                       fontSize: 12,
@@ -1517,7 +1695,8 @@ class GoalSelectionSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            LocalizedText('Choose your daily goal',
+            LocalizedText(
+              'Choose your daily goal',
               style: TextStyle(
                 color: AppColors.textOf(context),
                 fontSize: 20,
@@ -1535,7 +1714,8 @@ class GoalSelectionSheet extends StatelessWidget {
                   Icons.directions_walk_rounded,
                   color: AppColors.primaryOf(context),
                 ),
-                title: LocalizedText('${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} Steps',
+                title: LocalizedText(
+                  '${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} Steps',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 trailing: selectedGoal == goal
@@ -1555,7 +1735,8 @@ class GoalSelectionSheet extends StatelessWidget {
                 Icons.tune_rounded,
                 color: AppColors.primaryOf(context),
               ),
-              title: LocalizedText('Custom Goal',
+              title: LocalizedText(
+                'Custom Goal',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -1598,7 +1779,8 @@ class WaterSelectionSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Align(
               alignment: Alignment.centerLeft,
-              child: LocalizedText('Add water',
+              child: LocalizedText(
+                'Add water',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontSize: 20,
@@ -1614,7 +1796,8 @@ class WaterSelectionSheet extends StatelessWidget {
                   Icons.water_drop_rounded,
                   color: AppColors.primaryOf(context),
                 ),
-                title: LocalizedText('$amount ml',
+                title: LocalizedText(
+                  '$amount ml',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -1625,7 +1808,8 @@ class WaterSelectionSheet extends StatelessWidget {
                 Icons.tune_rounded,
                 color: AppColors.primaryOf(context),
               ),
-              title: LocalizedText('Custom Amount',
+              title: LocalizedText(
+                'Custom Amount',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -1767,7 +1951,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 size: 42,
               ),
               const SizedBox(height: 14),
-              LocalizedText('StepTrack reminders',
+              LocalizedText(
+                'StepTrack reminders',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontSize: 18,
