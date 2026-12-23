@@ -1,13 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/services/activity_repository.dart';
 
-enum StepTrackingStatus { loading, tracking, permissionDenied, unavailable }
+enum StepTrackingStatus {
+  initializing,
+  connected,
+  permissionRequired,
+  permissionDenied,
+  sensorUnavailable,
+  error,
+}
 
 class StepTrackingState {
   const StepTrackingState({
@@ -22,9 +30,28 @@ class StepTrackingState {
 }
 
 class StepTrackingService {
-  StepTrackingService();
+  StepTrackingService({
+    Future<PermissionStatus> Function()? permissionStatus,
+    Future<PermissionStatus> Function()? requestPermission,
+    Future<bool> Function()? hasStepCounter,
+    Stream<StepCount> Function()? stepCountStream,
+    Duration sensorTimeout = const Duration(seconds: 8),
+  }) : _permissionStatus =
+           permissionStatus ?? (() => Permission.activityRecognition.status),
+       _requestPermission =
+           requestPermission ??
+           (() => Permission.activityRecognition.request()),
+       _hasStepCounter = hasStepCounter ?? _hasAndroidStepCounter,
+       _stepCountStream =
+           stepCountStream ?? (() => Pedometer.stepCountStream),
+       _sensorTimeoutDuration = sensorTimeout;
 
   final _controller = StreamController<StepTrackingState>.broadcast();
+  final Future<PermissionStatus> Function() _permissionStatus;
+  final Future<PermissionStatus> Function() _requestPermission;
+  final Future<bool> Function() _hasStepCounter;
+  final Stream<StepCount> Function() _stepCountStream;
+  final Duration _sensorTimeoutDuration;
   StreamSubscription<StepCount>? _subscription;
   Timer? _sensorTimeout;
   SharedPreferences? _prefs;
@@ -34,18 +61,25 @@ class StepTrackingService {
   int _todaySteps = 0;
   final Map<int, int> _hourlySteps = {};
   String _storedDate = '';
+  bool _startInProgress = false;
+  bool _disposed = false;
 
   Stream<StepTrackingState> get stream => _controller.stream;
 
   Future<void> start() async {
+    if (_disposed || _startInProgress) return;
+    _startInProgress = true;
     _sensorTimeout?.cancel();
     _controller.add(
-      const StepTrackingState(steps: 0, status: StepTrackingStatus.loading),
+      const StepTrackingState(
+        steps: 0,
+        status: StepTrackingStatus.initializing,
+      ),
     );
 
     try {
-      final permission = await Permission.activityRecognition.request();
-      if (!permission.isGranted) {
+      final permission = await _permissionStatus();
+      if (permission.isPermanentlyDenied || permission.isRestricted) {
         _controller.add(
           const StepTrackingState(
             steps: 0,
@@ -56,39 +90,79 @@ class StepTrackingService {
         return;
       }
 
+      if (!permission.isGranted) {
+        _controller.add(
+          const StepTrackingState(
+            steps: 0,
+            status: StepTrackingStatus.permissionRequired,
+            message:
+                'Allow physical activity access to read your Android step sensor.',
+          ),
+        );
+        final requested = await _requestPermission();
+        if (!requested.isGranted) {
+          _controller.add(
+            StepTrackingState(
+              steps: _todaySteps,
+              status: StepTrackingStatus.permissionDenied,
+              message: requested.isPermanentlyDenied
+                  ? 'Physical activity permission was denied. Enable it in Android settings.'
+                  : 'Physical activity permission is required to read your Android step sensor.',
+            ),
+          );
+          return;
+        }
+      }
+
       _prefs ??= await SharedPreferences.getInstance();
       await _loadStoredData();
+      if (!await _hasStepCounter()) {
+        _emitSensorUnavailable(
+          'This device does not provide a compatible Android step counter.',
+        );
+        return;
+      }
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
-          status: StepTrackingStatus.loading,
+          status: StepTrackingStatus.initializing,
         ),
       );
 
       await _subscription?.cancel();
-      _sensorTimeout = Timer(const Duration(seconds: 8), () {
-        _controller.add(
-          StepTrackingState(
-            steps: _todaySteps,
-            status: StepTrackingStatus.unavailable,
-            message: 'No step sensor event was received. Check sensor access and retry.',
-          ),
+      _sensorTimeout = Timer(_sensorTimeoutDuration, () {
+        _emitSensorUnavailable(
+          'No step sensor event was received. Check sensor access and retry.',
         );
       });
-      _subscription = Pedometer.stepCountStream.listen(
+      _subscription = _stepCountStream().listen(
         _onStepCount,
         onError: _onError,
+        onDone: _onDone,
       );
     } on Exception catch (error) {
       _sensorTimeout?.cancel();
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
-          status: StepTrackingStatus.unavailable,
-          message: 'Step tracking could not start: ${error.toString()}',
+          status: StepTrackingStatus.error,
+          message: 'Step tracking could not start: $error',
         ),
       );
+    } finally {
+      _startInProgress = false;
     }
+  }
+
+  void _emitSensorUnavailable(String message) {
+    _sensorTimeout?.cancel();
+    _controller.add(
+      StepTrackingState(
+        steps: _todaySteps,
+        status: StepTrackingStatus.sensorUnavailable,
+        message: message,
+      ),
+    );
   }
 
   Future<void> _loadStoredData() async {
@@ -143,7 +217,7 @@ class StepTrackingService {
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
-          status: StepTrackingStatus.tracking,
+          status: StepTrackingStatus.connected,
         ),
       );
     } on Exception catch (error) {
@@ -151,7 +225,7 @@ class StepTrackingService {
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
-          status: StepTrackingStatus.unavailable,
+          status: StepTrackingStatus.error,
           message: 'Step data could not be saved: ${error.toString()}',
         ),
       );
@@ -176,8 +250,19 @@ class StepTrackingService {
     _controller.add(
       StepTrackingState(
         steps: _todaySteps,
-        status: StepTrackingStatus.unavailable,
+        status: StepTrackingStatus.error,
         message: error.toString(),
+      ),
+    );
+  }
+
+  void _onDone() {
+    _sensorTimeout?.cancel();
+    _controller.add(
+      StepTrackingState(
+        steps: _todaySteps,
+        status: StepTrackingStatus.error,
+        message: 'The Android step sensor stream ended unexpectedly.',
       ),
     );
   }
@@ -201,8 +286,16 @@ class StepTrackingService {
       '${date.day.toString().padLeft(2, '0')}';
 
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     _sensorTimeout?.cancel();
     await _subscription?.cancel();
     await _controller.close();
+  }
+
+  static Future<bool> _hasAndroidStepCounter() async {
+    const channel = MethodChannel('step_counting/sensors');
+    final available = await channel.invokeMethod<bool>('hasStepCounter');
+    return available ?? false;
   }
 }

@@ -65,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _steps = 0;
   int _goal = 8000;
   List<int> _waterEntries = [];
-  StepTrackingStatus _trackingStatus = StepTrackingStatus.loading;
+  StepTrackingStatus _trackingStatus = StepTrackingStatus.initializing;
   String? _trackingMessage;
   bool _celebrating = false;
   bool _achievementSaved = false;
@@ -114,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _trackingStatus = state.status;
       _trackingMessage = state.message;
     });
-    if (state.status == StepTrackingStatus.tracking) {
+    if (state.status == StepTrackingStatus.connected) {
       _handleGoalCompletion();
       _refreshActivityData();
       if (_sessionPhase == WalkingSessionPhase.running) {
@@ -172,8 +172,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _celebrationTimer?.cancel();
-    _trackingSubscription?.cancel();
-    _tracking.dispose();
+    unawaited(_trackingSubscription?.cancel());
+    unawaited(_tracking.dispose());
     _sessionTimer?.cancel();
     super.dispose();
   }
@@ -435,7 +435,7 @@ class _HomeScreenState extends State<HomeScreen> {
               sliver: const SliverToBoxAdapter(child: _MotivationCard()),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 96),
               sliver: SliverToBoxAdapter(
                 child: _WidgetShortcut(onTap: _openWidgetSelection),
               ),
@@ -686,9 +686,9 @@ class _StepCounterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isReady =
-        status == StepTrackingStatus.tracking ||
-        status == StepTrackingStatus.loading;
-    final isLoading = status == StepTrackingStatus.loading;
+        status == StepTrackingStatus.connected ||
+        status == StepTrackingStatus.initializing;
+    final isLoading = status == StepTrackingStatus.initializing;
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
       decoration: BoxDecoration(
@@ -738,101 +738,110 @@ class _StepCounterCard extends StatelessWidget {
                 ),
               ),
             ),
-          SizedBox(
-            width: 238,
-            height: 238,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                TweenAnimationBuilder<double>(
-                  duration: const Duration(milliseconds: 650),
-                  curve: Curves.easeOutCubic,
-                  tween: Tween(begin: 0, end: progress),
-                  builder: (_, value, _) => CircularProgressIndicator(
-                    value: value,
-                    strokeWidth: 18,
-                    strokeCap: StrokeCap.round,
-                    backgroundColor: AppColors.secondaryOf(context),
-                    color: AppColors.primaryOf(context),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 238),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  TweenAnimationBuilder<double>(
+                    duration: const Duration(milliseconds: 650),
+                    curve: Curves.easeOutCubic,
+                    tween: Tween(begin: 0, end: progress),
+                    builder: (_, value, _) => CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 18,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: AppColors.secondaryOf(context),
+                      color: AppColors.primaryOf(context),
+                    ),
                   ),
-                ),
-                if (isReady)
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.directions_walk_rounded,
-                        color: AppColors.accent,
-                        size: 30,
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        steps.toString().replaceAllMapped(
-                          RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-                          (match) => '${match[1]},',
+                  if (isReady)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.directions_walk_rounded,
+                          color: AppColors.accent,
+                          size: 30,
                         ),
-                        style: TextStyle(
-                          color: AppColors.textOf(context),
-                          fontSize: 40,
-                          height: 1,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1.2,
+                        const SizedBox(height: 7),
+                        Text(
+                          steps.toString().replaceAllMapped(
+                            RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+                            (match) => '${match[1]},',
+                          ),
+                          style: TextStyle(
+                            color: AppColors.textOf(context),
+                            fontSize: 40,
+                            height: 1,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1.2,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        isLoading ? 'CONNECTING SENSOR...' : 'TODAY\'S STEPS',
-                        style: TextStyle(
-                          color: AppColors.secondaryTextOf(context),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1,
+                        const SizedBox(height: 7),
+                        Text(
+                          isLoading
+                              ? 'INITIALIZING SENSOR...'
+                              : 'TODAY\'S STEPS',
+                          style: TextStyle(
+                            color: AppColors.secondaryTextOf(context),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                else
-                  _SensorStatus(
-                    status: status,
-                    message: message,
-                    onRetry: onRetry,
-                    onOpenSettings: onOpenSettings,
-                  ),
-              ],
+                      ],
+                    )
+                  else
+                    _SensorStatus(
+                      status: status,
+                      message: message,
+                      onRetry: onRetry,
+                      onOpenSettings: onOpenSettings,
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _CounterMetric(
-                label: 'Daily Goal',
-                value: goal.toString().replaceAllMapped(
-                  RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-                  (match) => '${match[1]},',
+              Expanded(
+                child: _CounterMetric(
+                  label: 'Daily Goal',
+                  value: goal.toString().replaceAllMapped(
+                    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+                    (match) => '${match[1]},',
+                  ),
                 ),
               ),
               Container(
                 width: 1,
                 height: 38,
-                margin: const EdgeInsets.symmetric(horizontal: 24),
+                margin: const EdgeInsets.symmetric(horizontal: 10),
                 color: AppColors.secondaryOf(context),
               ),
-              _CounterMetric(
-                label: 'Completed',
-                value: '${(progress * 100).round()}%',
+              Expanded(
+                child: _CounterMetric(
+                  label: 'Completed',
+                  value: '${(progress * 100).round()}%',
+                ),
               ),
               Container(
                 width: 1,
                 height: 38,
-                margin: const EdgeInsets.symmetric(horizontal: 24),
+                margin: const EdgeInsets.symmetric(horizontal: 10),
                 color: AppColors.secondaryOf(context),
               ),
-              _CounterMetric(
-                label: 'Remaining',
-                value: remaining.toString().replaceAllMapped(
-                  RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-                  (match) => '${match[1]},',
+              Expanded(
+                child: _CounterMetric(
+                  label: 'Remaining',
+                  value: remaining.toString().replaceAllMapped(
+                    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+                    (match) => '${match[1]},',
+                  ),
                 ),
               ),
             ],
@@ -856,10 +865,24 @@ class _SensorStatus extends StatelessWidget {
   final Future<bool> Function() onOpenSettings;
   @override
   Widget build(BuildContext context) {
-    if (status == StepTrackingStatus.loading) {
+    if (status == StepTrackingStatus.initializing) {
       return CircularProgressIndicator(color: AppColors.primaryOf(context));
     }
     final denied = status == StepTrackingStatus.permissionDenied;
+    final permissionRequired = status == StepTrackingStatus.permissionRequired;
+    final unavailable = status == StepTrackingStatus.sensorUnavailable;
+    final title = denied
+        ? 'Permission denied'
+        : permissionRequired
+        ? 'Permission required'
+        : unavailable
+        ? 'Sensor unavailable'
+        : 'Sensor error';
+    final action = denied
+        ? 'Open settings'
+        : permissionRequired
+        ? 'Allow access'
+        : 'Retry';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -872,7 +895,7 @@ class _SensorStatus extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            denied ? 'Permission needed' : 'Sensor unavailable',
+            title,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -891,7 +914,7 @@ class _SensorStatus extends StatelessWidget {
           const SizedBox(height: 10),
           TextButton(
             onPressed: denied ? onOpenSettings : onRetry,
-            child: Text(denied ? 'Open settings' : 'Retry'),
+            child: Text(action),
           ),
         ],
       ),
