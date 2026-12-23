@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/screens/home/home_enhancement_widgets.dart';
@@ -44,5 +45,37 @@ void main() {
     expect(days.last.hasRecord, isTrue);
     expect(days.last.steps, 725);
     expect(days.where((day) => day.hasRecord), hasLength(1));
+  });
+
+  testWidgets('tapping an activity square reveals its recorded steps', (
+    WidgetTester tester,
+  ) async {
+    final today = DateTime.now();
+    final historicalDate = today.subtract(const Duration(days: 3));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ActivityGridCard(
+            records: [
+              ActivityRecord(
+                date: historicalDate,
+                steps: 725,
+                goal: 5000,
+                activeMinutes: 8,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final dateKey = ActivityRecord.dateKey(historicalDate);
+    final square = find.bySemanticsLabel('$dateKey: 725 steps');
+    await tester.tap(square);
+    await tester.pumpAndSettle();
+
+    expect(find.text(dateKey), findsOneWidget);
+    expect(find.text('725 steps'), findsOneWidget);
   });
 }

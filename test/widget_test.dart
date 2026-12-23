@@ -284,8 +284,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('replay tutorial starts from Home', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({'tutorial_completed': true});
+  testWidgets('new user starts tutorial from Home', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': false});
     await SettingsStore.instance.reload();
     await tester.pumpWidget(
       const MaterialApp(
@@ -298,11 +300,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Welcome to Home'), findsNothing);
-
-    await SettingsStore.instance.replayTutorial();
-    await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Welcome to Home').last, findsOneWidget);
   });
 
   testWidgets('tutorial overlay allows Home scrolling', (

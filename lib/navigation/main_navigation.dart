@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/screens/home/home_screen.dart';
@@ -39,6 +41,7 @@ class _MainNavigationState extends State<MainNavigation> {
   final _homeKey = GlobalKey();
   final _streakKey = GlobalKey();
   final _reportsKey = GlobalKey();
+  final _reportsPageKey = GlobalKey<ReportsScreenState>();
   final _achievementsKey = GlobalKey();
   final _settingsKey = GlobalKey();
   final _homeScrollController = ScrollController();
@@ -188,7 +191,14 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 
   void _openReports() {
-    setState(() => _selectedIndex = 1);
+    _selectTab(1);
+  }
+
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+    if (index == 1) {
+      unawaited(_reportsPageKey.currentState?.reload());
+    }
   }
 
   @override
@@ -214,6 +224,7 @@ class _MainNavigationState extends State<MainNavigation> {
         scrollController: _homeScrollController,
       ),
       ReportsScreen(
+        key: _reportsPageKey,
         heightCm: settings.heightCm,
         weightKg: settings.weightKg,
         distanceUnit: settings.distanceUnit,
@@ -255,7 +266,7 @@ class _MainNavigationState extends State<MainNavigation> {
                   indicatorColor: AppColors.secondaryOf(context),
                   elevation: 0,
                   onDestinationSelected: (index) {
-                    setState(() => _selectedIndex = index);
+                    _selectTab(index);
                   },
                   destinations: [
                     NavigationDestination(

@@ -51,8 +51,7 @@ abstract final class AppStrings {
     'Progress': 'پیش رفت',
     'Every Step Counts': 'ہر قدم اہم ہے',
     'Your first name': 'آپ کا پہلا نام',
-    'A simpler way to move more,\nbuild healthy habits, and celebrate every step.':
-        'مزید حرکت کرنے، صحت مند عادات بنانے اور ہر قدم کا جشن منانے کا آسان طریقہ۔',
+    'A simpler way to move more,\nbuild healthy habits, and celebrate every step.': 'مزید حرکت کرنے، صحت مند عادات بنانے اور ہر قدم کا جشن منانے کا آسان طریقہ۔',
     'Tell Us About Yourself': 'ہمیں اپنے بارے میں بتائیں',
     'This helps us personalize your step goals.':
         'اس سے ہم آپ کے قدموں کے ہدف کو آپ کے مطابق بنا سکتے ہیں۔',
@@ -85,7 +84,6 @@ abstract final class AppStrings {
     'Personal Information': 'ذاتی معلومات',
     'Profile, birthday, height and weight':
         'پروفائل، تاریخِ پیدائش، قد اور وزن',
-    'Replay App Tutorial': 'ایپ ٹیوٹوریل دوبارہ دیکھیں',
     'Activity Goals': 'سرگرمی کے اہداف',
     'Step Tracking': 'قدموں کی نگرانی',
     'Tracking Settings': 'نگرانی کی ترتیبات',
@@ -166,16 +164,15 @@ abstract final class AppStrings {
     'years': 'سال',
     'Optional': 'اختیاری',
     'Manage your app and preferences': 'اپنی ایپ اور ترجیحات کا انتظام کریں',
-    'Replay the complete guided tour': 'مکمل رہنمائی ٹور دوبارہ دیکھیں',
-    'Permission, sensor and troubleshooting':
-        'اجازت، سینسر اور مسئلہ حل',
+    'Permission, sensor and troubleshooting': 'اجازت، سینسر اور مسئلہ حل',
     'Distance, weight, height and water': 'فاصلہ، وزن، قد اور پانی',
     'Walking, goal, summary and water': 'چہل قدمی، ہدف، خلاصہ اور پانی',
     'Preview and Android widget instructions':
         'پیش نظارہ اور Android ویجٹ کی ہدایات',
     'Interface sounds and vibration': 'انٹرفیس کی آواز اور تھرتھراہٹ',
     'Text size, contrast and motion': 'متن کا حجم، رنگین تضاد اور حرکت',
-    'Backup, restore, export and reset': 'بیک اپ، بحالی، برآمد اور دوبارہ ترتیب',
+    'Backup, restore, export and reset':
+        'بیک اپ، بحالی، برآمد اور دوبارہ ترتیب',
     'Local storage and Android permissions':
         'مقامی اسٹوریج اور Android اجازتیں',
     'Device authentication enabled': 'ڈیوائس کی تصدیق فعال ہے',
@@ -186,16 +183,11 @@ abstract final class AppStrings {
     'How local app data is handled': 'مقامی ایپ ڈیٹا کیسے سنبھالا جاتا ہے',
     'Preferences and activity are stored locally':
         'ترجیحات اور سرگرمی مقامی طور پر محفوظ ہیں',
-    'StepTrack stores profile details, preferences, daily activity and water records on this device. The app does not include advertising or analytics services.':
-        'StepTrack پروفائل کی تفصیلات، ترجیحات، روزانہ سرگرمی اور پانی کے ریکارڈ اس ڈیوائس پر محفوظ کرتا ہے۔ ایپ میں اشتہاری یا تجزیاتی خدمات شامل نہیں ہیں۔',
-    'Physical activity permission is used only to read Android step sensor data. Notification permission is used only for reminders you enable.':
-        'جسمانی سرگرمی کی اجازت صرف Android قدم سینسر کا ڈیٹا پڑھنے کے لیے استعمال ہوتی ہے۔ اطلاع کی اجازت صرف آپ کی فعال کردہ یاد دہانیوں کے لیے استعمال ہوتی ہے۔',
-    'Backup files are created only when you choose Backup Activity Data and are shared through Android. You can delete activity history or reset all app data from Data & Storage.':
-        'بیک اپ فائل صرف آپ کے "سرگرمی ڈیٹا کا بیک اپ" منتخب کرنے پر بنائی جاتی ہے اور Android کے ذریعے شیئر کی جاتی ہے۔ آپ "ڈیٹا اور اسٹوریج" سے سرگرمی کی تاریخ حذف یا تمام ایپ ڈیٹا ری سیٹ کر سکتے ہیں۔',
-    'StepTrack uses Android local storage for profile information, preferences, activity records and water entries. No cloud account is required.':
-        'StepTrack پروفائل کی معلومات، ترجیحات، سرگرمی کے ریکارڈ اور پانی کی اندراجات کے لیے Android مقامی اسٹوریج استعمال کرتا ہے۔ کلاؤڈ اکاؤنٹ درکار نہیں۔',
-    'Clear Activity History removes saved daily activity records. Reset Application Data removes profile, goals, preferences, water entries and activity history.':
-        'سرگرمی کی تاریخ صاف کرنے سے محفوظ روزانہ سرگرمی کے ریکارڈ حذف ہوتے ہیں۔ ایپ ڈیٹا ری سیٹ کرنے سے پروفائل، اہداف، ترجیحات، پانی کی اندراجات اور سرگرمی کی تاریخ حذف ہوتی ہے۔',
+    'StepTrack stores profile details, preferences, daily activity and water records on this device. The app does not include advertising or analytics services.': 'StepTrack پروفائل کی تفصیلات، ترجیحات، روزانہ سرگرمی اور پانی کے ریکارڈ اس ڈیوائس پر محفوظ کرتا ہے۔ ایپ میں اشتہاری یا تجزیاتی خدمات شامل نہیں ہیں۔',
+    'Physical activity permission is used only to read Android step sensor data. Notification permission is used only for reminders you enable.': 'جسمانی سرگرمی کی اجازت صرف Android قدم سینسر کا ڈیٹا پڑھنے کے لیے استعمال ہوتی ہے۔ اطلاع کی اجازت صرف آپ کی فعال کردہ یاد دہانیوں کے لیے استعمال ہوتی ہے۔',
+    'Backup files are created only when you choose Backup Activity Data and are shared through Android. You can delete activity history or reset all app data from Data & Storage.': 'بیک اپ فائل صرف آپ کے "سرگرمی ڈیٹا کا بیک اپ" منتخب کرنے پر بنائی جاتی ہے اور Android کے ذریعے شیئر کی جاتی ہے۔ آپ "ڈیٹا اور اسٹوریج" سے سرگرمی کی تاریخ حذف یا تمام ایپ ڈیٹا ری سیٹ کر سکتے ہیں۔',
+    'StepTrack uses Android local storage for profile information, preferences, activity records and water entries. No cloud account is required.': 'StepTrack پروفائل کی معلومات، ترجیحات، سرگرمی کے ریکارڈ اور پانی کی اندراجات کے لیے Android مقامی اسٹوریج استعمال کرتا ہے۔ کلاؤڈ اکاؤنٹ درکار نہیں۔',
+    'Clear Activity History removes saved daily activity records. Reset Application Data removes profile, goals, preferences, water entries and activity history.': 'سرگرمی کی تاریخ صاف کرنے سے محفوظ روزانہ سرگرمی کے ریکارڈ حذف ہوتے ہیں۔ ایپ ڈیٹا ری سیٹ کرنے سے پروفائل، اہداف، ترجیحات، پانی کی اندراجات اور سرگرمی کی تاریخ حذف ہوتی ہے۔',
     'Notification permission is required.': 'اطلاع کی اجازت درکار ہے۔',
     'Enter a step goal between 1,000 and 50,000.':
         '1,000 سے 50,000 کے درمیان قدموں کا ہدف درج کریں۔',

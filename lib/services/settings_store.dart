@@ -422,24 +422,32 @@ class SettingsStore {
     await prefs.setBool('reduce_motion', snapshot.reduceMotion);
     notifier.value = snapshot;
     if (previousWeight != snapshot.weightKg) {
-      await WeightRecordRepository().saveRecord(
-        WeightRecord(date: DateTime.now(), weightKg: snapshot.weightKg),
-      );
+      try {
+        await WeightRecordRepository().saveRecord(
+          WeightRecord(date: DateTime.now(), weightKg: snapshot.weightKg),
+        );
+      } catch (error, stackTrace) {
+        debugPrint(
+          'StepTrack could not save the weight record: $error\n$stackTrace',
+        );
+      }
     }
     if (previousGoal != snapshot.dailyGoal) {
-      await ActivityRepository().updateGoalForDate(
-        DateTime.now(),
-        snapshot.dailyGoal,
-      );
+      try {
+        await ActivityRepository().updateGoalForDate(
+          DateTime.now(),
+          snapshot.dailyGoal,
+        );
+      } catch (error, stackTrace) {
+        debugPrint(
+          'StepTrack could not update the activity goal: $error\n$stackTrace',
+        );
+      }
     }
   }
 
   Future<void> completeTutorial() async {
     await update(value.copyWith(tutorialCompleted: true));
-  }
-
-  Future<void> replayTutorial() async {
-    await update(value.copyWith(tutorialCompleted: false));
   }
 
   Future<String> backupJson() async {

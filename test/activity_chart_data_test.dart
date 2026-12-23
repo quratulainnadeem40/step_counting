@@ -70,4 +70,18 @@ void main() {
     expect(points.last.date, DateTime(2026, 12, 31));
     expect(points.every((point) => point.steps == 0), isTrue);
   });
+
+  test('empty daily records map to zero activity without invented goals', () {
+    final date = DateTime(2026, 12, 24);
+    final points = buildActivityChartPoints(
+      period: ReportPeriod.daily,
+      selectedDate: date,
+      range: ReportRange(start: date, end: date),
+      records: const [],
+    );
+
+    expect(points, hasLength(24));
+    expect(points.every((point) => point.steps == 0), isTrue);
+    expect(points.every((point) => point.goal == 0), isTrue);
+  });
 }

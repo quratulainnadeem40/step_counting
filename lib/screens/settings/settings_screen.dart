@@ -36,14 +36,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  Future<void> _replayTutorial() async {
-    await _store.replayTutorial();
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: LocalizedText('Tutorial replay requested.')));
-  }
-
   @override
   Widget build(BuildContext context) {
     final value = _store.value;
@@ -68,12 +60,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'Personal Information',
                         subtitle: 'Profile, birthday, height and weight',
                         onTap: () => _open(ProfileDetailsPage(initial: value)),
-                      ),
-                      _SettingsTile(
-                        icon: Icons.school_outlined,
-                        title: 'Replay App Tutorial',
-                        subtitle: 'Replay the complete guided tour',
-                        onTap: _replayTutorial,
                       ),
                     ],
                   ),
@@ -378,7 +364,23 @@ class _SettingsSection extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(children: tiles),
+            child: Column(
+              children: [
+                for (var index = 0; index < tiles.length; index++) ...[
+                  tiles[index],
+                  if (index != tiles.length - 1)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 74, right: 16),
+                      child: Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.primaryOf(context)
+                            .withValues(alpha: 0.06),
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -422,6 +424,8 @@ class _SettingsTile extends StatelessWidget {
                 children: [
                   LocalizedText(
                     title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textOf(context),
                       fontSize: 15,
@@ -431,6 +435,8 @@ class _SettingsTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   LocalizedText(
                     subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
                       fontSize: 12,

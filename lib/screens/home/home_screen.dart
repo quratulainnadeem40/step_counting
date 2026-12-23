@@ -58,7 +58,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _preferences = PreferencesService();
   final _tracking = StepTrackingService();
   final _activityRepository = ActivityRepository();
@@ -85,8 +85,17 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _goal = widget.initialGoal;
     _initialize();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshWaterForToday());
+      unawaited(_tracking.start());
+    }
   }
 
   Future<void> _initialize() async {
@@ -100,8 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
       _waterEntries = water;
     });
     _trackingSubscription = _tracking.stream.listen(_onTrackingState);
+    final waterCompletion = _handleWaterCompletion();
     await _tracking.start();
-    await _handleWaterCompletion();
+    await waterCompletion;
   }
 
   @override
@@ -242,8 +252,16 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _waterEntries = entries);
   }
 
+  Future<void> _refreshWaterForToday() async {
+    final entries = await _preferences.getWaterEntries();
+    if (!mounted) return;
+    setState(() => _waterEntries = entries);
+    await _handleWaterCompletion();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_trackingSubscription?.cancel());
     unawaited(_tracking.dispose());
     _sessionTimer?.cancel();

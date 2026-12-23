@@ -37,10 +37,10 @@ class ReportsScreen extends StatefulWidget {
   final GlobalKey achievementsKey;
   final ScrollController scrollController;
   @override
-  State<ReportsScreen> createState() => _ReportsScreenState();
+  ReportsScreenState createState() => ReportsScreenState();
 }
 
-class _ReportsScreenState extends State<ReportsScreen> {
+class ReportsScreenState extends State<ReportsScreen> {
   final _repository = ActivityRepository();
   final _sessionRepository = SessionRepository();
   final _dataService = ReportDataService();
@@ -61,10 +61,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    reload();
   }
 
-  Future<void> _load() async {
+  Future<void> reload() async {
     setState(() {
       _loading = true;
       _error = null;
@@ -123,10 +123,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
               )
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!, onRetry: reload)
             : RefreshIndicator(
                 color: AppColors.primaryOf(context),
-                onRefresh: _load,
+                onRefresh: reload,
                 child: CustomScrollView(
                   controller: widget.scrollController,
                   slivers: [

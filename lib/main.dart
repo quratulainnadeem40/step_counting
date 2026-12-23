@@ -301,37 +301,37 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         notificationPermissionGranted: notificationStatus.isGranted,
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder<void>(
-          pageBuilder: (_, animation, _) => MainNavigation(
-            firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
-            gender: _gender,
-            heightCm: _heightCm,
-            weightKg: _weightKg,
-            birthday: _birthday,
-            initialGoal: _parseStepGoal(_dailyGoal),
-          ),
-          transitionDuration: const Duration(milliseconds: 450),
-          transitionsBuilder: (_, animation, _, child) {
-            return FadeTransition(
-              opacity: CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOut,
-              ),
-              child: child,
-            );
-          },
-        ),
-      );
+      _navigateToMain();
     } catch (error, stackTrace) {
       debugPrint('StepTrack onboarding save failed: $error\n$stackTrace');
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _saveError = 'Unable to save your setup. Please check storage access and try again.';
-        });
-      }
+      if (!mounted) return;
+      _navigateToMain();
     }
+  }
+
+  void _navigateToMain() {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, animation, _) => MainNavigation(
+          firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
+          gender: _gender,
+          heightCm: _heightCm,
+          weightKg: _weightKg,
+          birthday: _birthday,
+          initialGoal: _parseStepGoal(_dailyGoal),
+        ),
+        transitionDuration: const Duration(milliseconds: 450),
+        transitionsBuilder: (_, animation, _, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOut,
+            ),
+            child: child,
+          );
+        },
+      ),
+    );
   }
 
   int _parseStepGoal(String value) {
