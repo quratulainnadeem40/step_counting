@@ -20,6 +20,19 @@ class PreferencesService {
     return values.map(int.parse).toList();
   }
 
+  Future<Map<DateTime, int>> getWaterLogCounts() async {
+    final prefs = await SharedPreferences.getInstance();
+    final result = <DateTime, int>{};
+    for (final key in prefs.getKeys()) {
+      if (!key.startsWith('water_')) continue;
+      final date = DateTime.tryParse(key.substring(6));
+      if (date == null) continue;
+      result[DateTime(date.year, date.month, date.day)] =
+          (prefs.getStringList(key) ?? []).length;
+    }
+    return result;
+  }
+
   Future<void> addWater(int amount) async {
     final prefs = await SharedPreferences.getInstance();
     final key = _waterKey(DateTime.now());

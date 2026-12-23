@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/services/activity_repository.dart';
+import 'package:step_counting/models/weight_record.dart';
+import 'package:step_counting/services/weight_record_repository.dart';
 
 enum DistanceUnit { kilometers, miles }
 
@@ -282,6 +284,7 @@ class SettingsStore {
 
   Future<void> update(SettingsSnapshot snapshot) async {
     final previousGoal = value.dailyGoal;
+    final previousWeight = value.weightKg;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('profile_first_name', snapshot.firstName);
     await prefs.setString('profile_last_name', snapshot.lastName);
@@ -353,6 +356,11 @@ class SettingsStore {
     await prefs.setBool('high_contrast', snapshot.highContrast);
     await prefs.setBool('reduce_motion', snapshot.reduceMotion);
     notifier.value = snapshot;
+    if (previousWeight != snapshot.weightKg) {
+      await WeightRecordRepository().saveRecord(
+        WeightRecord(date: DateTime.now(), weightKg: snapshot.weightKg),
+      );
+    }
     if (previousGoal != snapshot.dailyGoal) {
       await ActivityRepository().updateGoalForDate(
         DateTime.now(),

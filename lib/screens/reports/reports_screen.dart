@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/models/walking_session.dart';
-import 'package:step_counting/screens/reports/report_detail_sheets.dart';
 import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/report_data_service.dart';
 import 'package:step_counting/services/report_export_service.dart';
@@ -11,6 +10,13 @@ import 'package:step_counting/services/activity_calculations.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/services/activity_analytics.dart';
 import 'package:step_counting/services/session_repository.dart';
+import 'package:step_counting/services/preferences_service.dart';
+import 'package:step_counting/services/weight_record_repository.dart';
+import 'package:step_counting/services/achievement_calculations.dart';
+import 'package:step_counting/services/streak_calculations.dart';
+import 'package:step_counting/models/streak_model.dart';
+import 'package:step_counting/screens/reports/achievements_screen.dart';
+import 'package:step_counting/screens/reports/streaks_screen.dart';
 import 'package:step_counting/screens/reports/reports_enhancement_widgets.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
@@ -47,6 +53,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String? _error;
   int _selectedBar = -1;
   bool _exporting = false;
+  int _achievementUnlocked = 0;
+  int _achievementTotal = 0;
+  StreakModel? _streak;
   @override
   void initState() {
     super.initState();
@@ -61,10 +70,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final records = await _repository.getRecords();
       final sessions = await _sessionRepository.getSessions();
+      final waterLogs = await PreferencesService().getWaterLogCounts();
+      final weightRecords = await WeightRecordRepository().getRecords();
+      final achievements = await AchievementCalculations.calculate(
+        records: records,
+        sessions: sessions,
+        waterLogs: waterLogs,
+        weightRecords: weightRecords,
+        heightCm: widget.heightCm,
+        currentWeightKg: SettingsStore.instance.value.weightKg,
+      );
+      final streak = await StreakCalculations.calculate(records);
       if (!mounted) return;
       setState(() {
         _records = records;
         _sessions = sessions;
+        _achievementUnlocked = achievements
+            .where((achievement) => achievement.isUnlocked)
+            .length;
+        _achievementTotal = achievements.length;
+        _streak = streak;
         _loading = false;
       });
     } on Exception catch (error) {
@@ -263,10 +288,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                       sliver: SliverToBoxAdapter(
-                        child: _AchievementsCard(
+                        child: _AchievementSummaryCard(
                           key: widget.achievementsKey,
-                          summary: _summary,
-                          onTap: _openAchievementDetails,
+                          unlocked: _achievementUnlocked,
+                          available: _achievementTotal,
+                          onTap: _openAchievements,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _StreakSummaryCard(
+                          streak: _streak!,
+                          records: _records,
+                          onTap: _openStreaks,
                         ),
                       ),
                     ),
@@ -485,11 +521,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
-  Future<void> _openAchievementDetails() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => AchievementDetailSheet(summary: _summary),
+  Future<void> _openAchievements() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AchievementsScreen(heightCm: widget.heightCm),
+      ),
+    );
+  }
+
+  Future<void> _openStreaks() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const StreaksScreen()),
     );
   }
 
@@ -1554,64 +1596,79 @@ class _HistorySection extends StatelessWidget {
   }
 }
 
-class _AchievementsCard extends StatelessWidget {
-  const _AchievementsCard({
+class _AchievementSummaryCard extends StatelessWidget {
+  const _AchievementSummaryCard({
     super.key,
-    required this.summary,
+    required this.unlocked,
+    required this.available,
     required this.onTap,
   });
-  final ReportSummary summary;
+  final int unlocked;
+  final int available;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final milestone = summary.totalGoals >= 30
-        ? '30-day goal milestone'
-        : summary.totalGoals >= 7
-        ? '7-day goal milestone'
-        : 'Keep walking';
+    final percent = available == 0 ? 0.0 : unlocked / available;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(22),
       child: _ReportCard(
-        title: 'Achievements & Streaks',
+        title: 'Achievements',
         child: Column(
           children: [
             Row(
               children: [
-                Expanded(
-                  child: _Achievement(
-                    icon: Icons.local_fire_department_rounded,
-                    label: 'Current streak',
-                    value: '${summary.currentStreak} days',
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryOf(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: AppColors.primaryOf(context),
                   ),
                 ),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: _Achievement(
-                    icon: Icons.auto_awesome_rounded,
-                    label: 'Longest streak',
-                    value: '${summary.longestStreak} days',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$unlocked / $available Achievements Unlocked',
+                        style: TextStyle(
+                          color: AppColors.textOf(context),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${(percent * 100).round()}% overall progress',
+                        style: TextStyle(
+                          color: AppColors.secondaryTextOf(context),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.primaryOf(context),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _Achievement(
-                    icon: Icons.flag_rounded,
-                    label: 'Goals completed',
-                    value: '${summary.totalGoals}',
-                  ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: percent,
+                minHeight: 8,
+                backgroundColor: AppColors.secondaryOf(context),
+                valueColor: AlwaysStoppedAnimation(
+                  AppColors.primaryOf(context),
                 ),
-                Expanded(
-                  child: _Achievement(
-                    icon: Icons.emoji_events_rounded,
-                    label: 'Milestone',
-                    value: milestone,
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
@@ -1620,52 +1677,109 @@ class _AchievementsCard extends StatelessWidget {
   }
 }
 
-class _Achievement extends StatelessWidget {
-  const _Achievement({
-    required this.icon,
-    required this.label,
-    required this.value,
+class _StreakSummaryCard extends StatelessWidget {
+  const _StreakSummaryCard({
+    required this.streak,
+    required this.records,
+    required this.onTap,
   });
-  final IconData icon;
-  final String label;
-  final String value;
+
+  final StreakModel streak;
+  final List<ActivityRecord> records;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppColors.secondaryOf(context),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.primaryOf(context), size: 20),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: TextStyle(
-                  color: AppColors.textOf(context),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+    final recordMap = {
+      for (final record in records)
+        DateTime(record.date.year, record.date.month, record.date.day): record,
+    };
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: _ReportCard(
+        title: 'Walking Streaks',
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryOf(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.local_fire_department_rounded,
+                    color: AppColors.primaryOf(context),
+                  ),
                 ),
-              ),
-              Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.secondaryTextOf(context),
-                  fontSize: 10,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Current Streak: ${streak.currentStreak} Days',
+                        style: TextStyle(
+                          color: AppColors.textOf(context),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'Longest Streak: ${streak.longestStreak} Days',
+                        style: TextStyle(
+                          color: AppColors.secondaryTextOf(context),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.primaryOf(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List.generate(7, (index) {
+                final date = today.subtract(Duration(days: 6 - index));
+                final completed = recordMap[date]?.completed ?? false;
+                return Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: completed
+                        ? AppColors.primaryOf(context)
+                        : AppColors.secondaryOf(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][date.weekday - 1],
+                    style: TextStyle(
+                      color: completed
+                          ? Colors.white
+                          : AppColors.secondaryTextOf(context),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
