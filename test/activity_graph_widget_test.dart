@@ -28,6 +28,7 @@ void main() {
     final controller = ScrollController();
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         home: ReportsScreen(
           heightCm: 170,
           distanceUnit: DistanceUnit.kilometers,
@@ -38,12 +39,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Activity Graph'));
+    await tester.scrollUntilVisible(
+      find.text('Activity Graph'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
-    final graphTitle = find.text('Activity Graph');
-    final graphGesture = find
-        .ancestor(of: graphTitle, matching: find.byType(GestureDetector))
-        .first;
+    final graphGesture = find.byKey(const ValueKey('activity-graph-chart'));
     final graphBounds = tester.getRect(graphGesture);
     final pointX = graphBounds.left + graphBounds.width * (3 / 23);
     await tester.tapAt(Offset(pointX, graphBounds.top + 80));
@@ -64,6 +66,7 @@ void main() {
     final controller = ScrollController();
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         home: ReportsScreen(
           heightCm: 170,
           distanceUnit: DistanceUnit.kilometers,
@@ -73,10 +76,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Activity Graph'));
+    await tester.scrollUntilVisible(
+      find.text('Monthly'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.text('Monthly'));
     await tester.tap(find.text('Monthly').last);
     await tester.pumpAndSettle();
     expect(find.text('Activity Graph'), findsOneWidget);

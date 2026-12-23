@@ -54,6 +54,7 @@ void main() {
     final historicalDate = today.subtract(const Duration(days: 3));
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         home: Scaffold(
           body: ActivityGridCard(
             records: [

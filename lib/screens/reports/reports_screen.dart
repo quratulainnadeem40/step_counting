@@ -874,6 +874,7 @@ class _ActivityGraph extends StatelessWidget {
                 return SizedBox(
                   height: 190,
                   child: GestureDetector(
+                    key: const ValueKey('activity-graph-chart'),
                     onTapDown: (details) {
                       final index =
                           (details.localPosition.dx /

@@ -24,8 +24,9 @@ void main() {
     });
     await SettingsStore.instance.reload();
     await tester.pumpWidget(
-      const MaterialApp(
-        home: MainNavigation(
+      MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        home: const MainNavigation(
           firstName: 'Alex',
           gender: 'Prefer Not to Say',
           heightCm: 170,
@@ -44,6 +45,22 @@ void main() {
     await tester.tap(find.text('Review Water Goal'));
     await tester.pumpAndSettle();
     expect(find.text('Water Preferences'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        home: const MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Water Goal Completed!'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -53,6 +70,7 @@ void main() {
     var reviewed = false;
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         home: Scaffold(
           body: GoalCompletionDialog(
             kind: GoalCompletionKind.steps,
@@ -100,7 +118,10 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(highContrast: false, reduceMotion: false),
+        theme: AppTheme.light(
+          highContrast: false,
+          reduceMotion: false,
+        ).copyWith(splashFactory: NoSplash.splashFactory),
         home: const AchievementsScreen(heightCm: 170),
       ),
     );
