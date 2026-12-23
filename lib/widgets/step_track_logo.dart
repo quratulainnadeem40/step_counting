@@ -18,9 +18,7 @@ class StepTrackLogoMark extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _StepTrackLogoPainter(compact: compact),
-      ),
+      child: CustomPaint(painter: _StepTrackLogoPainter(compact: compact)),
     );
   }
 }
@@ -61,7 +59,10 @@ class _StepTrackLogoPainter extends CustomPainter {
     final footprintPaint = Paint()..color = AppColors.secondary;
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(center.dx - size.width * .04, center.dy + size.height * .08),
+        center: Offset(
+          center.dx - size.width * .04,
+          center.dy + size.height * .08,
+        ),
         width: size.width * .16,
         height: size.height * .28,
       ),

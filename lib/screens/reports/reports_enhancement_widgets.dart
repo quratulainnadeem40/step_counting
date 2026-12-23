@@ -55,8 +55,7 @@ class ActivityCalendarCard extends StatelessWidget {
     final days = DateTime(month.year, month.month + 1, 0).day;
     final recordMap = <int, ActivityRecord>{};
     for (final record in records) {
-      if (record.date.year == month.year &&
-          record.date.month == month.month) {
+      if (record.date.year == month.year && record.date.month == month.month) {
         recordMap[record.date.day] = record;
       }
     }
@@ -100,16 +99,12 @@ class ActivityCalendarCard extends StatelessWidget {
                       ? AppColors.secondaryOf(context)
                       : AppColors.cardOf(context),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.secondaryOf(context),
-                  ),
+                  border: Border.all(color: AppColors.secondaryOf(context)),
                 ),
                 child: Text(
                   '$day',
                   style: TextStyle(
-                    color: completed
-                        ? Colors.white
-                        : AppColors.textOf(context),
+                    color: completed ? Colors.white : AppColors.textOf(context),
                     fontSize: 11,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -191,10 +186,7 @@ class MonthlyComparisonCard extends StatelessWidget {
 }
 
 class WalkingSessionsHistoryCard extends StatelessWidget {
-  const WalkingSessionsHistoryCard({
-    super.key,
-    required this.sessions,
-  });
+  const WalkingSessionsHistoryCard({super.key, required this.sessions});
 
   final List<WalkingSession> sessions;
 
@@ -205,9 +197,7 @@ class WalkingSessionsHistoryCard extends StatelessWidget {
       child: sessions.isEmpty
           ? Text(
               'No verified walking sessions have been saved.',
-              style: TextStyle(
-                color: AppColors.secondaryTextOf(context),
-              ),
+              style: TextStyle(color: AppColors.secondaryTextOf(context)),
             )
           : Column(
               children: sessions.take(8).map((session) {
@@ -260,10 +250,7 @@ class WalkingSessionsHistoryCard extends StatelessWidget {
 }
 
 class AverageDurationCard extends StatelessWidget {
-  const AverageDurationCard({
-    super.key,
-    required this.averageMinutes,
-  });
+  const AverageDurationCard({super.key, required this.averageMinutes});
 
   final int averageMinutes;
 
@@ -304,10 +291,7 @@ class AverageDurationCard extends StatelessWidget {
 }
 
 class ActivityInsightsCard extends StatelessWidget {
-  const ActivityInsightsCard({
-    super.key,
-    required this.insights,
-  });
+  const ActivityInsightsCard({super.key, required this.insights});
 
   final List<String> insights;
 
