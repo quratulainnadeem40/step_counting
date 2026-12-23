@@ -5,7 +5,6 @@ import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/screens/reports/reports_screen.dart';
 import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/settings_store.dart';
-import 'package:step_counting/services/report_data_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

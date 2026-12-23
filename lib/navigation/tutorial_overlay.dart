@@ -340,13 +340,6 @@ class _SpotlightPainter extends CustomPainter {
       );
     final dim = Path.combine(PathOperation.difference, outer, hole);
     canvas.drawPath(dim, Paint()..color = Colors.black.withValues(alpha: 0.68));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(target.inflate(10), const Radius.circular(24)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..color = AppColors.accent,
-    );
   }
 
   @override

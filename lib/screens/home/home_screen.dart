@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:step_counting/l10n/app_strings.dart';
@@ -986,6 +985,15 @@ class _StepCounterCard extends StatelessWidget {
                 children: [
                   Positioned(
                     top: 0,
+                    child: CustomPaint(
+                      size: const Size(230, 178),
+                      painter: _WalkingCardBackdropPainter(
+                        glowColor: cardAccent,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
                     child: SizedBox(
                       width: 230,
                       height: 178,
@@ -1012,15 +1020,6 @@ class _StepCounterCard extends StatelessWidget {
                             );
                           },
                         ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    child: CustomPaint(
-                      size: const Size(230, 178),
-                      painter: _WalkingCardBackdropPainter(
-                        glowColor: cardAccent,
                       ),
                     ),
                   ),
@@ -1145,18 +1144,10 @@ class _WalkingCardBackdropPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(
-      const Rect.fromLTWH(28, 20, 174, 154),
-      math.pi * 1.08,
-      math.pi * 0.84,
-      false,
-      arcPaint,
-    );
-    canvas.drawArc(
-      const Rect.fromLTWH(42, 34, 146, 126),
-      math.pi * 1.11,
-      math.pi * 0.78,
-      false,
+    canvas.drawCircle(const Offset(115, 87), 74, arcPaint);
+    canvas.drawCircle(
+      const Offset(115, 87),
+      60,
       Paint()
         ..color = glowColor.withValues(alpha: 0.22)
         ..style = PaintingStyle.stroke

@@ -351,7 +351,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump();
 
     final image = tester.widget<Image>(
       find.byWidgetPredicate(
