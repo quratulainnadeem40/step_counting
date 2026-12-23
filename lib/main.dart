@@ -113,9 +113,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void _openApp() {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: (_, animation, __) => const MainNavigation(),
+        pageBuilder: (_, animation, _) => const MainNavigation(),
         transitionDuration: const Duration(milliseconds: 450),
-        transitionsBuilder: (_, animation, __, child) {
+        transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(
             opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
             child: child,
