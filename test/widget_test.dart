@@ -1,12 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:step_counting/main.dart';
+import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/theme/app_theme.dart';
 
 void main() {
+  testWidgets('renders all four locale and theme combinations', (
+    WidgetTester tester,
+  ) async {
+    const combinations = [
+      ('en', ThemeMode.light, Brightness.light, 'Home'),
+      ('en', ThemeMode.dark, Brightness.dark, 'Home'),
+      ('ur', ThemeMode.light, Brightness.light, 'گھر'),
+      ('ur', ThemeMode.dark, Brightness.dark, 'گھر'),
+    ];
+
+    for (final combination in combinations) {
+      SharedPreferences.setMockInitialValues({
+        'locale_code': combination.$1,
+        'theme_mode': combination.$2.name,
+        'tutorial_completed': true,
+      });
+      await SettingsStore.instance.reload();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(combination.$1),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.light(
+            highContrast: false,
+            reduceMotion: false,
+          ),
+          darkTheme: AppTheme.dark(
+            highContrast: false,
+            reduceMotion: false,
+          ),
+          themeMode: combination.$2,
+          home: const MainNavigation(
+            firstName: 'Alex',
+            gender: 'Prefer Not to Say',
+            heightCm: 170,
+            initialGoal: 8000,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(combination.$4), findsWidgets);
+      final context = tester.element(find.byType(MainNavigation));
+      expect(Theme.of(context).brightness, combination.$3);
+    }
+
+    SharedPreferences.setMockInitialValues({});
+    await SettingsStore.instance.reload();
+  });
+
   testWidgets('welcome starts onboarding', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const StepTrackApp());
