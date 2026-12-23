@@ -39,7 +39,7 @@ class _MainNavigationState extends State<MainNavigation> {
         initialGoal: widget.initialGoal,
         onOpenReports: _openReports,
       ),
-      const ReportsScreen(),
+      ReportsScreen(heightCm: widget.heightCm),
       const SettingsScreen(),
     ];
 

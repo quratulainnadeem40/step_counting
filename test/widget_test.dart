@@ -36,7 +36,7 @@ void main() {
 
     await tester.tap(find.text('Reports'));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Reports'), findsNWidgets(2));
+    expect(find.text('Reports'), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pump(const Duration(milliseconds: 100));

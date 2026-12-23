@@ -1,47 +1,1736 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/screens/reports/report_detail_sheets.dart';
+import 'package:step_counting/services/activity_repository.dart';
+import 'package:step_counting/services/report_data_service.dart';
+import 'package:step_counting/services/report_export_service.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
-class ReportsScreen extends StatelessWidget {
-  const ReportsScreen({super.key});
+class ReportsScreen extends StatefulWidget {
+  const ReportsScreen({super.key, required this.heightCm});
+
+  final double heightCm;
+
+  @override
+  State<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends State<ReportsScreen> {
+  final _repository = ActivityRepository();
+  final _dataService = ReportDataService();
+  final _exportService = ReportExportService();
+
+  ReportPeriod _period = ReportPeriod.daily;
+  DateTime _selectedDate = DateTime.now();
+  ReportRange? _customRange;
+  List<ActivityRecord> _records = [];
+  bool _loading = true;
+  String? _error;
+  int _selectedBar = -1;
+  bool _exporting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final records = await _repository.getRecords();
+      if (!mounted) return;
+      setState(() {
+        _records = records;
+        _loading = false;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not load activity records. ${error.toString()}';
+        _loading = false;
+      });
+    }
+  }
+
+  ReportRange get _range =>
+      _dataService.rangeFor(_period, _selectedDate, customRange: _customRange);
+
+  ReportSummary get _summary =>
+      _dataService.summarize(_records, _range, widget.heightCm);
 
   @override
   Widget build(BuildContext context) {
-    return const _NavigationPlaceholder(
-      title: 'Reports',
-      icon: Icons.analytics_rounded,
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: _loading
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
+            : _error != null
+            ? _ErrorState(message: _error!, onRetry: _load)
+            : RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: _load,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _ReportsHeader(
+                          dateLabel: _rangeLabel,
+                          onCalendar: _selectDateRange,
+                          onExport: _openExportSheet,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _PeriodSelector(
+                          selected: _period,
+                          onSelected: _selectPeriod,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _PeriodNavigation(
+                          label: _periodLabel,
+                          onPrevious: _previousPeriod,
+                          onNext: _nextPeriod,
+                          canNext: _canNext,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _SummaryCard(summary: _summary),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _ActivityGraph(
+                          period: _period,
+                          selectedDate: _selectedDate,
+                          range: _range,
+                          records: _records,
+                          selectedIndex: _selectedBar,
+                          onSelected: (index) {
+                            setState(() => _selectedBar = index);
+                          },
+                          heightCm: widget.heightCm,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _GoalProgressCard(summary: _summary),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _WeeklyComparison(
+                          records: _records,
+                          heightCm: widget.heightCm,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _ActivityStatistics(summary: _summary),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _BestDayCard(
+                          summary: _summary,
+                          heightCm: widget.heightCm,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _HistorySection(
+                          summary: _summary,
+                          heightCm: widget.heightCm,
+                          onDate: _openHistoryDetail,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _AchievementsCard(
+                          summary: _summary,
+                          onTap: _openAchievementDetails,
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                      sliver: SliverToBoxAdapter(
+                        child: _ExportCard(
+                          exporting: _exporting,
+                          onTap: _openExportSheet,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  String get _rangeLabel {
+    final start = _range.start;
+    final end = _range.end;
+    if (_period == ReportPeriod.daily && _customRange == null) {
+      return _dateLabel(start);
+    }
+    return '${_shortDate(start)} - ${_shortDate(end)}';
+  }
+
+  String get _periodLabel {
+    if (_customRange != null) return _rangeLabel;
+    switch (_period) {
+      case ReportPeriod.daily:
+        return _dateLabel(_selectedDate);
+      case ReportPeriod.weekly:
+        final start = _range.start;
+        return '${_shortDate(start)} - ${_shortDate(_range.end)}';
+      case ReportPeriod.monthly:
+        const months = [
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December',
+        ];
+        return '${months[_selectedDate.month - 1]} ${_selectedDate.year}';
+    }
+  }
+
+  bool get _canNext {
+    final today = _day(DateTime.now());
+    return _range.end.isBefore(today);
+  }
+
+  void _selectPeriod(ReportPeriod period) {
+    setState(() {
+      _period = period;
+      _customRange = null;
+      _selectedBar = -1;
+    });
+  }
+
+  void _previousPeriod() {
+    setState(() {
+      _customRange = null;
+      switch (_period) {
+        case ReportPeriod.daily:
+          _selectedDate = _selectedDate.subtract(const Duration(days: 1));
+        case ReportPeriod.weekly:
+          _selectedDate = _selectedDate.subtract(const Duration(days: 7));
+        case ReportPeriod.monthly:
+          _selectedDate = DateTime(
+            _selectedDate.year,
+            _selectedDate.month - 1,
+            1,
+          );
+      }
+      _selectedBar = -1;
+    });
+  }
+
+  void _nextPeriod() {
+    if (!_canNext) return;
+    setState(() {
+      _customRange = null;
+      switch (_period) {
+        case ReportPeriod.daily:
+          _selectedDate = _selectedDate.add(const Duration(days: 1));
+        case ReportPeriod.weekly:
+          _selectedDate = _selectedDate.add(const Duration(days: 7));
+        case ReportPeriod.monthly:
+          _selectedDate = DateTime(
+            _selectedDate.year,
+            _selectedDate.month + 1,
+            1,
+          );
+      }
+      _selectedBar = -1;
+    });
+  }
+
+  Future<void> _selectDateRange() async {
+    final result = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDateRange: DateTimeRange(start: _range.start, end: _range.end),
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: Theme.of(context).colorScheme
+              .copyWith(primary: AppColors.primary),
+        ),
+        child: child!,
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _customRange = ReportRange(
+        start: _day(result.start),
+        end: _day(result.end),
+      );
+      _selectedDate = result.start;
+      _selectedBar = -1;
+    });
+  }
+
+  Future<void> _openHistoryDetail(ActivityRecord record) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) =>
+          _HistoryDetailSheet(record: record, heightCm: widget.heightCm),
+    );
+  }
+
+  Future<void> _openExportSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ExportSheet(
+        exporting: _exporting,
+        onExport: (period) async {
+          Navigator.pop(context);
+          await _export(period);
+        },
+      ),
+    );
+  }
+
+  Future<void> _export(ReportPeriod period) async {
+    setState(() => _exporting = true);
+    try {
+      final range = _dataService.rangeFor(
+        period,
+        _selectedDate,
+        customRange: _customRange,
+      );
+      final summary = _dataService.summarize(_records, range, widget.heightCm);
+      await _exportService.exportAndShare(summary, 'StepTrack $period report');
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('PDF export failed. ${error.toString()}'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> _openAchievementDetails() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AchievementDetailSheet(summary: _summary),
+    );
+  }
+
+  String _dateLabel(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
+  String _shortDate(DateTime date) => '${date.month}/${date.day}/${date.year}';
+
+  DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
+}
+
+class _ReportsHeader extends StatelessWidget {
+  const _ReportsHeader({
+    required this.dateLabel,
+    required this.onCalendar,
+    required this.onExport,
+  });
+
+  final String dateLabel;
+  final VoidCallback onCalendar;
+  final VoidCallback onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Activity Reports',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 5),
+              const Text(
+                'Track your walking progress',
+                style: TextStyle(color: AppColors.secondaryText, fontSize: 14),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                dateLabel,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: onCalendar,
+          tooltip: 'Select date range',
+          icon: const Icon(Icons.calendar_month_rounded),
+          color: AppColors.primary,
+        ),
+        IconButton(
+          onPressed: onExport,
+          tooltip: 'Export report',
+          icon: const Icon(Icons.ios_share_rounded),
+          color: AppColors.primary,
+        ),
+      ],
     );
   }
 }
 
-class _NavigationPlaceholder extends StatelessWidget {
-  const _NavigationPlaceholder({required this.title, required this.icon});
+class _PeriodSelector extends StatelessWidget {
+  const _PeriodSelector({required this.selected, required this.onSelected});
 
-  final String title;
-  final IconData icon;
+  final ReportPeriod selected;
+  final ValueChanged<ReportPeriod> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: ReportPeriod.values.map((period) {
+          final active = selected == period;
+          final label = period.name[0].toUpperCase() + period.name.substring(1);
+          return Expanded(
+            child: InkWell(
+              onTap: () => onSelected(period),
+              borderRadius: BorderRadius.circular(12),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: active ? AppColors.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: active ? AppColors.primary : AppColors.secondaryText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class _PeriodNavigation extends StatelessWidget {
+  const _PeriodNavigation({
+    required this.label,
+    required this.onPrevious,
+    required this.onNext,
+    required this.canNext,
+  });
+
+  final String label;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final bool canNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          onPressed: onPrevious,
+          icon: const Icon(Icons.chevron_left_rounded),
+          color: AppColors.primary,
+        ),
+        Expanded(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: canNext ? onNext : null,
+          icon: const Icon(Icons.chevron_right_rounded),
+          color: AppColors.primary,
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.summary});
+
+  final ReportSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final goal = summary.records.isEmpty ? 8000 : summary.records.last.goal;
+    final progress = goal <= 0
+        ? 0.0
+        : (summary.steps / (goal * summary.records.length)).clamp(0.0, 1.0);
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.07),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Total Steps',
+            style: TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _number(summary.steps),
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: 38,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            summary.records.isEmpty
+                ? 'No activity recorded for this period'
+                : '${summary.averageSteps} average steps per recorded day',
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (summary.records.isNotEmpty)
+            Text(
+              'Daily Goal: ${_number(summary.records.last.goal)} steps',
+              style: const TextStyle(
+                color: AppColors.secondaryText,
+                fontSize: 12,
+              ),
+            ),
+          if (summary.records.isNotEmpty) const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 9,
+              backgroundColor: AppColors.secondary,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${summary.completedDays} goals completed',
+                style: const TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                '${(progress * 100).round()}%',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActivityGraph extends StatelessWidget {
+  const _ActivityGraph({
+    required this.period,
+    required this.selectedDate,
+    required this.range,
+    required this.records,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.heightCm,
+  });
+
+  final ReportPeriod period;
+  final DateTime selectedDate;
+  final ReportRange range;
+  final List<ActivityRecord> records;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final double heightCm;
+
+  @override
+  Widget build(BuildContext context) {
+    final points = _points();
+    final selected = selectedIndex >= 0 && selectedIndex < points.length
+        ? points[selectedIndex]
+        : null;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Activity Graph',
+            style: TextStyle(
+              color: AppColors.text,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Tap a bar for details',
+            style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
+          ),
+          const SizedBox(height: 18),
+          if (points.isEmpty)
+            const _EmptyInline(
+              message: 'No activity available for this period.',
+            )
+          else
+            SizedBox(
+              height: 190,
+              child: GestureDetector(
+                onTapDown: (details) {
+                  final width = context.size?.width ?? 1;
+                  final index =
+                      (details.localPosition.dx / (width / points.length))
+                          .floor()
+                          .clamp(0, points.length - 1);
+                  onSelected(index);
+                },
+                child: CustomPaint(
+                  painter: _BarChartPainter(
+                    points: points,
+                    selectedIndex: selectedIndex,
+                  ),
+                  size: Size.infinite,
+                ),
+              ),
+            ),
+          if (selected != null) ...[
+            const SizedBox(height: 16),
+            _SelectedBarDetails(point: selected, heightCm: heightCm),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<_ChartPoint> _points() {
+    if (period == ReportPeriod.daily) {
+      final record = records.firstWhere(
+        (item) => _sameDay(item.date, selectedDate),
+        orElse: () => ActivityRecord(
+          date: selectedDate,
+          steps: 0,
+          goal: 8000,
+          activeMinutes: 0,
+        ),
+      );
+      if (record.hourlySteps.isEmpty) return [];
+      return record.hourlySteps.entries
+          .map(
+            (entry) => _ChartPoint(
+              label: '${entry.key}:00',
+              date: selectedDate,
+              steps: entry.value,
+              goal: record.goal,
+            ),
+          )
+          .toList()
+        ..sort((a, b) => a.label.compareTo(b.label));
+    }
+
+    final points = <_ChartPoint>[];
+    var date = range.start;
+    while (!date.isAfter(range.end)) {
+      final record = records
+          .where((item) => _sameDay(item.date, date))
+          .firstOrNull;
+      points.add(
+        _ChartPoint(
+          label: period == ReportPeriod.weekly
+              ? const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][date.weekday - 1]
+              : date.day.toString(),
+          date: date,
+          steps: record?.steps ?? 0,
+          goal: record?.goal ?? 8000,
+        ),
+      );
+      date = date.add(const Duration(days: 1));
+    }
+    return points;
+  }
+
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+class _ChartPoint {
+  const _ChartPoint({
+    required this.label,
+    required this.date,
+    required this.steps,
+    required this.goal,
+  });
+
+  final String label;
+  final DateTime date;
+  final int steps;
+  final int goal;
+}
+
+class _BarChartPainter extends CustomPainter {
+  _BarChartPainter({required this.points, required this.selectedIndex});
+
+  final List<_ChartPoint> points;
+  final int selectedIndex;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final maxValue = points.fold<int>(
+      0,
+      (max, point) => math.max(max, point.steps),
+    );
+    final barSpace = size.width / points.length;
+    final barWidth = math.min(26.0, barSpace * .52);
+    final textPainter = TextPainter(textDirection: TextDirection.ltr);
+    for (var i = 0; i < points.length; i++) {
+      final point = points[i];
+      final height = maxValue == 0
+          ? 0.0
+          : (point.steps / maxValue) * (size.height - 34);
+      final left = i * barSpace + (barSpace - barWidth) / 2;
+      final rect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, size.height - 26 - height, barWidth, height),
+        const Radius.circular(8),
+      );
+      canvas.drawRRect(
+        rect,
+        Paint()
+          ..color = selectedIndex == i ? AppColors.accent : AppColors.secondary,
+      );
+      textPainter
+        ..text = TextSpan(
+          text: point.label,
+          style: const TextStyle(color: AppColors.secondaryText, fontSize: 9),
+        )
+        ..layout();
+      textPainter.paint(
+        canvas,
+        Offset(left + (barWidth - textPainter.width) / 2, size.height - 20),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BarChartPainter oldDelegate) =>
+      oldDelegate.points != points ||
+      oldDelegate.selectedIndex != selectedIndex;
+}
+
+class _SelectedBarDetails extends StatelessWidget {
+  const _SelectedBarDetails({required this.point, required this.heightCm});
+
+  final _ChartPoint point;
+  final double heightCm;
+
+  @override
+  Widget build(BuildContext context) {
+    final distance = point.steps * (heightCm * .415 / 100) / 1000;
+    final calories = (point.steps * .04).round();
+    final progress = point.goal <= 0
+        ? 0
+        : (point.steps / point.goal * 100).round();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _dateLabel(point.date),
+            style: const TextStyle(
+              color: AppColors.text,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 18,
+            runSpacing: 8,
+            children: [
+              _DetailChip(label: 'Steps', value: _number(point.steps)),
+              _DetailChip(label: 'Goal', value: '$progress%'),
+              _DetailChip(
+                label: 'Distance',
+                value: '${distance.toStringAsFixed(2)} km',
+              ),
+              _DetailChip(label: 'Calories', value: '$calories kcal'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _dateLabel(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+}
+
+class _DetailChip extends StatelessWidget {
+  const _DetailChip({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.primary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.secondaryText, fontSize: 10),
+        ),
+      ],
+    );
+  }
+}
+
+class _GoalProgressCard extends StatelessWidget {
+  const _GoalProgressCard({required this.summary});
+
+  final ReportSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ReportCard(
+      title: 'Goal Progress',
+      child: Column(
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 92,
+                height: 92,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      value: summary.completionPercent / 100,
+                      strokeWidth: 9,
+                      backgroundColor: AppColors.secondary,
+                      color: AppColors.primary,
+                    ),
+                    Text(
+                      '${summary.completionPercent}%',
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 22),
+              Expanded(
+                child: Column(
+                  children: [
+                    _ProgressMetric(
+                      label: 'Completed',
+                      value: summary.completedDays,
+                    ),
+                    const Divider(color: AppColors.secondary),
+                    _ProgressMetric(
+                      label: 'Not completed',
+                      value: summary.missedDays,
+                    ),
+                    const Divider(color: AppColors.secondary),
+                    _ProgressMetric(
+                      label: 'Active days',
+                      value: summary.records.length,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressMetric extends StatelessWidget {
+  const _ProgressMetric({required this.label, required this.value});
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        Text(
+          '$value',
+          style: const TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WeeklyComparison extends StatelessWidget {
+  const _WeeklyComparison({required this.records, required this.heightCm});
+
+  final List<ActivityRecord> records;
+  final double heightCm;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final currentStart = today.subtract(Duration(days: today.weekday - 1));
+    final previousStart = currentStart.subtract(const Duration(days: 7));
+    final current = _sum(
+      currentStart,
+      currentStart.add(const Duration(days: 6)),
+    );
+    final previous = _sum(
+      previousStart,
+      previousStart.add(const Duration(days: 6)),
+    );
+    final difference = previous == 0
+        ? 0.0
+        : ((current - previous) / previous * 100);
+    final neutral = difference.abs() < 0.1;
+    return _ReportCard(
+      title: 'Weekly Comparison',
+      child: Column(
+        children: [
+          _ComparisonRow(
+            label: 'This Week',
+            value: '${_number(current)} Steps',
+          ),
+          const SizedBox(height: 12),
+          _ComparisonRow(
+            label: 'Last Week',
+            value: '${_number(previous)} Steps',
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.secondary,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  neutral
+                      ? Icons.remove_rounded
+                      : difference > 0
+                      ? Icons.trending_up_rounded
+                      : Icons.trending_flat_rounded,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    neutral
+                        ? 'Activity is steady compared with last week'
+                        : difference > 0
+                        ? 'Activity improved by ${difference.abs().toStringAsFixed(1)}%'
+                        : 'Activity is steady compared with last week',
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Average: ${current == 0 ? 0 : (current / 7).round()} steps/day',
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  int _sum(DateTime start, DateTime end) {
+    var total = 0;
+    for (final record in records) {
+      final date = DateTime(
+        record.date.year,
+        record.date.month,
+        record.date.day,
+      );
+      if (!date.isBefore(start) && !date.isAfter(end)) {
+        total += record.steps;
+      }
+    }
+    return total;
+  }
+}
+
+class _ComparisonRow extends StatelessWidget {
+  const _ComparisonRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActivityStatistics extends StatelessWidget {
+  const _ActivityStatistics({required this.summary});
+
+  final ReportSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = summary.activeMinutes;
+    final hours = duration ~/ 60;
+    final minutes = duration % 60;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Activity Statistics',
+          style: TextStyle(
+            color: AppColors.text,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                icon: Icons.directions_walk_rounded,
+                label: 'Total Steps',
+                value: _number(summary.steps),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _StatCard(
+                icon: Icons.route_rounded,
+                label: 'Distance',
+                value: '${summary.distanceKm.toStringAsFixed(2)} km',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                icon: Icons.local_fire_department_rounded,
+                label: 'Est. Calories',
+                value: '${summary.calories} kcal',
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _StatCard(
+                icon: Icons.timer_outlined,
+                label: 'Active Time',
+                value: hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: AppColors.primary, size: 22),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BestDayCard extends StatelessWidget {
+  const _BestDayCard({required this.summary, required this.heightCm});
+
+  final ReportSummary summary;
+  final double heightCm;
+
+  @override
+  Widget build(BuildContext context) {
+    final best = summary.bestDay;
+    return _ReportCard(
+      title: 'Your Best Day',
+      child: best == null
+          ? const _EmptyInline(message: 'No recorded day in this period.')
+          : Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    color: AppColors.secondary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.emoji_events_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _dateLabel(best.date),
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${_number(best.steps)} steps · '
+                        '${(best.steps * (heightCm * .415 / 100) / 1000).toStringAsFixed(2)} km',
+                        style: const TextStyle(
+                          color: AppColors.secondaryText,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        best.completed ? 'Goal completed' : 'Goal in progress',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _HistorySection extends StatelessWidget {
+  const _HistorySection({
+    required this.summary,
+    required this.heightCm,
+    required this.onDate,
+  });
+
+  final ReportSummary summary;
+  final double heightCm;
+  final ValueChanged<ActivityRecord> onDate;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ReportCard(
+      title: 'Daily Activity History',
+      child: summary.records.isEmpty
+          ? const _EmptyInline(
+              message: 'No historical activity recorded for this period.',
+            )
+          : Column(
+              children: summary.records.reversed.map((record) {
+                final distance = record.steps * (heightCm * .415 / 100) / 1000;
+                final progress = record.goal <= 0
+                    ? 0
+                    : (record.steps / record.goal * 100).round();
+                return InkWell(
+                  onTap: () => onDate(record),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: const BoxDecoration(
+                            color: AppColors.secondary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            record.completed
+                                ? Icons.check_rounded
+                                : Icons.directions_walk_rounded,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _dateLabel(record.date),
+                                style: const TextStyle(
+                                  color: AppColors.text,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                '${_number(record.steps)} steps · '
+                                '${distance.toStringAsFixed(2)} km',
+                                style: const TextStyle(
+                                  color: AppColors.secondaryText,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              '$progress%',
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              record.completed ? 'Completed' : 'In progress',
+                              style: const TextStyle(
+                                color: AppColors.secondaryText,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+    );
+  }
+}
+
+class _AchievementsCard extends StatelessWidget {
+  const _AchievementsCard({required this.summary, required this.onTap});
+
+  final ReportSummary summary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final milestone = summary.totalGoals >= 30
+        ? '30-day goal milestone'
+        : summary.totalGoals >= 7
+        ? '7-day goal milestone'
+        : 'Keep walking';
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: _ReportCard(
+        title: 'Achievements & Streaks',
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _Achievement(
+                    icon: Icons.local_fire_department_rounded,
+                    label: 'Current streak',
+                    value: '${summary.currentStreak} days',
+                  ),
+                ),
+                Expanded(
+                  child: _Achievement(
+                    icon: Icons.auto_awesome_rounded,
+                    label: 'Longest streak',
+                    value: '${summary.longestStreak} days',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _Achievement(
+                    icon: Icons.flag_rounded,
+                    label: 'Goals completed',
+                    value: '${summary.totalGoals}',
+                  ),
+                ),
+                Expanded(
+                  child: _Achievement(
+                    icon: Icons.emoji_events_rounded,
+                    label: 'Milestone',
+                    value: milestone,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Achievement extends StatelessWidget {
+  const _Achievement({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(
+            color: AppColors.secondary,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: AppColors.primary, size: 20),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ExportCard extends StatelessWidget {
+  const _ExportCard({required this.exporting, required this.onTap});
+
+  final bool exporting;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: exporting ? null : onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: _ReportCard(
+        title: 'Export Report',
+        child: Row(
+          children: [
+            const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Text(
+                'Create a PDF report and share it',
+                style: TextStyle(color: AppColors.secondaryText),
+              ),
+            ),
+            if (exporting)
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              const Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportCard extends StatelessWidget {
+  const _ReportCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryDetailSheet extends StatelessWidget {
+  const _HistoryDetailSheet({required this.record, required this.heightCm});
+
+  final ActivityRecord record;
+  final double heightCm;
+
+  @override
+  Widget build(BuildContext context) {
+    final distance = record.steps * (heightCm * .415 / 100) / 1000;
+    final calories = (record.steps * .04).round();
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: const BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: const BoxDecoration(
-                color: AppColors.secondary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 42, color: AppColors.primary),
-            ),
-            const SizedBox(height: 18),
             Text(
-              title,
+              _dateLabel(record.date),
               style: const TextStyle(
                 color: AppColors.text,
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 18),
+            _DetailRow(label: 'Steps', value: _number(record.steps)),
+            _DetailRow(
+              label: 'Goal progress',
+              value: '${(record.steps / record.goal * 100).round()}%',
+            ),
+            _DetailRow(
+              label: 'Distance',
+              value: '${distance.toStringAsFixed(2)} km',
+            ),
+            _DetailRow(label: 'Estimated calories', value: '$calories kcal'),
+            _DetailRow(
+              label: 'Active time',
+              value: _duration(record.activeMinutes),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExportSheet extends StatelessWidget {
+  const _ExportSheet({required this.exporting, required this.onExport});
+
+  final bool exporting;
+  final ValueChanged<ReportPeriod> onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      decoration: const BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.secondary,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Export report',
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...ReportPeriod.values.map(
+              (period) => ListTile(
+                onTap: exporting ? null : () => onExport(period),
+                leading: const Icon(
+                  Icons.picture_as_pdf_rounded,
+                  color: AppColors.primary,
+                ),
+                title: Text(
+                  'Export ${period.name[0].toUpperCase()}${period.name.substring(1)} Report',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                trailing: const Icon(
+                  Icons.ios_share_rounded,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],
@@ -49,4 +1738,91 @@ class _NavigationPlaceholder extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EmptyInline extends StatelessWidget {
+  const _EmptyInline({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.secondaryText),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              color: AppColors.primary,
+              size: 42,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.secondaryText),
+            ),
+            const SizedBox(height: 18),
+            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _number(int value) => value.toString().replaceAllMapped(
+  RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+  (match) => '${match[1]},',
+);
+
+String _dateLabel(DateTime date) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${days[date.weekday - 1]}, ${months[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+String _duration(int minutes) {
+  final hours = minutes ~/ 60;
+  final remaining = minutes % 60;
+  return hours > 0 ? '${hours}h ${remaining}m' : '${remaining}m';
 }

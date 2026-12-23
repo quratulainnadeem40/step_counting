@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/services/activity_repository.dart';
 
 enum StepTrackingStatus { loading, tracking, permissionDenied, unavailable }
 
@@ -24,9 +27,11 @@ class StepTrackingService {
   final _controller = StreamController<StepTrackingState>.broadcast();
   StreamSubscription<StepCount>? _subscription;
   SharedPreferences? _prefs;
+  final _activityRepository = ActivityRepository();
   int _storedRaw = -1;
   int _baseline = -1;
   int _todaySteps = 0;
+  final Map<int, int> _hourlySteps = {};
   String _storedDate = '';
 
   Stream<StepTrackingState> get stream => _controller.stream;
@@ -77,12 +82,21 @@ class StepTrackingService {
     _storedRaw = _prefs!.getInt('step_tracking_raw') ?? -1;
     _baseline = _prefs!.getInt('step_tracking_baseline') ?? -1;
     _todaySteps = _prefs!.getInt('step_tracking_today') ?? 0;
+    _hourlySteps.clear();
+    final rawHourly = _prefs!.getString('step_tracking_hourly');
+    if (rawHourly != null) {
+      final decoded = jsonDecode(rawHourly) as Map<String, Object?>;
+      for (final entry in decoded.entries) {
+        _hourlySteps[int.parse(entry.key)] = entry.value as int;
+      }
+    }
 
     if (_storedDate != today) {
       _storedDate = today;
       _storedRaw = -1;
       _baseline = -1;
       _todaySteps = 0;
+      _hourlySteps.clear();
       await _saveStoredData();
     }
   }
@@ -101,11 +115,31 @@ class StepTrackingService {
     }
 
     _storedRaw = event.steps;
+    final currentHour = DateTime.now().hour;
+    final previousRaw = _prefs!.getInt('step_tracking_raw') ?? -1;
+    if (previousRaw >= 0 && event.steps >= previousRaw) {
+      final delta = event.steps - previousRaw;
+      _hourlySteps[currentHour] = (_hourlySteps[currentHour] ?? 0) + delta;
+    }
     await _saveStoredData();
+    await _saveActivityRecord();
     _controller.add(
       StepTrackingState(
         steps: _todaySteps,
         status: StepTrackingStatus.tracking,
+      ),
+    );
+  }
+
+  Future<void> _saveActivityRecord() async {
+    final goal = _prefs!.getInt('daily_step_goal') ?? 8000;
+    await _activityRepository.saveRecord(
+      ActivityRecord(
+        date: DateTime.now(),
+        steps: _todaySteps,
+        goal: goal,
+        activeMinutes: (_todaySteps / 100).round(),
+        hourlySteps: Map.of(_hourlySteps),
       ),
     );
   }
@@ -125,6 +159,12 @@ class StepTrackingService {
     await _prefs!.setInt('step_tracking_raw', _storedRaw);
     await _prefs!.setInt('step_tracking_baseline', _baseline);
     await _prefs!.setInt('step_tracking_today', _todaySteps);
+    await _prefs!.setString(
+      'step_tracking_hourly',
+      jsonEncode(
+        _hourlySteps.map((key, value) => MapEntry(key.toString(), value)),
+      ),
+    );
   }
 
   String _dateKey(DateTime date) =>
