@@ -51,16 +51,7 @@ class _MainNavigationState extends State<MainNavigation> {
   void initState() {
     super.initState();
     _store.notifier.addListener(_onSettingsChanged);
-    _store
-        .initializeOnboarding(
-          firstName: widget.firstName,
-          gender: widget.gender,
-          heightCm: widget.heightCm,
-          goal: widget.initialGoal,
-          birthday: widget.birthday,
-          weightKg: widget.weightKg,
-        )
-        .then((_) => _checkTutorial());
+    _checkTutorial();
   }
 
   void _onSettingsChanged() {
@@ -203,10 +194,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final settings = _store.value;
-    final l10n = Localizations.of<AppLocalizations>(
-      context,
-      AppLocalizations,
-    );
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final pages = [
       HomeScreen(
         firstName: settings.firstName,

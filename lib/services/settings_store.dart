@@ -22,6 +22,7 @@ class SettingsSnapshot {
     required this.birthday,
     required this.heightCm,
     required this.weightKg,
+    required this.fitnessGoal,
     required this.profilePicturePath,
     required this.dailyGoal,
     required this.distanceUnit,
@@ -63,6 +64,7 @@ class SettingsSnapshot {
   final DateTime birthday;
   final double heightCm;
   final double weightKg;
+  final String fitnessGoal;
   final String profilePicturePath;
   final int dailyGoal;
   final DistanceUnit distanceUnit;
@@ -104,6 +106,7 @@ class SettingsSnapshot {
     birthday: DateTime(DateTime.now().year - 30, 6, 15),
     heightCm: 170,
     weightKg: 70,
+    fitnessGoal: '',
     profilePicturePath: '',
     dailyGoal: 8000,
     distanceUnit: DistanceUnit.kilometers,
@@ -146,6 +149,7 @@ class SettingsSnapshot {
     DateTime? birthday,
     double? heightCm,
     double? weightKg,
+    String? fitnessGoal,
     String? profilePicturePath,
     int? dailyGoal,
     DistanceUnit? distanceUnit,
@@ -187,6 +191,7 @@ class SettingsSnapshot {
       birthday: birthday ?? this.birthday,
       heightCm: heightCm ?? this.heightCm,
       weightKg: weightKg ?? this.weightKg,
+      fitnessGoal: fitnessGoal ?? this.fitnessGoal,
       profilePicturePath: profilePicturePath ?? this.profilePicturePath,
       dailyGoal: dailyGoal ?? this.dailyGoal,
       distanceUnit: distanceUnit ?? this.distanceUnit,
@@ -244,19 +249,30 @@ class SettingsStore {
 
   final notifier = ValueNotifier<SettingsSnapshot>(SettingsSnapshot.defaults());
   bool _loaded = false;
+  bool _profileInitialized = false;
+  bool _profileComplete = false;
+  bool _onboardingCompleted = false;
+  int _profileSchemaVersion = 0;
 
   SettingsSnapshot get value => notifier.value;
+  bool get hasCompleteProfile => _profileComplete;
+  bool get onboardingCompleted =>
+      _profileComplete &&
+      (_onboardingCompleted ||
+          (_profileInitialized && _profileSchemaVersion == 0));
 
   Future<void> load() async {
     if (_loaded) return;
     final prefs = await SharedPreferences.getInstance();
     notifier.value = _read(prefs);
+    _readStartupState(prefs);
     _loaded = true;
   }
 
   Future<void> reload() async {
     final prefs = await SharedPreferences.getInstance();
     notifier.value = _read(prefs);
+    _readStartupState(prefs);
     _loaded = true;
   }
 
@@ -280,6 +296,54 @@ class SettingsStore {
     );
     await update(updated);
     await prefs.setBool('profile_initialized', true);
+    _profileInitialized = true;
+    _profileComplete = _hasCompleteProfile(prefs);
+  }
+
+  Future<void> completeOnboarding({
+    required String firstName,
+    required String gender,
+    required double heightCm,
+    required double weightKg,
+    required DateTime birthday,
+    required String fitnessGoal,
+    required int goal,
+    required HeightUnit heightUnit,
+    required WeightUnit weightUnit,
+    required bool activityPermissionGranted,
+    required bool notificationPermissionGranted,
+  }) async {
+    await load();
+    final updated = value.copyWith(
+      firstName: firstName,
+      gender: gender,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      birthday: birthday,
+      fitnessGoal: fitnessGoal,
+      dailyGoal: goal,
+      heightUnit: heightUnit,
+      weightUnit: weightUnit,
+    );
+    await update(updated);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('profile_schema_version', 1);
+    await prefs.setBool('profile_initialized', true);
+    await prefs.setBool(
+      'permission_activity_recognition',
+      activityPermissionGranted,
+    );
+    await prefs.setBool(
+      'permission_notifications',
+      notificationPermissionGranted,
+    );
+    await prefs.setBool('onboarding_completed', true);
+
+    _profileSchemaVersion = 1;
+    _profileInitialized = true;
+    _profileComplete = _hasCompleteProfile(prefs);
+    _onboardingCompleted = true;
   }
 
   Future<void> update(SettingsSnapshot snapshot) async {
@@ -295,6 +359,7 @@ class SettingsStore {
     );
     await prefs.setDouble('profile_height_cm', snapshot.heightCm);
     await prefs.setDouble('profile_weight_kg', snapshot.weightKg);
+    await prefs.setString('fitness_goal', snapshot.fitnessGoal);
     await prefs.setString('profile_picture_path', snapshot.profilePicturePath);
     await prefs.setInt('daily_step_goal', snapshot.dailyGoal);
     await prefs.setString('distance_unit', snapshot.distanceUnit.name);
@@ -421,6 +486,10 @@ class SettingsStore {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     notifier.value = SettingsSnapshot.defaults();
+    _profileInitialized = false;
+    _profileComplete = false;
+    _onboardingCompleted = false;
+    _profileSchemaVersion = 0;
     _loaded = true;
   }
 
@@ -435,6 +504,7 @@ class SettingsStore {
       birthday: birthday ?? DateTime(DateTime.now().year - 30, 6, 15),
       heightCm: prefs.getDouble('profile_height_cm') ?? 170,
       weightKg: prefs.getDouble('profile_weight_kg') ?? 70,
+      fitnessGoal: prefs.getString('fitness_goal') ?? '',
       profilePicturePath: prefs.getString('profile_picture_path') ?? '',
       dailyGoal: prefs.getInt('daily_step_goal') ?? 8000,
       distanceUnit: _distanceUnit(prefs.getString('distance_unit')),
@@ -482,6 +552,36 @@ class SettingsStore {
       highContrast: prefs.getBool('high_contrast') ?? false,
       reduceMotion: prefs.getBool('reduce_motion') ?? false,
     );
+  }
+
+  void _readStartupState(SharedPreferences prefs) {
+    _profileInitialized = prefs.getBool('profile_initialized') ?? false;
+    _onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
+    _profileSchemaVersion = prefs.getInt('profile_schema_version') ?? 0;
+    _profileComplete = _hasCompleteProfile(prefs);
+  }
+
+  static bool _hasCompleteProfile(SharedPreferences prefs) {
+    final firstName = prefs.getString('profile_first_name');
+    final gender = prefs.getString('profile_gender');
+    final birthday = DateTime.tryParse(
+      prefs.getString('profile_birthday') ?? '',
+    );
+    final heightCm = prefs.getDouble('profile_height_cm');
+    final weightKg = prefs.getDouble('profile_weight_kg');
+    final goal = prefs.getInt('daily_step_goal');
+    return (prefs.getBool('profile_initialized') ?? false) &&
+        firstName != null &&
+        firstName.trim().isNotEmpty &&
+        gender != null &&
+        gender.trim().isNotEmpty &&
+        birthday != null &&
+        heightCm != null &&
+        heightCm > 0 &&
+        weightKg != null &&
+        weightKg > 0 &&
+        goal != null &&
+        goal > 0;
   }
 
   static TimeOfDay _readTime(String? value, TimeOfDay fallback) {

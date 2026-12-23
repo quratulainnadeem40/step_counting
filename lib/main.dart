@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:step_counting/l10n/app_strings.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
 import 'package:step_counting/services/settings_store.dart';
@@ -21,11 +22,35 @@ class StepTrackApp extends StatefulWidget {
 
 class _StepTrackAppState extends State<StepTrackApp> {
   final _store = SettingsStore.instance;
+  bool _loading = true;
+  String? _initializationError;
+
   @override
   void initState() {
     super.initState();
-    _store.load();
+    _initialize();
     _store.notifier.addListener(_onSettingsChanged);
+  }
+
+  Future<void> _initialize() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _initializationError = null;
+      });
+    }
+    try {
+      await _store.load();
+      if (mounted) setState(() => _loading = false);
+    } catch (error, stackTrace) {
+      debugPrint('StepTrack startup failed: $error\n$stackTrace');
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _initializationError = 'Unable to restore saved app data.';
+        });
+      }
+    }
   }
 
   void _onSettingsChanged() {
@@ -67,7 +92,60 @@ class _StepTrackAppState extends State<StepTrackApp> {
         ),
         child: child!,
       ),
-      home: const AppLockGate(child: OnboardingFlow()),
+      home: _loading
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : _initializationError != null
+          ? StartupErrorScreen(
+              message: _initializationError!,
+              onRetry: _initialize,
+            )
+          : AppLockGate(
+              child: _store.onboardingCompleted
+                  ? MainNavigation(
+                      firstName: settings.firstName,
+                      gender: settings.gender,
+                      heightCm: settings.heightCm,
+                      weightKg: settings.weightKg,
+                      birthday: settings.birthday,
+                      initialGoal: settings.dailyGoal,
+                    )
+                  : const OnboardingFlow(),
+            ),
+    );
+  }
+}
+
+class StartupErrorScreen extends StatelessWidget {
+  const StartupErrorScreen({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline_rounded, size: 48),
+              const SizedBox(height: 16),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 18),
+              ElevatedButton(
+                onPressed: () async => onRetry(),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -139,7 +217,8 @@ class _AppLockGateState extends State<AppLockGate> {
                   size: 52,
                 ),
                 const SizedBox(height: 18),
-                LocalizedText('Unlock StepTrack',
+                LocalizedText(
+                  'Unlock StepTrack',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 24,
@@ -147,12 +226,16 @@ class _AppLockGateState extends State<AppLockGate> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                LocalizedText('Use your Android device authentication to continue.',
+                LocalizedText(
+                  'Use your Android device authentication to continue.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
                 const SizedBox(height: 22),
-                ElevatedButton(onPressed: _unlock, child: LocalizedText('Unlock')),
+                ElevatedButton(
+                  onPressed: _unlock,
+                  child: LocalizedText('Unlock'),
+                ),
               ],
             ),
           ),
@@ -186,26 +269,65 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     setState(() => _screen++);
   }
 
-  void _openApp() {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        pageBuilder: (_, animation, _) => MainNavigation(
-          firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
-          gender: _gender,
-          heightCm: _heightCm,
-          weightKg: _weightKg,
-          birthday: _birthday,
-          initialGoal: _parseStepGoal(_dailyGoal),
+  bool _saving = false;
+  String? _saveError;
+
+  Future<void> _openApp() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
+    try {
+      final activityStatus = await Permission.activityRecognition.status;
+      final notificationStatus = await Permission.notification.status;
+      await SettingsStore.instance.completeOnboarding(
+        firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
+        gender: _gender,
+        heightCm: _heightCm,
+        weightKg: _weightKg,
+        birthday: _birthday,
+        fitnessGoal: _fitnessGoal,
+        goal: _parseStepGoal(_dailyGoal),
+        heightUnit: _heightInCm
+            ? HeightUnit.centimeters
+            : HeightUnit.feetInches,
+        weightUnit: _weightInKg ? WeightUnit.kilograms : WeightUnit.pounds,
+        activityPermissionGranted: activityStatus.isGranted,
+        notificationPermissionGranted: notificationStatus.isGranted,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder<void>(
+          pageBuilder: (_, animation, _) => MainNavigation(
+            firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
+            gender: _gender,
+            heightCm: _heightCm,
+            weightKg: _weightKg,
+            birthday: _birthday,
+            initialGoal: _parseStepGoal(_dailyGoal),
+          ),
+          transitionDuration: const Duration(milliseconds: 450),
+          transitionsBuilder: (_, animation, _, child) {
+            return FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOut,
+              ),
+              child: child,
+            );
+          },
         ),
-        transitionDuration: const Duration(milliseconds: 450),
-        transitionsBuilder: (_, animation, _, child) {
-          return FadeTransition(
-            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-            child: child,
-          );
-        },
-      ),
-    );
+      );
+    } catch (error, stackTrace) {
+      debugPrint('StepTrack onboarding save failed: $error\n$stackTrace');
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _saveError = 'Unable to save your setup. Please check storage access and try again.';
+        });
+      }
+    }
   }
 
   int _parseStepGoal(String value) {
@@ -257,13 +379,34 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       PermissionsScreen(
         activityGranted: _activityPermission,
         notificationsGranted: _notificationPermission,
-        onActivityChanged: (value) =>
-            setState(() => _activityPermission = value),
-        onNotificationsChanged: (value) =>
-            setState(() => _notificationPermission = value),
+        onActivityChanged: (value) async {
+          if (!value) {
+            setState(() => _activityPermission = false);
+            return;
+          }
+          final status = await Permission.activityRecognition.request();
+          if (mounted) {
+            setState(() => _activityPermission = status.isGranted);
+          }
+        },
+        onNotificationsChanged: (value) async {
+          if (!value) {
+            setState(() => _notificationPermission = false);
+            return;
+          }
+          final status = await Permission.notification.request();
+          if (mounted) {
+            setState(() => _notificationPermission = status.isGranted);
+          }
+        },
         onContinue: _next,
       ),
-      ReadyScreen(dailyGoal: _dailyGoal, onStart: _openApp),
+      ReadyScreen(
+        dailyGoal: _dailyGoal,
+        onStart: _openApp,
+        saving: _saving,
+        errorText: _saveError,
+      ),
     ];
     return Scaffold(
       body: SafeArea(
@@ -325,7 +468,8 @@ class OnboardingHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          LocalizedText('${currentStep + 1} of ${totalSteps + 1}',
+          LocalizedText(
+            '${currentStep + 1} of ${totalSteps + 1}',
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
               fontSize: 12,
@@ -355,7 +499,8 @@ class WelcomeScreen extends StatelessWidget {
           const Spacer(),
           const StepTrackLogo(),
           const SizedBox(height: 16),
-          LocalizedText('StepTrack',
+          LocalizedText(
+            'StepTrack',
             style: TextStyle(
               color: AppColors.textOf(context),
               fontSize: 38,
@@ -364,7 +509,8 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          LocalizedText('Every Step Counts',
+          LocalizedText(
+            'Every Step Counts',
             style: TextStyle(
               color: AppColors.primaryOf(context),
               fontSize: 16,
@@ -401,7 +547,8 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          LocalizedText('A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
+          LocalizedText(
+            'A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -651,7 +798,10 @@ class BirthdayScreen extends StatelessWidget {
           const SizedBox(height: 24),
           AgeCard(age: age),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
+          ElevatedButton(
+            onPressed: onContinue,
+            child: LocalizedText('Continue'),
+          ),
         ],
       ),
     );
@@ -750,7 +900,8 @@ class AgeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Your age',
+                LocalizedText(
+                  'Your age',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     fontSize: 13,
@@ -846,16 +997,21 @@ class HeightScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              LocalizedText('120 CM',
+              LocalizedText(
+                '120 CM',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
-              LocalizedText('220 CM',
+              LocalizedText(
+                '220 CM',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ],
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
+          ElevatedButton(
+            onPressed: onContinue,
+            child: LocalizedText('Continue'),
+          ),
         ],
       ),
     );
@@ -934,16 +1090,21 @@ class WeightScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              LocalizedText('35 KG',
+              LocalizedText(
+                '35 KG',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
-              LocalizedText('180 KG',
+              LocalizedText(
+                '180 KG',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ],
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
+          ElevatedButton(
+            onPressed: onContinue,
+            child: LocalizedText('Continue'),
+          ),
         ],
       ),
     );
@@ -1166,7 +1327,10 @@ class DailyGoalScreen extends StatelessWidget {
             onTap: () => _showCustomGoal(context),
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
+          ElevatedButton(
+            onPressed: onContinue,
+            child: LocalizedText('Continue'),
+          ),
         ],
       ),
     );
@@ -1217,7 +1381,10 @@ class PermissionsScreen extends StatelessWidget {
             onChanged: onNotificationsChanged,
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
+          ElevatedButton(
+            onPressed: onContinue,
+            child: LocalizedText('Continue'),
+          ),
         ],
       ),
     );
@@ -1229,9 +1396,13 @@ class ReadyScreen extends StatelessWidget {
     super.key,
     required this.dailyGoal,
     required this.onStart,
+    required this.saving,
+    this.errorText,
   });
   final String dailyGoal;
-  final VoidCallback onStart;
+  final Future<void> Function() onStart;
+  final bool saving;
+  final String? errorText;
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
@@ -1253,7 +1424,8 @@ class ReadyScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          LocalizedText('Your journey is ready',
+          LocalizedText(
+            'Your journey is ready',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1263,7 +1435,8 @@ class ReadyScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          LocalizedText('Welcome to StepTrack. Every step you take\nmoves you closer to a healthier you.',
+          LocalizedText(
+            'Welcome to StepTrack. Every step you take\nmoves you closer to a healthier you.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -1305,7 +1478,8 @@ class ReadyScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      LocalizedText('Your daily goal',
+                      LocalizedText(
+                        'Your daily goal',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
                           fontSize: 13,
@@ -1326,9 +1500,23 @@ class ReadyScreen extends StatelessWidget {
             ),
           ),
           const Spacer(),
+          if (errorText != null) ...[
+            Text(
+              errorText!,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textOf(context), fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+          ],
           ElevatedButton(
-            onPressed: onStart,
-            child: LocalizedText('Start Walking'),
+            onPressed: saving ? null : () async => onStart(),
+            child: saving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : LocalizedText('Start Walking'),
           ),
         ],
       ),
@@ -1371,15 +1559,9 @@ class OnboardingTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LocalizedText(
-          title,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
+        LocalizedText(title, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 10),
-        LocalizedText(
-          subtitle,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        LocalizedText(subtitle, style: Theme.of(context).textTheme.bodyMedium),
       ],
     );
   }
@@ -1578,7 +1760,8 @@ class PermissionCard extends StatelessWidget {
                       ),
                     ),
                     if (optional)
-                      LocalizedText('Optional',
+                      LocalizedText(
+                        'Optional',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
                           fontSize: 12,
