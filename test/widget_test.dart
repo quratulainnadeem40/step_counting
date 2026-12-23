@@ -59,6 +59,12 @@ void main() {
       expect(find.text(combination.$4), findsWidgets);
       final context = tester.element(find.byType(MainNavigation));
       expect(Theme.of(context).brightness, combination.$3);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          'goldens/${combination.$1}_${combination.$2.name}.png',
+        ),
+      );
     }
 
     SharedPreferences.setMockInitialValues({});

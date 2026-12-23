@@ -885,38 +885,40 @@ class _SensorStatus extends StatelessWidget {
         : 'Retry';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            denied ? Icons.lock_outline_rounded : Icons.sensors_off_rounded,
-            color: AppColors.primaryOf(context),
-            size: 34,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textOf(context),
-              fontWeight: FontWeight.w700,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              denied ? Icons.lock_outline_rounded : Icons.sensors_off_rounded,
+              color: AppColors.primaryOf(context),
+              size: 34,
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            message ?? 'Step tracking is not available right now.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.secondaryTextOf(context),
-              fontSize: 12,
+            const SizedBox(height: 10),
+            LocalizedText(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.textOf(context),
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: denied ? onOpenSettings : onRetry,
-            child: Text(action),
-          ),
-        ],
+            const SizedBox(height: 6),
+            LocalizedText(
+              message ?? 'Step tracking is not available right now.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: denied ? onOpenSettings : onRetry,
+              child: LocalizedText(action),
+            ),
+          ],
+        ),
       ),
     );
   }

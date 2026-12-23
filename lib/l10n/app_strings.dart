@@ -155,6 +155,14 @@ abstract final class AppStrings {
     'XL': 'بہت بڑا',
     'High Contrast': 'زیادہ رنگین تضاد',
     'Reduce Motion': 'حرکت کم کریں',
+    'Permission denied': 'اجازت مسترد ہوگئی',
+    'Permission required': 'اجازت درکار ہے',
+    'Sensor unavailable': 'سینسر دستیاب نہیں',
+    'Sensor error': 'سینسر میں خرابی',
+    'Open settings': 'ترتیبات کھولیں',
+    'Allow access': 'رسائی کی اجازت دیں',
+    'Step tracking is not available right now.':
+        'فی الحال قدموں کی نگرانی دستیاب نہیں ہے۔',
     'years': 'سال',
     'Optional': 'اختیاری',
   };
