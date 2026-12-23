@@ -58,7 +58,11 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
     for (final key in keys) {
       final context = key.currentContext;
       final renderObject = context?.findRenderObject();
-      if (renderObject is! RenderBox || !renderObject.hasSize) continue;
+      if (renderObject is! RenderBox ||
+          !renderObject.hasSize ||
+          renderObject.size.isEmpty) {
+        continue;
+      }
       final item = renderObject.localToGlobal(Offset.zero) & renderObject.size;
       rect = rect == null ? item : rect.expandToInclude(item);
     }
@@ -77,33 +81,37 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
     final target = _target == Rect.zero
         ? Rect.fromCenter(
-            center: Offset(size.width / 2, size.height / 2),
+            center: Offset(
+              MediaQuery.sizeOf(context).width / 2,
+              MediaQuery.sizeOf(context).height * .45,
+            ),
             width: 180,
             height: 180,
           )
         : _target;
-    final tooltipTop = target.bottom + 18 < size.height - 240
-        ? target.bottom + 18
-        : (target.top - 250).clamp(16.0, size.height - 250);
-    return Positioned.fill(
-      child: Material(
-        color: Colors.transparent,
-        child: Stack(
-          children: [
-            Positioned.fill(
+    return Material(
+      color: Colors.transparent,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
               child: CustomPaint(painter: _SpotlightPainter(target: target)),
             ),
-            Positioned(
-              left: 20,
-              right: 20,
-              top: tooltipTop,
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 92,
+            child: SafeArea(
+              top: false,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: Container(
                   key: ValueKey(_step),
+                  constraints: const BoxConstraints(maxWidth: 480),
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: AppColors.cardOf(context),
@@ -120,13 +128,26 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        _titles[_step],
-                        style: TextStyle(
-                          color: AppColors.textOf(context),
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _titles[_step],
+                              style: TextStyle(
+                                color: AppColors.textOf(context),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: _complete,
+                            tooltip: 'Close tutorial',
+                            icon: const Icon(Icons.close_rounded),
+                            color: AppColors.secondaryTextOf(context),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -163,8 +184,8 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

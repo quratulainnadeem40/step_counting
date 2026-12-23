@@ -104,6 +104,7 @@ class _MainNavigationState extends State<MainNavigation> {
     ];
 
     return Stack(
+      fit: StackFit.expand,
       children: [
         Scaffold(
           body: IndexedStack(index: _selectedIndex, children: pages),
@@ -153,13 +154,15 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
         ),
         if (_tutorialVisible)
-          TutorialOverlay(
-            stepCounterKey: _stepCounterKey,
-            dailyGoalKey: _dailyGoalKey,
-            waterKey: _waterKey,
-            reportsKey: _reportsKey,
-            settingsKey: _settingsKey,
-            onCompleted: _completeTutorial,
+          Positioned.fill(
+            child: TutorialOverlay(
+              stepCounterKey: _stepCounterKey,
+              dailyGoalKey: _dailyGoalKey,
+              waterKey: _waterKey,
+              reportsKey: _reportsKey,
+              settingsKey: _settingsKey,
+              onCompleted: _completeTutorial,
+            ),
           ),
       ],
     );

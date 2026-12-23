@@ -265,7 +265,6 @@ class SettingsStore {
   }) async {
     await load();
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool('profile_initialized') == true) return;
     final updated = value.copyWith(
       firstName: firstName,
       gender: gender,
