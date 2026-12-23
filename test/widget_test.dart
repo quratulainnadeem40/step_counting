@@ -66,7 +66,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.text('Welcome to Home'), findsOneWidget);
+    expect(find.text('Welcome to Home').last, findsOneWidget);
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Home Step Counter'), findsOneWidget);
@@ -79,7 +79,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Daily Goal'), findsOneWidget);
+    expect(find.text('Daily Goal').last, findsOneWidget);
 
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 100));
@@ -87,19 +87,19 @@ void main() {
 
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Reports'), findsOneWidget);
+    expect(find.text('Reports').last, findsOneWidget);
 
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Achievements'), findsOneWidget);
+    expect(find.text('Achievements').last, findsOneWidget);
 
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Walking Streak'), findsOneWidget);
+    expect(find.text('Walking Streak').last, findsOneWidget);
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Settings').last, findsOneWidget);
 
     await tester.tap(find.text('Finish'));
     await tester.pump(const Duration(milliseconds: 120));

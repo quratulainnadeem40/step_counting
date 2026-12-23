@@ -181,16 +181,13 @@ class _HomeScreenState extends State<HomeScreen> {
   double get _progress => (_steps / _goal).clamp(0.0, 1.0);
   int get _remaining => (_goal - _steps).clamp(0, _goal);
   int get _waterIntake => _waterEntries.fold(0, (sum, item) => sum + item);
-  double get _distanceKm => ActivityCalculations.distanceKm(
-    steps: _steps,
-    heightCm: widget.heightCm,
-  );
+  double get _distanceKm =>
+      ActivityCalculations.distanceKm(steps: _steps, heightCm: widget.heightCm);
   int get _calories => ActivityCalculations.estimatedCalories(
     steps: _steps,
     weightKg: widget.weightKg,
   );
-  int get _activeMinutes =>
-      ActivityCalculations.activeMinutesForSteps(_steps);
+  int get _activeMinutes => ActivityCalculations.activeMinutesForSteps(_steps);
 
   ActivityRecord? get _todayRecord {
     final today = DateTime.now();

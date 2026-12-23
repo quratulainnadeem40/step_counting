@@ -1,16 +1,12 @@
 class ActivityCalculations {
   const ActivityCalculations._();
 
-  static double distanceKm({
-    required int steps,
-    required double heightCm,
-  }) {
+  static double distanceKm({required int steps, required double heightCm}) {
     final strideLengthMeters = heightCm * 0.415 / 100;
     return steps * strideLengthMeters / 1000;
   }
 
-  static int activeMinutesForSteps(int steps) =>
-      (steps / 100).round();
+  static int activeMinutesForSteps(int steps) => (steps / 100).round();
 
   static int estimatedCalories({
     required int steps,

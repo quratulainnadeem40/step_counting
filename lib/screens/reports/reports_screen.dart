@@ -78,13 +78,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   ReportRange get _range =>
       _dataService.rangeFor(_period, _selectedDate, customRange: _customRange);
-  ReportSummary get _summary =>
-      _dataService.summarize(
-        _records,
-        _range,
-        widget.heightCm,
-        weightKg: widget.weightKg,
-      );
+  ReportSummary get _summary => _dataService.summarize(
+    _records,
+    _range,
+    widget.heightCm,
+    weightKg: widget.weightKg,
+  );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -211,6 +210,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                             setState(() => _selectedBar = index);
                           },
                           heightCm: widget.heightCm,
+                          weightKg: widget.weightKg,
                           distanceUnit: widget.distanceUnit,
                         ),
                       ),
@@ -406,6 +406,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       builder: (_) => _HistoryDetailSheet(
         record: record,
         heightCm: widget.heightCm,
+        weightKg: widget.weightKg,
         distanceUnit: widget.distanceUnit,
       ),
     );
@@ -437,8 +438,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
         _selectedDate,
         customRange: _customRange,
       );
-      final summary = _dataService.summarize(_records, range, widget.heightCm);
-      await _exportService.exportAndShare(summary, 'StepTrack $period report');
+      final summary = _dataService.summarize(
+        _records,
+        range,
+        widget.heightCm,
+        weightKg: widget.weightKg,
+      );
+      await _exportService.exportAndShare(
+        summary,
+        'StepTrack $period report',
+        widget.distanceUnit,
+      );
     } on Exception catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -455,8 +465,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Future<void> _exportCsv() async {
     setState(() => _exporting = true);
     try {
-      final summary = _dataService.summarize(_records, _range, widget.heightCm);
-      await _exportService.exportCsvAndShare(summary);
+      final summary = _dataService.summarize(
+        _records,
+        _range,
+        widget.heightCm,
+        weightKg: widget.weightKg,
+      );
+      await _exportService.exportCsvAndShare(summary, widget.distanceUnit);
     } on Exception catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -657,7 +672,6 @@ class _SummaryCard extends StatelessWidget {
   final ReportSummary summary;
   @override
   Widget build(BuildContext context) {
-    final goal = summary.records.isEmpty ? 8000 : summary.records.last.goal;
     final progress = summary.goalProgress;
     return Container(
       padding: const EdgeInsets.all(22),
@@ -756,6 +770,7 @@ class _ActivityGraph extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     required this.heightCm,
+    required this.weightKg,
     required this.distanceUnit,
   });
   final ReportPeriod period;
@@ -765,6 +780,7 @@ class _ActivityGraph extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final double heightCm;
+  final double weightKg;
   final DistanceUnit distanceUnit;
   @override
   Widget build(BuildContext context) {
@@ -837,6 +853,7 @@ class _ActivityGraph extends StatelessWidget {
             _SelectedBarDetails(
               point: selected,
               heightCm: heightCm,
+              weightKg: weightKg,
               distanceUnit: distanceUnit,
             ),
           ],
@@ -966,15 +983,20 @@ class _SelectedBarDetails extends StatelessWidget {
   const _SelectedBarDetails({
     required this.point,
     required this.heightCm,
+    required this.weightKg,
     required this.distanceUnit,
   });
   final _ChartPoint point;
   final double heightCm;
+  final double weightKg;
   final DistanceUnit distanceUnit;
   @override
   Widget build(BuildContext context) {
     final distance = point.steps * (heightCm * .415 / 100) / 1000;
-    final calories = (point.steps * .04).round();
+    final calories = ActivityCalculations.estimatedCalories(
+      steps: point.steps,
+      weightKg: weightKg,
+    );
     final progress = point.goal <= 0
         ? 0
         : (point.steps / point.goal * 100).round();
@@ -1731,15 +1753,21 @@ class _HistoryDetailSheet extends StatelessWidget {
   const _HistoryDetailSheet({
     required this.record,
     required this.heightCm,
+    required this.weightKg,
     required this.distanceUnit,
   });
   final ActivityRecord record;
   final double heightCm;
+  final double weightKg;
   final DistanceUnit distanceUnit;
   @override
   Widget build(BuildContext context) {
     final distance = record.steps * (heightCm * .415 / 100) / 1000;
-    final calories = (record.steps * .04).round();
+    final calories = ActivityCalculations.estimatedCalories(
+      steps: record.steps,
+      weightKg: weightKg,
+      activeMinutes: record.activeMinutes,
+    );
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(

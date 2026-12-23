@@ -32,6 +32,28 @@ void main() {
     expect(summary.missedDays, 1);
     expect(summary.completionPercent, 50);
     expect(summary.bestDay?.steps, 8000);
+    expect(summary.goalProgress, 0.75);
+  });
+
+  test('calories use profile weight', () {
+    final service = ReportDataService();
+    final records = [
+      ActivityRecord(
+        date: DateTime(2026, 12, 20),
+        steps: 100,
+        goal: 8000,
+        activeMinutes: 1,
+      ),
+    ];
+
+    final summary = service.summarize(
+      records,
+      ReportRange(start: DateTime(2026, 12, 20), end: DateTime(2026, 12, 20)),
+      170,
+      weightKg: 70,
+    );
+
+    expect(summary.calories, 4);
   });
 
   test('weekly range starts on Monday', () {

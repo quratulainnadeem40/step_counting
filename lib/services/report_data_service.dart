@@ -16,6 +16,8 @@ class ReportSummary {
   const ReportSummary({
     required this.records,
     required this.range,
+    required this.heightCm,
+    required this.weightKg,
     required this.steps,
     required this.averageSteps,
     required this.distanceKm,
@@ -32,6 +34,8 @@ class ReportSummary {
 
   final List<ActivityRecord> records;
   final ReportRange range;
+  final double heightCm;
+  final double weightKg;
   final int steps;
   final int averageSteps;
   final double distanceKm;
@@ -48,6 +52,16 @@ class ReportSummary {
   double get goalProgress => ActivityCalculations.goalProgress(
     records.map((record) => (steps: record.steps, goal: record.goal)).toList(),
   );
+
+  double distanceForSteps(int steps) =>
+      ActivityCalculations.distanceKm(steps: steps, heightCm: heightCm);
+
+  int caloriesForSteps(int steps, int activeMinutes) =>
+      ActivityCalculations.estimatedCalories(
+        steps: steps,
+        weightKg: weightKg,
+        activeMinutes: activeMinutes,
+      );
 }
 
 class ReportDataService {
@@ -80,7 +94,6 @@ class ReportDataService {
     double heightCm, {
     double weightKg = 70,
   }) {
-  ) {
     final records = allRecords.where((record) {
       final date = _day(record.date);
       return !date.isBefore(range.start) && !date.isAfter(range.end);
@@ -125,6 +138,8 @@ class ReportDataService {
     return ReportSummary(
       records: records,
       range: range,
+      heightCm: heightCm,
+      weightKg: weightKg,
       steps: steps,
       averageSteps: average,
       distanceKm: distance,

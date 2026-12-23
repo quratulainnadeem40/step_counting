@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/navigation/tutorial_overlay.dart';
+import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/settings_store.dart';
 
 void main() {
@@ -17,11 +19,67 @@ void main() {
       gender: 'Female',
       heightCm: 168,
       goal: 8000,
+      birthday: DateTime(1995, 4, 12),
+      weightKg: 62,
     );
 
     expect(SettingsStore.instance.value.firstName, 'Qurat ul Ain');
     expect(SettingsStore.instance.value.gender, 'Female');
     expect(SettingsStore.instance.value.heightCm, 168);
+    expect(SettingsStore.instance.value.birthday, DateTime(1995, 4, 12));
+    expect(SettingsStore.instance.value.weightKg, 62);
+  });
+
+  test('daily goal change updates only today activity goal', () async {
+    SharedPreferences.setMockInitialValues({});
+    await SettingsStore.instance.reload();
+    final repository = ActivityRepository();
+    final today = DateTime.now();
+    await repository.saveRecord(
+      ActivityRecord(date: today, steps: 5000, goal: 8000, activeMinutes: 50),
+    );
+    await repository.saveRecord(
+      ActivityRecord(
+        date: today.subtract(const Duration(days: 1)),
+        steps: 7000,
+        goal: 8000,
+        activeMinutes: 70,
+      ),
+    );
+
+    await SettingsStore.instance.update(
+      SettingsStore.instance.value.copyWith(dailyGoal: 10000),
+    );
+
+    final records = await repository.getRecords();
+    final todayRecord = records.firstWhere(
+      (record) =>
+          ActivityRecord.dateKey(record.date) == ActivityRecord.dateKey(today),
+    );
+    final yesterdayRecord = records.firstWhere(
+      (record) =>
+          ActivityRecord.dateKey(record.date) ==
+          ActivityRecord.dateKey(today.subtract(const Duration(days: 1))),
+    );
+    expect(todayRecord.goal, 10000);
+    expect(yesterdayRecord.goal, 8000);
+  });
+
+  test('invalid enum settings fall back safely', () async {
+    SharedPreferences.setMockInitialValues({
+      'distance_unit': 'unknown',
+      'weight_unit': 'unknown',
+      'height_unit': 'unknown',
+      'water_unit': 'unknown',
+      'theme_mode': 'unknown',
+    });
+    await SettingsStore.instance.reload();
+
+    expect(SettingsStore.instance.value.distanceUnit, DistanceUnit.kilometers);
+    expect(SettingsStore.instance.value.weightUnit, WeightUnit.kilograms);
+    expect(SettingsStore.instance.value.heightUnit, HeightUnit.centimeters);
+    expect(SettingsStore.instance.value.waterUnit, WaterUnit.milliliters);
+    expect(SettingsStore.instance.value.themeMode, ThemeMode.system);
   });
 
   testWidgets('tutorial card remains visible and closable', (

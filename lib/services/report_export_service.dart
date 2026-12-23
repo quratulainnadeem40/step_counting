@@ -5,9 +5,14 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 import 'package:step_counting/services/report_data_service.dart';
+import 'package:step_counting/services/settings_store.dart';
 
 class ReportExportService {
-  Future<void> exportAndShare(ReportSummary summary, String title) async {
+  Future<void> exportAndShare(
+    ReportSummary summary,
+    String title,
+    DistanceUnit distanceUnit,
+  ) async {
     final pdf = pw.Document();
     final range = summary.range;
     pdf.addPage(
@@ -27,7 +32,11 @@ class ReportExportService {
           pw.SizedBox(height: 24),
           _metric('Total Steps', summary.steps.toString()),
           _metric('Average Steps', summary.averageSteps.toString()),
-          _metric('Distance', '${summary.distanceKm.toStringAsFixed(2)} km'),
+          _metric(
+            'Distance',
+            '${_distance(summary.distanceKm, distanceUnit)} '
+                '${_distanceUnitLabel(distanceUnit)}',
+          ),
           _metric('Estimated Calories', '${summary.calories} kcal (estimate)'),
           _metric('Active Time', _duration(summary.activeMinutes)),
           _metric(
@@ -80,6 +89,10 @@ class ReportExportService {
               padding: const pw.EdgeInsets.symmetric(vertical: 3),
               child: pw.Text(
                 '${_date(record.date)} - ${record.steps} steps - '
+                '${_distance(summary.distanceForSteps(record.steps), distanceUnit)} '
+                '${_distanceUnitLabel(distanceUnit)} - '
+                '${summary.caloriesForSteps(record.steps, record.activeMinutes)} '
+                'kcal estimate - '
                 '${record.completed ? 'Goal completed' : 'In progress'}',
               ),
             ),
@@ -98,15 +111,24 @@ class ReportExportService {
     );
   }
 
-  Future<void> exportCsvAndShare(ReportSummary summary) async {
+  Future<void> exportCsvAndShare(
+    ReportSummary summary,
+    DistanceUnit distanceUnit,
+  ) async {
+    final unit = _distanceUnitLabel(distanceUnit);
     final buffer = StringBuffer()
-      ..writeln('Date,Steps,Goal,Completed,Active Minutes')
+      ..writeln(
+        'Date,Steps,Goal,Completed,Active Minutes,Distance ($unit),'
+        'Estimated Calories (kcal)',
+      )
       ..writeAll(
         summary.records.map(
           (record) =>
               '${_date(record.date)},${record.steps},${record.goal},'
               '${record.completed ? 'Yes' : 'No'},'
-              '${record.activeMinutes}\n',
+              '${record.activeMinutes},'
+              '${_distance(summary.distanceForSteps(record.steps), distanceUnit)},'
+              '${summary.caloriesForSteps(record.steps, record.activeMinutes)}\n',
         ),
       );
     final directory = await getTemporaryDirectory();
@@ -139,4 +161,14 @@ class ReportExportService {
     final remaining = minutes % 60;
     return hours > 0 ? '${hours}h ${remaining}m' : '${remaining}m';
   }
+
+  String _distance(double kilometers, DistanceUnit unit) {
+    final value = unit == DistanceUnit.miles
+        ? kilometers * 0.621371
+        : kilometers;
+    return value.toStringAsFixed(2);
+  }
+
+  String _distanceUnitLabel(DistanceUnit unit) =>
+      unit == DistanceUnit.miles ? 'mi' : 'km';
 }

@@ -507,7 +507,8 @@ class SettingsStore {
       ThemeMode.system;
 
   static List<int> _reminderDays(List<String>? values) {
-    final parsed = values
+    final parsed =
+        values
             ?.map(int.tryParse)
             .whereType<int>()
             .where((day) => day >= 1 && day <= 7)
@@ -529,8 +530,7 @@ class SettingsStore {
           value is! List) {
         throw const FormatException('Backup contains unsupported data.');
       }
-      if (value is List &&
-          value.any((item) => item is! String)) {
+      if (value is List && value.any((item) => item is! String)) {
         throw const FormatException('Backup contains invalid list data.');
       }
     }

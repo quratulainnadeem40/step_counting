@@ -956,10 +956,12 @@ class _DataManagementPageState extends State<DataManagementPage> {
         records,
         range,
         SettingsStore.instance.value.heightCm,
+        weightKg: SettingsStore.instance.value.weightKg,
       );
       await ReportExportService().exportAndShare(
         summary,
         'StepTrack Activity History',
+        SettingsStore.instance.value.distanceUnit,
       );
     } on Exception catch (error) {
       _showError(error);
