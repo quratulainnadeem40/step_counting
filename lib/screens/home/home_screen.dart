@@ -391,7 +391,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: widget.homeKey,
       backgroundColor: AppColors.backgroundOf(context),
       body: SafeArea(
         child: CustomScrollView(
@@ -401,6 +400,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               sliver: SliverToBoxAdapter(
                 child: _Header(
+                  key: widget.homeKey,
                   greeting: _greeting,
                   firstName: widget.firstName,
                   dateLabel: _dateLabel,
@@ -677,6 +677,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
 class _Header extends StatelessWidget {
   const _Header({
+    super.key,
     required this.greeting,
     required this.firstName,
     required this.dateLabel,
@@ -1923,63 +1924,64 @@ class WaterSelectionSheet extends StatelessWidget {
   final VoidCallback onCustom;
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: BoxDecoration(
-        color: AppColors.cardOf(context),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryOf(context),
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: LocalizedText(
-                'Add water',
-                style: TextStyle(
-                  color: AppColors.textOf(context),
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+    return Material(
+      color: AppColors.cardOf(context),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryOf(context),
+                  borderRadius: BorderRadius.circular(99),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            ...[150, 250, 500].map(
-              (amount) => ListTile(
-                onTap: () => onAmount(amount),
+              const SizedBox(height: 18),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: LocalizedText(
+                  'Add water',
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              ...[150, 250, 500].map(
+                (amount) => ListTile(
+                  onTap: () => onAmount(amount),
+                  leading: Icon(
+                    Icons.water_drop_rounded,
+                    color: AppColors.primaryOf(context),
+                  ),
+                  title: LocalizedText(
+                    '$amount ml',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              ListTile(
+                onTap: onCustom,
                 leading: Icon(
-                  Icons.water_drop_rounded,
+                  Icons.tune_rounded,
                   color: AppColors.primaryOf(context),
                 ),
                 title: LocalizedText(
-                  '$amount ml',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  'Custom Amount',
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-            ),
-            ListTile(
-              onTap: onCustom,
-              leading: Icon(
-                Icons.tune_rounded,
-                color: AppColors.primaryOf(context),
-              ),
-              title: LocalizedText(
-                'Custom Amount',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

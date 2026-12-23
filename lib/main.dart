@@ -69,6 +69,7 @@ class _StepTrackAppState extends State<StepTrackApp> {
     return MaterialApp(
       title: 'StepTrack',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const _StepTrackScrollBehavior(),
       theme: AppTheme.light(
         highContrast: settings.highContrast,
         reduceMotion: settings.reduceMotion,
@@ -243,6 +244,20 @@ class _AppLockGateState extends State<AppLockGate> {
       );
     }
     return widget.child;
+  }
+}
+
+class _StepTrackScrollBehavior extends MaterialScrollBehavior {
+  const _StepTrackScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    if (getPlatform(context) == TargetPlatform.android) {
+      return const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      );
+    }
+    return super.getScrollPhysics(context);
   }
 }
 

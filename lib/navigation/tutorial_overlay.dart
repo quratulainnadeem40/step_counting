@@ -289,6 +289,7 @@ class _TutorialCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
+                    minimumSize: const Size(88, 56),
                   ),
                   onPressed: isLast ? onGetStarted : onNext,
                   child: Text(isLast ? 'Finish' : 'Next'),
