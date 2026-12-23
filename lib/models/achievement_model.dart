@@ -1,3 +1,5 @@
+import 'package:step_counting/models/activity_record.dart';
+
 enum AchievementCategory {
   dailySteps,
   comboDays,
@@ -6,6 +8,44 @@ enum AchievementCategory {
   majorMilestones,
   drinkingTimes,
   weightMilestones,
+}
+
+enum GoalCompletionKind { steps, water }
+
+class GoalCompletionModel {
+  const GoalCompletionModel({
+    required this.kind,
+    required this.date,
+    required this.goal,
+    required this.progress,
+    required this.completedAt,
+  });
+
+  final GoalCompletionKind kind;
+  final DateTime date;
+  final int goal;
+  final int progress;
+  final DateTime completedAt;
+
+  String get id => '${kind.name}_${ActivityRecord.dateKey(date)}_$goal';
+
+  Map<String, Object> toJson() => {
+    'kind': kind.name,
+    'date': ActivityRecord.dateKey(date),
+    'goal': goal,
+    'progress': progress,
+    'completedAt': completedAt.toIso8601String(),
+  };
+
+  factory GoalCompletionModel.fromJson(Map<String, Object?> json) {
+    return GoalCompletionModel(
+      kind: GoalCompletionKind.values.byName(json['kind'] as String),
+      date: DateTime.parse(json['date'] as String),
+      goal: json['goal'] as int,
+      progress: json['progress'] as int,
+      completedAt: DateTime.parse(json['completedAt'] as String),
+    );
+  }
 }
 
 class AchievementModel {

@@ -3,6 +3,7 @@ import 'package:step_counting/l10n/app_strings.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:step_counting/models/achievement_model.dart';
 import 'package:step_counting/services/activity_repository.dart';
+import 'package:step_counting/services/achievement_repository.dart';
 import 'package:step_counting/services/achievement_calculations.dart';
 import 'package:step_counting/services/preferences_service.dart';
 import 'package:step_counting/services/session_repository.dart';
@@ -25,6 +26,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   final _preferences = PreferencesService();
   final _weightRepository = WeightRecordRepository();
   List<AchievementModel> _achievements = [];
+  List<GoalCompletionModel> _goalCompletions = [];
   bool _loading = true;
   String? _error;
 
@@ -44,6 +46,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       final sessions = await _sessionRepository.getSessions();
       final waterLogs = await _preferences.getWaterLogCounts();
       final weightRecords = await _weightRepository.getRecords();
+      final goalCompletions = await AchievementRepository()
+          .getGoalCompletions();
       final achievements = await AchievementCalculations.calculate(
         records: records,
         sessions: sessions,
@@ -55,6 +59,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       if (!mounted) return;
       setState(() {
         _achievements = achievements;
+        _goalCompletions = goalCompletions;
         _loading = false;
       });
     } on Exception catch (error) {
@@ -110,6 +115,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       ),
                     ),
                   ),
+                  if (_goalCompletions.isNotEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _GoalCompletionSection(
+                          completions: _goalCompletions,
+                        ),
+                      ),
+                    ),
                   if (unlocked == 0)
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -148,6 +162,124 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     );
   }
 }
+
+class _GoalCompletionSection extends StatelessWidget {
+  const _GoalCompletionSection({required this.completions});
+
+  final List<GoalCompletionModel> completions;
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = [...completions]
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LocalizedText(
+            'Goal Completions',
+            style: TextStyle(
+              color: AppColors.textOf(context),
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          LocalizedText(
+            'Your persisted step and water goal progress.',
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...sorted.map(
+            (completion) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _GoalCompletionCard(completion: completion),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoalCompletionCard extends StatelessWidget {
+  const _GoalCompletionCard({required this.completion});
+
+  final GoalCompletionModel completion;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSteps = completion.kind == GoalCompletionKind.steps;
+    final unit = isSteps ? 'steps' : 'ml';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.secondaryOf(context),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.cardOf(context),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isSteps
+                  ? Icons.directions_walk_rounded
+                  : Icons.water_drop_rounded,
+              color: AppColors.primaryOf(context),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LocalizedText(
+                  isSteps ? 'Step Goal Completed' : 'Water Goal Completed',
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_date(completion.date)} · '
+                  '${_number(completion.progress)} / '
+                  '${_number(completion.goal)} $unit',
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _date(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+}
+
+String _number(int value) => value.toString().replaceAllMapped(
+  RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+  (match) => '${match[1]},',
+);
 
 class _AchievementSummary extends StatelessWidget {
   const _AchievementSummary({

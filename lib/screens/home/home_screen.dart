@@ -6,6 +6,7 @@ import 'package:step_counting/l10n/app_strings.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/services/preferences_service.dart';
 import 'package:step_counting/services/notification_service.dart';
+import 'package:step_counting/services/goal_completion_service.dart';
 import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/activity_analytics.dart';
 import 'package:step_counting/services/session_repository.dart';
@@ -13,8 +14,10 @@ import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/services/activity_calculations.dart';
 import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/models/achievement_model.dart';
 import 'package:step_counting/models/walking_session.dart';
 import 'package:step_counting/screens/home/home_enhancement_widgets.dart';
+import 'package:step_counting/screens/settings/settings_detail_screens.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -61,16 +64,17 @@ class _HomeScreenState extends State<HomeScreen> {
   final _activityRepository = ActivityRepository();
   final _sessionRepository = SessionRepository();
   final _analytics = ActivityAnalytics();
+  final _goalCompletionService = GoalCompletionService();
   StreamSubscription<StepTrackingState>? _trackingSubscription;
-  Timer? _celebrationTimer;
   Timer? _sessionTimer;
   int _steps = 0;
   int _goal = 8000;
+  int _waterGoal = 2000;
   List<int> _waterEntries = [];
   StepTrackingStatus _trackingStatus = StepTrackingStatus.initializing;
   String? _trackingMessage;
-  bool _celebrating = false;
-  bool _achievementSaved = false;
+  bool _stepCompletionInProgress = false;
+  bool _waterCompletionInProgress = false;
   List<ActivityRecord> _records = [];
   WalkingSessionPhase _sessionPhase = WalkingSessionPhase.idle;
   int _sessionSteps = 0;
@@ -92,10 +96,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     setState(() {
       _goal = goal;
+      _waterGoal = widget.waterGoal;
       _waterEntries = water;
     });
     _trackingSubscription = _tracking.stream.listen(_onTrackingState);
     await _tracking.start();
+    await _handleWaterCompletion();
   }
 
   @override
@@ -104,8 +110,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (oldWidget.initialGoal != widget.initialGoal) {
       setState(() {
         _goal = widget.initialGoal;
-        _achievementSaved = false;
       });
+      _handleGoalCompletion();
+    }
+    if (oldWidget.waterGoal != widget.waterGoal) {
+      setState(() => _waterGoal = widget.waterGoal);
+      _handleWaterCompletion();
     }
   }
 
@@ -134,15 +144,78 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _handleGoalCompletion() async {
-    if (_steps < _goal || _achievementSaved) return;
-    _achievementSaved = true;
-    setState(() => _celebrating = true);
-    await _preferences.saveAchievement(_steps, _goal);
-    await NotificationService.instance.showGoalCompleted(_steps);
-    _celebrationTimer?.cancel();
-    _celebrationTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted) setState(() => _celebrating = false);
-    });
+    if (_steps < _goal || _stepCompletionInProgress) return;
+    _stepCompletionInProgress = true;
+    try {
+      final completion = await _goalCompletionService.recordIfReached(
+        kind: GoalCompletionKind.steps,
+        goal: _goal,
+        progress: _steps,
+      );
+      if (completion == null || !mounted) return;
+      await _preferences.saveAchievement(_steps, _goal);
+      await NotificationService.instance.showGoalCompleted(_steps);
+      await _showGoalCompletion(
+        kind: GoalCompletionKind.steps,
+        goal: _goal,
+        progress: _steps,
+      );
+    } finally {
+      _stepCompletionInProgress = false;
+    }
+  }
+
+  Future<void> _handleWaterCompletion() async {
+    if (_waterIntake < _waterGoal || _waterCompletionInProgress) return;
+    _waterCompletionInProgress = true;
+    try {
+      final completion = await _goalCompletionService.recordIfReached(
+        kind: GoalCompletionKind.water,
+        goal: _waterGoal,
+        progress: _waterIntake,
+      );
+      if (completion == null || !mounted) return;
+      await _showGoalCompletion(
+        kind: GoalCompletionKind.water,
+        goal: _waterGoal,
+        progress: _waterIntake,
+      );
+    } finally {
+      _waterCompletionInProgress = false;
+    }
+  }
+
+  Future<void> _showGoalCompletion({
+    required GoalCompletionKind kind,
+    required int goal,
+    required int progress,
+  }) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => GoalCompletionDialog(
+        kind: kind,
+        goal: goal,
+        progress: progress,
+        waterUnit: widget.waterUnit,
+        onReview: () {
+          if (kind == GoalCompletionKind.steps) {
+            _openGoalSettings();
+          } else {
+            _openWaterSettings();
+          }
+        },
+      ),
+    );
+  }
+
+  void _openWaterSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            WaterPreferencesPage(initial: SettingsStore.instance.value),
+      ),
+    );
   }
 
   Future<void> _saveGoal(int goal) async {
@@ -150,11 +223,8 @@ class _HomeScreenState extends State<HomeScreen> {
       SettingsStore.instance.value.copyWith(dailyGoal: goal),
     );
     if (!mounted) return;
-    setState(() {
-      _goal = goal;
-      _achievementSaved = false;
-    });
-    _handleGoalCompletion();
+    setState(() => _goal = goal);
+    await _handleGoalCompletion();
   }
 
   Future<void> _addWater(int amount) async {
@@ -162,6 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final entries = await _preferences.getWaterEntries();
     if (!mounted) return;
     setState(() => _waterEntries = entries);
+    await _handleWaterCompletion();
   }
 
   Future<void> _removeWater() async {
@@ -173,7 +244,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _celebrationTimer?.cancel();
     unawaited(_trackingSubscription?.cancel());
     unawaited(_tracking.dispose());
     _sessionTimer?.cancel();
@@ -334,7 +404,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   remaining: _remaining,
                   status: _trackingStatus,
                   message: _trackingMessage,
-                  celebrating: _celebrating,
                   onRetry: _tracking.start,
                   onOpenSettings: openAppSettings,
                 ),
@@ -411,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: _WaterCard(
                   key: widget.waterKey,
                   intake: _waterIntake,
-                  goal: widget.waterGoal,
+                  goal: _waterGoal,
                   unit: widget.waterUnit,
                   entries: _waterEntries,
                   onAdd: _openWaterSheet,
@@ -430,6 +499,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   distanceUnit: widget.distanceUnit,
                   onOpenReports: widget.onOpenReports,
                 ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: ActivityGridCard(records: _records),
               ),
             ),
             SliverPadding(
@@ -663,6 +738,178 @@ class _Header extends StatelessWidget {
   }
 }
 
+class GoalCompletionDialog extends StatelessWidget {
+  const GoalCompletionDialog({
+    super.key,
+    required this.kind,
+    required this.goal,
+    required this.progress,
+    required this.waterUnit,
+    required this.onReview,
+  });
+
+  final GoalCompletionKind kind;
+  final int goal;
+  final int progress;
+  final WaterUnit waterUnit;
+  final VoidCallback onReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSteps = kind == GoalCompletionKind.steps;
+    final title = isSteps ? 'Step Goal Completed!' : 'Water Goal Completed!';
+    final message = isSteps
+        ? 'Every step counts. Ready to set your next goal?'
+        : 'Great progress. Would you like to review your next daily water goal?';
+    final goalLabel = isSteps
+        ? '${_formatNumber(goal)} steps'
+        : _waterLabel(goal, waterUnit);
+    final progressLabel = isSteps
+        ? '${_formatNumber(progress)} steps'
+        : _waterLabel(progress, waterUnit);
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 420),
+        tween: Tween(begin: .92, end: 1),
+        curve: Curves.easeOutBack,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: AppColors.cardOf(context),
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryOf(context).withValues(alpha: .28),
+                blurRadius: 32,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 74,
+                height: 74,
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryOf(context),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isSteps
+                      ? Icons.emoji_events_rounded
+                      : Icons.water_drop_rounded,
+                  color: AppColors.primaryOf(context),
+                  size: 38,
+                ),
+              ),
+              const SizedBox(height: 18),
+              LocalizedText(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textOf(context),
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              LocalizedText(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryOf(context),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _CompletionMetric(label: 'Goal', value: goalLabel),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 34,
+                      color: AppColors.secondaryTextOf(context)
+                          .withValues(alpha: .25),
+                    ),
+                    Expanded(
+                      child: _CompletionMetric(
+                        label: 'Completed',
+                        value: progressLabel,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onReview();
+                  },
+                  child: LocalizedText(
+                    isSteps ? 'Review Next Goal' : 'Review Water Goal',
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: LocalizedText('Not now'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompletionMetric extends StatelessWidget {
+  const _CompletionMetric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.textOf(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            color: AppColors.secondaryTextOf(context),
+            fontSize: 11,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _StepCounterCard extends StatelessWidget {
   const _StepCounterCard({
     super.key,
@@ -672,7 +919,6 @@ class _StepCounterCard extends StatelessWidget {
     required this.remaining,
     required this.status,
     required this.message,
-    required this.celebrating,
     required this.onRetry,
     required this.onOpenSettings,
   });
@@ -682,7 +928,6 @@ class _StepCounterCard extends StatelessWidget {
   final int remaining;
   final StepTrackingStatus status;
   final String? message;
-  final bool celebrating;
   final Future<void> Function() onRetry;
   final Future<bool> Function() onOpenSettings;
   @override
@@ -714,40 +959,6 @@ class _StepCounterCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          if (celebrating)
-            AnimatedOpacity(
-              opacity: celebrating ? 1 : 0,
-              duration: const Duration(milliseconds: 300),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.secondaryOf(context),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.celebration_rounded,
-                      color: AppColors.primaryOf(context),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    LocalizedText(
-                      'Daily Goal Completed! · $steps steps',
-                      style: TextStyle(
-                        color: AppColors.primaryOf(context),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           if (isReady)
             SizedBox(
               width: double.infinity,
@@ -767,6 +978,21 @@ class _StepCounterCard extends StatelessWidget {
                           fit: BoxFit.cover,
                           alignment: Alignment.center,
                           filterQuality: FilterQuality.high,
+                          cacheWidth:
+                              (230 * MediaQuery.devicePixelRatioOf(context))
+                                  .round(),
+                          errorBuilder: (context, error, stackTrace) {
+                            return ColoredBox(
+                              color: AppColors.secondaryOf(context),
+                              child: Center(
+                                child: Icon(
+                                  Icons.directions_walk_rounded,
+                                  color: AppColors.primaryOf(context),
+                                  size: 56,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -2030,6 +2256,11 @@ String _distanceLabel(double kilometers, DistanceUnit unit) {
   }
   return '${kilometers.toStringAsFixed(2)} km';
 }
+
+String _formatNumber(int value) => value.toString().replaceAllMapped(
+  RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+  (match) => '${match[1]},',
+);
 
 String _waterLabel(int milliliters, WaterUnit unit) {
   if (unit == WaterUnit.fluidOunces) {

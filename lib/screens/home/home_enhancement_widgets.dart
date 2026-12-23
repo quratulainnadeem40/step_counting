@@ -7,6 +7,205 @@ import 'package:step_counting/theme/app_colors.dart';
 
 enum WalkingSessionPhase { idle, running, paused }
 
+class ActivityGridDay {
+  const ActivityGridDay({
+    required this.date,
+    required this.steps,
+    required this.goal,
+    required this.hasRecord,
+    required this.isToday,
+  });
+
+  final DateTime date;
+  final int steps;
+  final int goal;
+  final bool hasRecord;
+  final bool isToday;
+}
+
+List<ActivityGridDay> buildActivityGridDays(
+  List<ActivityRecord> records,
+  DateTime today,
+) {
+  final current = DateTime(today.year, today.month, today.day);
+  final byDate = <String, ActivityRecord>{
+    for (final record in records) ActivityRecord.dateKey(record.date): record,
+  };
+  return List.generate(28, (index) {
+    final date = current.subtract(Duration(days: 27 - index));
+    final record = byDate[ActivityRecord.dateKey(date)];
+    return ActivityGridDay(
+      date: date,
+      steps: record?.steps ?? 0,
+      goal: record?.goal ?? 0,
+      hasRecord: record != null,
+      isToday: date == current,
+    );
+  });
+}
+
+class ActivityGridCard extends StatefulWidget {
+  const ActivityGridCard({super.key, required this.records});
+
+  final List<ActivityRecord> records;
+
+  @override
+  State<ActivityGridCard> createState() => _ActivityGridCardState();
+}
+
+class _ActivityGridCardState extends State<ActivityGridCard> {
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _selectedDate = DateTime(now.year, now.month, now.day);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final days = buildActivityGridDays(widget.records, today);
+    final selected = days.firstWhere(
+      (day) => day.date == _selectedDate,
+      orElse: () => days.last,
+    );
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardOf(context),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LocalizedText(
+            'Daily Activity',
+            style: TextStyle(
+              color: AppColors.textOf(context),
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          LocalizedText(
+            'Tap a square for details',
+            style: TextStyle(
+              color: AppColors.secondaryTextOf(context),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 14),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: days.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+            ),
+            itemBuilder: (context, index) {
+              final day = days[index];
+              final selectedDay = day.date == selected.date;
+              return Semantics(
+                button: true,
+                label:
+                    '${_gridDate(day.date)}: '
+                    '${day.hasRecord ? '${day.steps} steps' : 'no saved record'}',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(() => _selectedDate = day.date),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    decoration: BoxDecoration(
+                      color: _gridColor(context, day),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: day.isToday
+                            ? AppColors.accent
+                            : selectedDay
+                            ? AppColors.primaryOf(context)
+                            : Colors.transparent,
+                        width: day.isToday ? 2 : 1,
+                      ),
+                      boxShadow: selectedDay
+                          ? [
+                              BoxShadow(
+                                color: AppColors.primaryOf(context)
+                                    .withValues(alpha: .22),
+                                blurRadius: 8,
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.secondaryOf(context),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: LocalizedText(
+                    _gridDate(selected.date),
+                    style: TextStyle(
+                      color: AppColors.textOf(context),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                LocalizedText(
+                  selected.hasRecord
+                      ? '${_number(selected.steps)} steps'
+                      : 'No saved record',
+                  style: TextStyle(
+                    color: AppColors.primaryOf(context),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _gridColor(BuildContext context, ActivityGridDay day) {
+    if (!day.hasRecord || day.steps == 0) {
+      return AppColors.secondaryOf(context).withValues(alpha: .42);
+    }
+    if (day.goal <= 0) {
+      return AppColors.primaryOf(context);
+    }
+    final progress = day.steps / day.goal;
+    if (progress <= .25) {
+      return AppColors.primaryOf(context).withValues(alpha: .28);
+    }
+    if (progress <= .5) {
+      return AppColors.primaryOf(context).withValues(alpha: .48);
+    }
+    if (progress <= .75) {
+      return AppColors.primaryOf(context).withValues(alpha: .68);
+    }
+    return AppColors.primaryOf(context);
+  }
+
+  String _gridDate(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+}
+
 class StreakRecordCard extends StatelessWidget {
   const StreakRecordCard({
     super.key,
@@ -103,7 +302,8 @@ class WalkingSessionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LocalizedText('Walking Session',
+                    LocalizedText(
+                      'Walking Session',
                       style: TextStyle(
                         color: AppColors.textOf(context),
                         fontSize: 18,
@@ -198,7 +398,8 @@ class HourlySummaryCard extends StatelessWidget {
     return _Card(
       title: 'Hourly Activity',
       child: recent.isEmpty
-          ? LocalizedText('Hourly activity appears when the Android sensor provides reliable hourly data.',
+          ? LocalizedText(
+              'Hourly activity appears when the Android sensor provides reliable hourly data.',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 height: 1.45,
@@ -212,7 +413,8 @@ class HourlySummaryCard extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: 52,
-                        child: LocalizedText('${entry.key.toString().padLeft(2, '0')}:00',
+                        child: LocalizedText(
+                          '${entry.key.toString().padLeft(2, '0')}:00',
                           style: TextStyle(
                             color: AppColors.secondaryTextOf(context),
                             fontSize: 12,
@@ -231,7 +433,8 @@ class HourlySummaryCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      LocalizedText('${entry.value}',
+                      LocalizedText(
+                        '${entry.value}',
                         style: TextStyle(
                           color: AppColors.textOf(context),
                           fontWeight: FontWeight.w700,
@@ -264,7 +467,8 @@ class SevenDayChartCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: LocalizedText('${_number(total)} steps',
+                child: LocalizedText(
+                  '${_number(total)} steps',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 16,
@@ -281,7 +485,8 @@ class SevenDayChartCard extends StatelessWidget {
                   color: AppColors.secondaryOf(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: LocalizedText('$activeDays active ${activeDays == 1 ? 'day' : 'days'}',
+                child: LocalizedText(
+                  '$activeDays active ${activeDays == 1 ? 'day' : 'days'}',
                   style: TextStyle(
                     color: AppColors.primaryOf(context),
                     fontSize: 11,
@@ -308,7 +513,8 @@ class SevenDayChartCard extends StatelessWidget {
           ),
           if (records.isEmpty) ...[
             const SizedBox(height: 10),
-            LocalizedText('No saved activity is available for the last seven days.',
+            LocalizedText(
+              'No saved activity is available for the last seven days.',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 fontSize: 12,
