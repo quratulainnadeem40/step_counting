@@ -18,9 +18,13 @@ class ReportsScreen extends StatefulWidget {
     super.key,
     required this.heightCm,
     required this.distanceUnit,
+    required this.achievementsKey,
+    required this.scrollController,
   });
   final double heightCm;
   final DistanceUnit distanceUnit;
+  final GlobalKey achievementsKey;
+  final ScrollController scrollController;
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
 }
@@ -90,6 +94,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 color: AppColors.primaryOf(context),
                 onRefresh: _load,
                 child: CustomScrollView(
+                  controller: widget.scrollController,
                   slivers: [
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -251,6 +256,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                       sliver: SliverToBoxAdapter(
                         child: _AchievementsCard(
+                          key: widget.achievementsKey,
                           summary: _summary,
                           onTap: _openAchievementDetails,
                         ),
@@ -1520,7 +1526,11 @@ class _HistorySection extends StatelessWidget {
 }
 
 class _AchievementsCard extends StatelessWidget {
-  const _AchievementsCard({required this.summary, required this.onTap});
+  const _AchievementsCard({
+    super.key,
+    required this.summary,
+    required this.onTap,
+  });
   final ReportSummary summary;
   final VoidCallback onTap;
   @override

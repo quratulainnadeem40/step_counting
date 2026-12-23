@@ -48,4 +48,124 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Settings'), findsNWidgets(2));
   });
+
+  testWidgets('tutorial navigates across all tutorial screens', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': false});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('Welcome to Home'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Home Step Counter'), findsOneWidget);
+
+    await tester.tap(find.text('Back'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Welcome to Home'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Daily Goal'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Water Tracking'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Reports'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Achievements'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Walking Streak'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Settings'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Welcome to Home'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('tutorial close and skip complete immediately', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': false});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    await tester.tap(find.byTooltip('Close tutorial'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Welcome to Home'), findsNothing);
+
+    SharedPreferences.setMockInitialValues({'tutorial_completed': false});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.tap(find.text('Skip'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Welcome to Home'), findsNothing);
+  });
+
+  testWidgets('replay tutorial starts from Home', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': true});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Welcome to Home'), findsNothing);
+
+    await SettingsStore.instance.replayTutorial();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Welcome to Home'), findsOneWidget);
+  });
 }

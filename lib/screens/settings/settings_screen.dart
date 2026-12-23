@@ -71,7 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _SettingsTile(
                         icon: Icons.school_outlined,
                         title: 'Replay App Tutorial',
-                        subtitle: 'Show the four-step guided tour',
+                        subtitle: 'Replay the complete guided tour',
                         onTap: _replayTutorial,
                       ),
                     ],

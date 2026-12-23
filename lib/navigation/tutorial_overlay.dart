@@ -1,192 +1,336 @@
 import 'package:flutter/material.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
-class TutorialOverlay extends StatefulWidget {
-  const TutorialOverlay({
-    super.key,
-    required this.stepCounterKey,
-    required this.dailyGoalKey,
-    required this.waterKey,
-    required this.reportsKey,
-    required this.settingsKey,
-    required this.onCompleted,
-  });
-
-  final GlobalKey stepCounterKey;
-  final GlobalKey dailyGoalKey;
-  final GlobalKey waterKey;
-  final GlobalKey reportsKey;
-  final GlobalKey settingsKey;
-  final Future<void> Function() onCompleted;
-
-  @override
-  State<TutorialOverlay> createState() => _TutorialOverlayState();
+enum TutorialStep {
+  home,
+  stepCounter,
+  dailyGoal,
+  water,
+  reports,
+  achievements,
+  streak,
+  settings,
 }
 
-class _TutorialOverlayState extends State<TutorialOverlay> {
-  int _step = 0;
-  Rect _target = Rect.zero;
+extension TutorialStepExtension on TutorialStep {
+  IconData get icon => switch (this) {
+    TutorialStep.home => Icons.home_rounded,
+    TutorialStep.stepCounter => Icons.directions_walk_rounded,
+    TutorialStep.dailyGoal => Icons.flag_rounded,
+    TutorialStep.water => Icons.water_drop_rounded,
+    TutorialStep.reports => Icons.analytics_rounded,
+    TutorialStep.achievements => Icons.emoji_events_rounded,
+    TutorialStep.streak => Icons.local_fire_department_rounded,
+    TutorialStep.settings => Icons.settings_rounded,
+  };
 
-  static const _titles = [
-    'Home Step Counter',
-    'Daily Goals and Water',
-    'Reports',
-    'Settings',
-  ];
+  int get tabIndex => switch (this) {
+    TutorialStep.home ||
+    TutorialStep.stepCounter ||
+    TutorialStep.dailyGoal ||
+    TutorialStep.water ||
+    TutorialStep.streak => 0,
+    TutorialStep.reports || TutorialStep.achievements => 1,
+    TutorialStep.settings => 2,
+  };
 
-  static const _messages = [
-    'Track your daily steps automatically and monitor your walking progress.',
-    'Set your daily walking goal and monitor your water intake.',
-    'Explore your daily, weekly and monthly activity reports.',
-    'Manage your personal information, goals, notifications and preferences.',
-  ];
+  TutorialStep? get previous => switch (this) {
+    TutorialStep.home => null,
+    _ => TutorialStep.values[index - 1],
+  };
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updateTarget());
-  }
+  TutorialStep? get next => switch (this) {
+    TutorialStep.settings => null,
+    _ => TutorialStep.values[index + 1],
+  };
 
-  void _updateTarget() {
-    final keys = switch (_step) {
-      0 => [widget.stepCounterKey],
-      1 => [widget.dailyGoalKey, widget.waterKey],
-      2 => [widget.reportsKey],
-      _ => [widget.settingsKey],
-    };
-    Rect? rect;
-    for (final key in keys) {
-      final context = key.currentContext;
-      final renderObject = context?.findRenderObject();
-      if (renderObject is! RenderBox ||
-          !renderObject.hasSize ||
-          renderObject.size.isEmpty) {
-        continue;
-      }
-      final item = renderObject.localToGlobal(Offset.zero) & renderObject.size;
-      rect = rect == null ? item : rect.expandToInclude(item);
-    }
-    if (!mounted) return;
-    setState(() => _target = rect ?? Rect.zero);
-  }
+  String get title => switch (this) {
+    TutorialStep.home => 'Welcome to Home',
+    TutorialStep.stepCounter => 'Home Step Counter',
+    TutorialStep.dailyGoal => 'Daily Goal',
+    TutorialStep.water => 'Water Tracking',
+    TutorialStep.reports => 'Reports',
+    TutorialStep.achievements => 'Achievements',
+    TutorialStep.streak => 'Walking Streak',
+    TutorialStep.settings => 'Settings',
+  };
 
-  void _setStep(int step) {
-    setState(() => _step = step);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updateTarget());
-  }
+  String get description => switch (this) {
+    TutorialStep.home => 'Your Home dashboard brings today’s walking and wellness information together.',
+    TutorialStep.stepCounter =>
+      'Track your daily steps automatically and monitor your walking progress.',
+    TutorialStep.dailyGoal =>
+      'Set your daily walking goal and see how much remains.',
+    TutorialStep.water =>
+      'Add water entries and monitor your daily hydration progress.',
+    TutorialStep.reports =>
+      'Explore daily, weekly and monthly activity reports.',
+    TutorialStep.achievements =>
+      'Review verified goal achievements and personal records.',
+    TutorialStep.streak =>
+      'Keep your verified walking streak growing one completed day at a time.',
+    TutorialStep.settings =>
+      'Manage personal information, goals, notifications and preferences.',
+  };
+}
 
-  Future<void> _complete() async {
-    await widget.onCompleted();
-  }
+class TutorialOverlay extends StatelessWidget {
+  const TutorialOverlay({
+    super.key,
+    required this.step,
+    required this.targetRect,
+    required this.onNext,
+    required this.onBack,
+    required this.onSkip,
+    required this.onClose,
+    required this.onGetStarted,
+  });
+
+  final TutorialStep step;
+  final Rect targetRect;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+  final VoidCallback onSkip;
+  final VoidCallback onClose;
+  final VoidCallback onGetStarted;
 
   @override
   Widget build(BuildContext context) {
-    final target = _target == Rect.zero
-        ? Rect.fromCenter(
-            center: Offset(
-              MediaQuery.sizeOf(context).width / 2,
-              MediaQuery.sizeOf(context).height * .45,
-            ),
-            width: 180,
-            height: 180,
-          )
-        : _target;
-    return Material(
-      color: Colors.transparent,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(painter: _SpotlightPainter(target: target)),
-            ),
-          ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 92,
-            child: SafeArea(
-              top: false,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: Container(
-                  key: ValueKey(_step),
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardOf(context),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.18),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final mediaPadding = MediaQuery.paddingOf(context);
+        final screen = constraints.biggest;
+        final usableTop = mediaPadding.top + 16;
+        final usableBottom = screen.height - 90 - mediaPadding.bottom;
+        final target = _visibleTarget(targetRect, screen);
+        final card = _TutorialCard(
+          step: step,
+          onNext: onNext,
+          onBack: onBack,
+          onSkip: onSkip,
+          onClose: onClose,
+          onGetStarted: onGetStarted,
+        );
+
+        final belowSpace = usableBottom - target.bottom - 12;
+        final aboveSpace = target.top - usableTop - 12;
+        final cardPlacement = belowSpace >= 180
+            ? Positioned(
+                left: 16,
+                right: 16,
+                top: target.bottom + 12,
+                child: _CardContainer(maxHeight: belowSpace, child: card),
+              )
+            : aboveSpace >= 180
+            ? Positioned(
+                left: 16,
+                right: 16,
+                bottom: screen.height - target.top + 12,
+                child: _CardContainer(maxHeight: aboveSpace, child: card),
+              )
+            : Positioned(
+                left: 16,
+                right: 16,
+                top: usableTop,
+                bottom: screen.height - usableBottom + 16,
+                child: Center(
+                  child: _CardContainer(
+                    maxHeight: usableBottom - usableTop,
+                    child: card,
                   ),
+                ),
+              );
+
+        return Material(
+          color: Colors.transparent,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {},
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _SpotlightPainter(target: target),
+                    ),
+                  ),
+                ),
+              ),
+              cardPlacement,
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Rect _visibleTarget(Rect targetRect, Size screen) {
+    if (targetRect == Rect.zero ||
+        targetRect.bottom <= 0 ||
+        targetRect.top >= screen.height) {
+      return Rect.fromCenter(
+        center: Offset(screen.width / 2, screen.height * .42),
+        width: 180,
+        height: 180,
+      );
+    }
+    return Rect.fromLTRB(
+      targetRect.left.clamp(0.0, screen.width),
+      targetRect.top.clamp(0.0, screen.height),
+      targetRect.right.clamp(0.0, screen.width),
+      targetRect.bottom.clamp(0.0, screen.height),
+    );
+  }
+}
+
+class _TutorialCard extends StatelessWidget {
+  const _TutorialCard({
+    required this.step,
+    required this.onNext,
+    required this.onBack,
+    required this.onSkip,
+    required this.onClose,
+    required this.onGetStarted,
+  });
+
+  final TutorialStep step;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+  final VoidCallback onSkip;
+  final VoidCallback onClose;
+  final VoidCallback onGetStarted;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLast = step == TutorialStep.settings;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        final slide = Tween<Offset>(
+          begin: const Offset(0, .08),
+          end: Offset.zero,
+        ).animate(animation);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+      child: Container(
+        key: ValueKey(step),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .18),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: AppColors.secondary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(step.icon, color: AppColors.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _titles[_step],
-                              style: TextStyle(
-                                color: AppColors.textOf(context),
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: _complete,
-                            tooltip: 'Close tutorial',
-                            icon: const Icon(Icons.close_rounded),
-                            color: AppColors.secondaryTextOf(context),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
                       Text(
-                        _messages[_step],
-                        style: TextStyle(
-                          color: AppColors.secondaryTextOf(context),
-                          height: 1.45,
+                        step.title,
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          TextButton(
-                            onPressed: _complete,
-                            child: const Text('Skip'),
-                          ),
-                          const Spacer(),
-                          if (_step > 0)
-                            TextButton(
-                              onPressed: () => _setStep(_step - 1),
-                              child: const Text('Back'),
-                            ),
-                          const SizedBox(width: 8),
-                          ElevatedButton(
-                            onPressed: _step == 3
-                                ? _complete
-                                : () => _setStep(_step + 1),
-                            child: Text(_step == 3 ? 'Get Started' : 'Next'),
-                          ),
-                        ],
+                      const SizedBox(height: 4),
+                      Text(
+                        '${step.index + 1} of ${TutorialStep.values.length}',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
                 ),
+                IconButton(
+                  onPressed: onClose,
+                  tooltip: 'Close tutorial',
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: AppColors.primary,
+                  ),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              step.description,
+              style: const TextStyle(
+                color: AppColors.text,
+                fontSize: 14,
+                height: 1.45,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                TextButton(onPressed: onSkip, child: const Text('Skip')),
+                const Spacer(),
+                TextButton(
+                  onPressed: step.previous == null ? null : onBack,
+                  child: const Text('Back'),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: isLast ? onGetStarted : onNext,
+                  child: Text(isLast ? 'Finish' : 'Next'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _CardContainer extends StatelessWidget {
+  const _CardContainer({required this.maxHeight, required this.child});
+
+  final double maxHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 480, maxHeight: maxHeight),
+      child: SingleChildScrollView(child: child),
     );
   }
 }

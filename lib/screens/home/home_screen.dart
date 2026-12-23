@@ -25,9 +25,12 @@ class HomeScreen extends StatefulWidget {
     required this.distanceUnit,
     required this.waterUnit,
     required this.onOpenReports,
+    required this.homeKey,
     required this.stepCounterKey,
     required this.dailyGoalKey,
     required this.waterKey,
+    required this.streakKey,
+    required this.scrollController,
   });
   final String firstName;
   final String gender;
@@ -37,9 +40,12 @@ class HomeScreen extends StatefulWidget {
   final DistanceUnit distanceUnit;
   final WaterUnit waterUnit;
   final VoidCallback onOpenReports;
+  final GlobalKey homeKey;
   final GlobalKey stepCounterKey;
   final GlobalKey dailyGoalKey;
   final GlobalKey waterKey;
+  final GlobalKey streakKey;
+  final ScrollController scrollController;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -284,9 +290,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: widget.homeKey,
       backgroundColor: AppColors.backgroundOf(context),
       body: SafeArea(
         child: CustomScrollView(
+          controller: widget.scrollController,
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -322,6 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               sliver: SliverToBoxAdapter(
                 child: StreakRecordCard(
+                  key: widget.streakKey,
                   streak: _streak,
                   personalBest: _personalBest,
                 ),
