@@ -72,11 +72,82 @@ void main() {
     await tester.pumpAndSettle();
 
     final dateKey = ActivityRecord.dateKey(historicalDate);
-    final square = find.bySemanticsLabel('$dateKey: 725 steps');
-    await tester.tap(square);
+    final steps = find.text('725');
+    expect(steps, findsOneWidget);
+    await tester.tap(find.ancestor(of: steps, matching: find.byType(InkWell)));
     await tester.pumpAndSettle();
 
     expect(find.text(dateKey), findsOneWidget);
     expect(find.text('725 steps'), findsOneWidget);
+  });
+
+  testWidgets('daily activity keeps older weeks accessible by swiping', (
+    WidgetTester tester,
+  ) async {
+    final today = DateTime.now();
+    final recentDate = today.subtract(const Duration(days: 3));
+    final olderDate = today.subtract(const Duration(days: 8));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        home: Scaffold(
+          body: ActivityGridCard(
+            records: [
+              ActivityRecord(
+                date: recentDate,
+                steps: 725,
+                goal: 5000,
+                activeMinutes: 8,
+              ),
+              ActivityRecord(
+                date: olderDate,
+                steps: 130,
+                goal: 5000,
+                activeMinutes: 2,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('725'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(600, 0));
+    await tester.pumpAndSettle();
+
+    final olderSteps = find.text('130');
+    expect(olderSteps, findsOneWidget);
+    await tester.tap(
+      find.ancestor(of: olderSteps, matching: find.byType(InkWell)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(ActivityRecord.dateKey(olderDate)), findsOneWidget);
+  });
+
+  testWidgets('last seven days card renders the updated activity summary', (
+    WidgetTester tester,
+  ) async {
+    final today = DateTime.now();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SevenDayChartCard(
+            records: [
+              ActivityRecord(
+                date: today,
+                steps: 68,
+                goal: 100,
+                activeMinutes: 2,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('68'), findsOneWidget);
+    expect(find.text('9.7 steps/day'), findsOneWidget);
+    expect(find.text('1 active day'), findsOneWidget);
   });
 }

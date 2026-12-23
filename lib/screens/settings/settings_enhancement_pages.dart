@@ -469,12 +469,45 @@ class _AccessibilitySettingsPageState extends State<AccessibilitySettingsPage> {
           const SizedBox(height: 10),
           SegmentedButton<double>(
             segments: const [
-              ButtonSegment(value: .85, label: LocalizedText('Small')),
-              ButtonSegment(value: 1, label: LocalizedText('Default')),
-              ButtonSegment(value: 1.15, label: LocalizedText('Large')),
-              ButtonSegment(value: 1.3, label: LocalizedText('XL')),
+              ButtonSegment(
+                value: .85,
+                label: LocalizedText(
+                  'Small',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
+              ButtonSegment(
+                value: 1,
+                label: LocalizedText(
+                  'Default',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
+              ButtonSegment(
+                value: 1.15,
+                label: LocalizedText(
+                  'Large',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
+              ButtonSegment(
+                value: 1.3,
+                label: LocalizedText(
+                  'XL',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ],
             selected: {_value.accessibilityTextScale},
+            showSelectedIcon: false,
             onSelectionChanged: (selected) =>
                 _save(_value.copyWith(accessibilityTextScale: selected.first)),
           ),
