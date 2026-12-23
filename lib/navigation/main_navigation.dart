@@ -203,7 +203,10 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final settings = _store.value;
-    final l10n = AppLocalizations.of(context);
+    final l10n = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
     final pages = [
       HomeScreen(
         firstName: settings.firstName,
@@ -270,19 +273,19 @@ class _MainNavigationState extends State<MainNavigation> {
                     NavigationDestination(
                       icon: const StepTrackLogoMark(size: 24, compact: true),
                       selectedIcon: const StepTrackLogoMark(size: 24),
-                      label: l10n.home,
+                      label: l10n?.home ?? 'Home',
                     ),
                     NavigationDestination(
                       key: _reportsKey,
                       icon: const Icon(Icons.analytics_outlined),
                       selectedIcon: const Icon(Icons.analytics_rounded),
-                      label: l10n.reports,
+                      label: l10n?.reports ?? 'Reports',
                     ),
                     NavigationDestination(
                       key: _settingsKey,
                       icon: const Icon(Icons.settings_outlined),
                       selectedIcon: const Icon(Icons.settings_rounded),
-                      label: l10n.settings,
+                      label: l10n?.settings ?? 'Settings',
                     ),
                   ],
                 ),

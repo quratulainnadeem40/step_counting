@@ -160,8 +160,11 @@ abstract final class AppStrings {
   };
 
   static String translate(BuildContext context, String source) {
-    final locale = AppLocalizations.of(context);
-    if (locale.localeName != 'ur') return source;
+    final locale = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
+    if (locale == null || locale.localeName != 'ur') return source;
     if (_urdu.containsKey(source)) return _urdu[source]!;
     return source
         .replaceAll(' steps', ' قدم')
