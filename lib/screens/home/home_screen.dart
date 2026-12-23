@@ -9,6 +9,7 @@ import 'package:step_counting/services/activity_analytics.dart';
 import 'package:step_counting/services/session_repository.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/services/activity_calculations.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/models/walking_session.dart';
 import 'package:step_counting/screens/home/home_enhancement_widgets.dart';
@@ -20,6 +21,7 @@ class HomeScreen extends StatefulWidget {
     required this.firstName,
     required this.gender,
     required this.heightCm,
+    this.weightKg = 70,
     required this.initialGoal,
     required this.waterGoal,
     required this.distanceUnit,
@@ -35,6 +37,7 @@ class HomeScreen extends StatefulWidget {
   final String firstName;
   final String gender;
   final double heightCm;
+  final double weightKg;
   final int initialGoal;
   final int waterGoal;
   final DistanceUnit distanceUnit;
@@ -141,7 +144,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _saveGoal(int goal) async {
-    await _preferences.setDailyGoal(goal);
+    await SettingsStore.instance.update(
+      SettingsStore.instance.value.copyWith(dailyGoal: goal),
+    );
     if (!mounted) return;
     setState(() {
       _goal = goal;
@@ -176,9 +181,16 @@ class _HomeScreenState extends State<HomeScreen> {
   double get _progress => (_steps / _goal).clamp(0.0, 1.0);
   int get _remaining => (_goal - _steps).clamp(0, _goal);
   int get _waterIntake => _waterEntries.fold(0, (sum, item) => sum + item);
-  double get _distanceKm => _steps * (widget.heightCm * 0.415 / 100) / 1000;
-  int get _calories => (_steps * 0.04).round();
-  int get _activeMinutes => (_steps / 100).round();
+  double get _distanceKm => ActivityCalculations.distanceKm(
+    steps: _steps,
+    heightCm: widget.heightCm,
+  );
+  int get _calories => ActivityCalculations.estimatedCalories(
+    steps: _steps,
+    weightKg: widget.weightKg,
+  );
+  int get _activeMinutes =>
+      ActivityCalculations.activeMinutesForSteps(_steps);
 
   ActivityRecord? get _todayRecord {
     final today = DateTime.now();

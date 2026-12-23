@@ -41,4 +41,19 @@ class ActivityRepository {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_recordKey);
   }
+
+  Future<void> updateGoalForDate(DateTime date, int goal) async {
+    final key = ActivityRecord.dateKey(date);
+    final records = await getRecords();
+    final index = records.indexWhere(
+      (record) => ActivityRecord.dateKey(record.date) == key,
+    );
+    if (index < 0) return;
+    records[index] = records[index].copyWith(goal: goal);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _recordKey,
+      records.map((item) => jsonEncode(item.toJson())).toList(),
+    );
+  }
 }

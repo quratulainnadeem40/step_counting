@@ -7,6 +7,7 @@ import 'package:step_counting/screens/reports/report_detail_sheets.dart';
 import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/report_data_service.dart';
 import 'package:step_counting/services/report_export_service.dart';
+import 'package:step_counting/services/activity_calculations.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/services/activity_analytics.dart';
 import 'package:step_counting/services/session_repository.dart';
@@ -17,11 +18,13 @@ class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
     super.key,
     required this.heightCm,
+    this.weightKg = 70,
     required this.distanceUnit,
     required this.achievementsKey,
     required this.scrollController,
   });
   final double heightCm;
+  final double weightKg;
   final DistanceUnit distanceUnit;
   final GlobalKey achievementsKey;
   final ScrollController scrollController;
@@ -76,7 +79,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
   ReportRange get _range =>
       _dataService.rangeFor(_period, _selectedDate, customRange: _customRange);
   ReportSummary get _summary =>
-      _dataService.summarize(_records, _range, widget.heightCm);
+      _dataService.summarize(
+        _records,
+        _range,
+        widget.heightCm,
+        weightKg: widget.weightKg,
+      );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -650,9 +658,7 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final goal = summary.records.isEmpty ? 8000 : summary.records.last.goal;
-    final progress = goal <= 0
-        ? 0.0
-        : (summary.steps / (goal * summary.records.length)).clamp(0.0, 1.0);
+    final progress = summary.goalProgress;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(

@@ -15,6 +15,22 @@ class ActivityRecord {
 
   bool get completed => steps >= goal;
 
+  ActivityRecord copyWith({
+    DateTime? date,
+    int? steps,
+    int? goal,
+    int? activeMinutes,
+    Map<int, int>? hourlySteps,
+  }) {
+    return ActivityRecord(
+      date: date ?? this.date,
+      steps: steps ?? this.steps,
+      goal: goal ?? this.goal,
+      activeMinutes: activeMinutes ?? this.activeMinutes,
+      hourlySteps: hourlySteps ?? this.hourlySteps,
+    );
+  }
+
   Map<String, Object> toJson() => {
     'date': dateKey(date),
     'steps': steps,

@@ -1,4 +1,5 @@
 import 'package:step_counting/models/activity_record.dart';
+import 'package:step_counting/services/activity_calculations.dart';
 
 enum ReportPeriod { daily, weekly, monthly }
 
@@ -43,6 +44,10 @@ class ReportSummary {
   final int currentStreak;
   final int longestStreak;
   final int totalGoals;
+
+  double get goalProgress => ActivityCalculations.goalProgress(
+    records.map((record) => (steps: record.steps, goal: record.goal)).toList(),
+  );
 }
 
 class ReportDataService {
@@ -72,7 +77,9 @@ class ReportDataService {
   ReportSummary summarize(
     List<ActivityRecord> allRecords,
     ReportRange range,
-    double heightCm,
+    double heightCm, {
+    double weightKg = 70,
+  }) {
   ) {
     final records = allRecords.where((record) {
       final date = _day(record.date);
@@ -83,11 +90,22 @@ class ReportDataService {
     final average = records.isEmpty ? 0 : (steps / records.length).round();
     final distance = records.fold<double>(
       0,
-      (sum, record) => sum + record.steps * (heightCm * 0.415 / 100) / 1000,
+      (sum, record) =>
+          sum +
+          ActivityCalculations.distanceKm(
+            steps: record.steps,
+            heightCm: heightCm,
+          ),
     );
     final calories = records.fold<int>(
       0,
-      (sum, record) => sum + (record.steps * 0.04).round(),
+      (sum, record) =>
+          sum +
+          ActivityCalculations.estimatedCalories(
+            steps: record.steps,
+            weightKg: weightKg,
+            activeMinutes: record.activeMinutes,
+          ),
     );
     final activeMinutes = records.fold<int>(
       0,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:step_counting/services/activity_repository.dart';
 
 enum DistanceUnit { kilometers, miles }
 
@@ -262,6 +263,8 @@ class SettingsStore {
     required String gender,
     required double heightCm,
     required int goal,
+    DateTime? birthday,
+    double? weightKg,
   }) async {
     await load();
     final prefs = await SharedPreferences.getInstance();
@@ -270,12 +273,15 @@ class SettingsStore {
       gender: gender,
       heightCm: heightCm,
       dailyGoal: goal,
+      birthday: birthday,
+      weightKg: weightKg,
     );
     await update(updated);
     await prefs.setBool('profile_initialized', true);
   }
 
   Future<void> update(SettingsSnapshot snapshot) async {
+    final previousGoal = value.dailyGoal;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('profile_first_name', snapshot.firstName);
     await prefs.setString('profile_last_name', snapshot.lastName);
@@ -347,6 +353,12 @@ class SettingsStore {
     await prefs.setBool('high_contrast', snapshot.highContrast);
     await prefs.setBool('reduce_motion', snapshot.reduceMotion);
     notifier.value = snapshot;
+    if (previousGoal != snapshot.dailyGoal) {
+      await ActivityRepository().updateGoalForDate(
+        DateTime.now(),
+        snapshot.dailyGoal,
+      );
+    }
   }
 
   Future<void> completeTutorial() async {
@@ -374,6 +386,7 @@ class SettingsStore {
       throw const FormatException('Invalid StepTrack backup file.');
     }
     final data = decoded['data'] as Map;
+    _validateBackupData(data);
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     for (final entry in data.entries) {
@@ -416,18 +429,10 @@ class SettingsStore {
       weightKg: prefs.getDouble('profile_weight_kg') ?? 70,
       profilePicturePath: prefs.getString('profile_picture_path') ?? '',
       dailyGoal: prefs.getInt('daily_step_goal') ?? 8000,
-      distanceUnit: DistanceUnit.values.byName(
-        prefs.getString('distance_unit') ?? 'kilometers',
-      ),
-      weightUnit: WeightUnit.values.byName(
-        prefs.getString('weight_unit') ?? 'kilograms',
-      ),
-      heightUnit: HeightUnit.values.byName(
-        prefs.getString('height_unit') ?? 'centimeters',
-      ),
-      waterUnit: WaterUnit.values.byName(
-        prefs.getString('water_unit') ?? 'milliliters',
-      ),
+      distanceUnit: _distanceUnit(prefs.getString('distance_unit')),
+      weightUnit: _weightUnit(prefs.getString('weight_unit')),
+      heightUnit: _heightUnit(prefs.getString('height_unit')),
+      waterUnit: _waterUnit(prefs.getString('water_unit')),
       waterGoal: prefs.getInt('daily_water_goal') ?? 2000,
       waterReminderInterval: prefs.getInt('water_reminder_interval') ?? 120,
       dailyReminder: prefs.getBool('notification_daily_reminder') ?? false,
@@ -451,20 +456,14 @@ class SettingsStore {
         prefs.getString('notification_motivation_time'),
         const TimeOfDay(hour: 16, minute: 0),
       ),
-      themeMode: ThemeMode.values.byName(
-        prefs.getString('theme_mode') ?? 'system',
-      ),
+      themeMode: _themeMode(prefs.getString('theme_mode')),
       localeCode: prefs.getString('locale_code') ?? 'en',
       tutorialCompleted: prefs.getBool('tutorial_completed') ?? false,
       soundEnabled: prefs.getBool('sound_enabled') ?? true,
       hapticEnabled: prefs.getBool('haptic_enabled') ?? true,
       customReminderSchedule:
           prefs.getString('custom_reminder_schedule') ?? 'Every day',
-      reminderDays:
-          (prefs.getStringList('reminder_days') ??
-                  ['1', '2', '3', '4', '5', '6', '7'])
-              .map(int.parse)
-              .toList(),
+      reminderDays: _reminderDays(prefs.getStringList('reminder_days')),
       inactivityReminder: prefs.getBool('inactivity_reminder') ?? false,
       inactivityInterval: prefs.getInt('inactivity_interval') ?? 60,
       privacyLocalOnly: prefs.getBool('privacy_local_only') ?? true,
@@ -485,6 +484,56 @@ class SettingsStore {
     final minute = int.tryParse(parts[1]);
     if (hour == null || minute == null) return fallback;
     return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  static DistanceUnit _distanceUnit(String? value) =>
+      DistanceUnit.values.where((unit) => unit.name == value).firstOrNull ??
+      DistanceUnit.kilometers;
+
+  static WeightUnit _weightUnit(String? value) =>
+      WeightUnit.values.where((unit) => unit.name == value).firstOrNull ??
+      WeightUnit.kilograms;
+
+  static HeightUnit _heightUnit(String? value) =>
+      HeightUnit.values.where((unit) => unit.name == value).firstOrNull ??
+      HeightUnit.centimeters;
+
+  static WaterUnit _waterUnit(String? value) =>
+      WaterUnit.values.where((unit) => unit.name == value).firstOrNull ??
+      WaterUnit.milliliters;
+
+  static ThemeMode _themeMode(String? value) =>
+      ThemeMode.values.where((mode) => mode.name == value).firstOrNull ??
+      ThemeMode.system;
+
+  static List<int> _reminderDays(List<String>? values) {
+    final parsed = values
+            ?.map(int.tryParse)
+            .whereType<int>()
+            .where((day) => day >= 1 && day <= 7)
+            .toList() ??
+        <int>[];
+    return parsed.isEmpty ? [1, 2, 3, 4, 5, 6, 7] : parsed;
+  }
+
+  static void _validateBackupData(Map data) {
+    for (final entry in data.entries) {
+      if (entry.key is! String) {
+        throw const FormatException('Backup contains an invalid key.');
+      }
+      final value = entry.value;
+      if (value is! String &&
+          value is! bool &&
+          value is! int &&
+          value is! double &&
+          value is! List) {
+        throw const FormatException('Backup contains unsupported data.');
+      }
+      if (value is List &&
+          value.any((item) => item is! String)) {
+        throw const FormatException('Backup contains invalid list data.');
+      }
+    }
   }
 
   static String _timeKey(TimeOfDay time) =>

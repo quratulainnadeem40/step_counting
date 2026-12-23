@@ -14,12 +14,16 @@ class MainNavigation extends StatefulWidget {
     required this.gender,
     required this.heightCm,
     required this.initialGoal,
+    this.weightKg = 70,
+    this.birthday,
   });
 
   final String firstName;
   final String gender;
   final double heightCm;
   final int initialGoal;
+  final double weightKg;
+  final DateTime? birthday;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -52,6 +56,8 @@ class _MainNavigationState extends State<MainNavigation> {
           gender: widget.gender,
           heightCm: widget.heightCm,
           goal: widget.initialGoal,
+          birthday: widget.birthday,
+          weightKg: widget.weightKg,
         )
         .then((_) => _checkTutorial());
   }
@@ -202,6 +208,7 @@ class _MainNavigationState extends State<MainNavigation> {
         firstName: settings.firstName,
         gender: settings.gender,
         heightCm: settings.heightCm,
+        weightKg: settings.weightKg,
         initialGoal: settings.dailyGoal,
         waterGoal: settings.waterGoal,
         distanceUnit: settings.distanceUnit,
@@ -216,6 +223,7 @@ class _MainNavigationState extends State<MainNavigation> {
       ),
       ReportsScreen(
         heightCm: settings.heightCm,
+        weightKg: settings.weightKg,
         distanceUnit: settings.distanceUnit,
         achievementsKey: _achievementsKey,
         scrollController: _reportsScrollController,

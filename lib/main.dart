@@ -277,6 +277,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
           gender: _gender,
           heightCm: _heightCm,
+          weightKg: _weightKg,
+          birthday: _birthday,
           initialGoal: _parseStepGoal(_dailyGoal),
         ),
         transitionDuration: const Duration(milliseconds: 450),
