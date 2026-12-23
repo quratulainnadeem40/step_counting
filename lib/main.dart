@@ -1,16 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
+import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 void main() {
   runApp(const StepTrackApp());
 }
 
-class StepTrackApp extends StatelessWidget {
+class StepTrackApp extends StatefulWidget {
   const StepTrackApp({super.key});
 
   @override
+  State<StepTrackApp> createState() => _StepTrackAppState();
+}
+
+class _StepTrackAppState extends State<StepTrackApp> {
+  final _store = SettingsStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _store.load();
+    _store.notifier.addListener(_onSettingsChanged);
+  }
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _store.notifier.removeListener(_onSettingsChanged);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final settings = _store.value;
     return MaterialApp(
       title: 'StepTrack',
       debugShowCheckedModeBanner: false,
@@ -67,6 +94,26 @@ class StepTrackApp extends StatelessWidget {
           ),
         ),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF121A19),
+        colorScheme: ColorScheme.fromSeed(
+          brightness: Brightness.dark,
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
+          secondary: AppColors.accent,
+          surface: const Color(0xFF1E2927),
+        ),
+      ),
+      themeMode: settings.themeMode,
+      locale: Locale(settings.localeCode),
+      supportedLocales: const [Locale('en'), Locale('ur')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: const OnboardingFlow(),
     );
   }

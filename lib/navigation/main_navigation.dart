@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:step_counting/screens/home/home_screen.dart';
 import 'package:step_counting/screens/reports/reports_screen.dart';
 import 'package:step_counting/screens/settings/settings_screen.dart';
+import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -24,6 +25,29 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
+  final _store = SettingsStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _store.notifier.addListener(_onSettingsChanged);
+    _store.initializeOnboarding(
+      firstName: widget.firstName,
+      gender: widget.gender,
+      heightCm: widget.heightCm,
+      goal: widget.initialGoal,
+    );
+  }
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _store.notifier.removeListener(_onSettingsChanged);
+    super.dispose();
+  }
 
   void _openReports() {
     setState(() => _selectedIndex = 1);
@@ -31,15 +55,23 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = _store.value;
+    final urdu = settings.localeCode == 'ur';
     final pages = [
       HomeScreen(
-        firstName: widget.firstName,
-        gender: widget.gender,
-        heightCm: widget.heightCm,
-        initialGoal: widget.initialGoal,
+        firstName: settings.firstName,
+        gender: settings.gender,
+        heightCm: settings.heightCm,
+        initialGoal: settings.dailyGoal,
+        waterGoal: settings.waterGoal,
+        distanceUnit: settings.distanceUnit,
+        waterUnit: settings.waterUnit,
         onOpenReports: _openReports,
       ),
-      ReportsScreen(heightCm: widget.heightCm),
+      ReportsScreen(
+        heightCm: settings.heightCm,
+        distanceUnit: settings.distanceUnit,
+      ),
       const SettingsScreen(),
     ];
 
@@ -67,21 +99,21 @@ class _MainNavigationState extends State<MainNavigation> {
             onDestinationSelected: (index) {
               setState(() => _selectedIndex = index);
             },
-            destinations: const [
+            destinations: [
               NavigationDestination(
-                icon: Icon(Icons.directions_walk_outlined),
-                selectedIcon: Icon(Icons.directions_walk_rounded),
-                label: 'Home',
+                icon: const Icon(Icons.directions_walk_outlined),
+                selectedIcon: const Icon(Icons.directions_walk_rounded),
+                label: urdu ? 'گھر' : 'Home',
               ),
               NavigationDestination(
-                icon: Icon(Icons.analytics_outlined),
-                selectedIcon: Icon(Icons.analytics_rounded),
-                label: 'Reports',
+                icon: const Icon(Icons.analytics_outlined),
+                selectedIcon: const Icon(Icons.analytics_rounded),
+                label: urdu ? 'رپورٹس' : 'Reports',
               ),
               NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings_rounded),
-                label: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings_rounded),
+                label: urdu ? 'ترتیبات' : 'Settings',
               ),
             ],
           ),

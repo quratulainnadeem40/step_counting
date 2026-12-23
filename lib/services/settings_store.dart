@@ -1,0 +1,372 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum DistanceUnit { kilometers, miles }
+
+enum WeightUnit { kilograms, pounds }
+
+enum HeightUnit { centimeters, feetInches }
+
+enum WaterUnit { milliliters, fluidOunces }
+
+class SettingsSnapshot {
+  const SettingsSnapshot({
+    required this.firstName,
+    required this.lastName,
+    required this.gender,
+    required this.birthday,
+    required this.heightCm,
+    required this.weightKg,
+    required this.profilePicturePath,
+    required this.dailyGoal,
+    required this.distanceUnit,
+    required this.weightUnit,
+    required this.heightUnit,
+    required this.waterUnit,
+    required this.waterGoal,
+    required this.waterReminderInterval,
+    required this.dailyReminder,
+    required this.goalNotification,
+    required this.dailySummary,
+    required this.waterReminder,
+    required this.motivationReminder,
+    required this.dailyReminderTime,
+    required this.summaryTime,
+    required this.waterReminderTime,
+    required this.motivationTime,
+    required this.themeMode,
+    required this.localeCode,
+  });
+
+  final String firstName;
+  final String lastName;
+  final String gender;
+  final DateTime birthday;
+  final double heightCm;
+  final double weightKg;
+  final String profilePicturePath;
+  final int dailyGoal;
+  final DistanceUnit distanceUnit;
+  final WeightUnit weightUnit;
+  final HeightUnit heightUnit;
+  final WaterUnit waterUnit;
+  final int waterGoal;
+  final int waterReminderInterval;
+  final bool dailyReminder;
+  final bool goalNotification;
+  final bool dailySummary;
+  final bool waterReminder;
+  final bool motivationReminder;
+  final TimeOfDay dailyReminderTime;
+  final TimeOfDay summaryTime;
+  final TimeOfDay waterReminderTime;
+  final TimeOfDay motivationTime;
+  final ThemeMode themeMode;
+  final String localeCode;
+
+  factory SettingsSnapshot.defaults() => SettingsSnapshot(
+    firstName: 'Friend',
+    lastName: '',
+    gender: '',
+    birthday: DateTime(DateTime.now().year - 30, 6, 15),
+    heightCm: 170,
+    weightKg: 70,
+    profilePicturePath: '',
+    dailyGoal: 8000,
+    distanceUnit: DistanceUnit.kilometers,
+    weightUnit: WeightUnit.kilograms,
+    heightUnit: HeightUnit.centimeters,
+    waterUnit: WaterUnit.milliliters,
+    waterGoal: 2000,
+    waterReminderInterval: 120,
+    dailyReminder: false,
+    goalNotification: true,
+    dailySummary: false,
+    waterReminder: false,
+    motivationReminder: false,
+    dailyReminderTime: const TimeOfDay(hour: 8, minute: 0),
+    summaryTime: const TimeOfDay(hour: 20, minute: 0),
+    waterReminderTime: const TimeOfDay(hour: 10, minute: 0),
+    motivationTime: const TimeOfDay(hour: 16, minute: 0),
+    themeMode: ThemeMode.system,
+    localeCode: 'en',
+  );
+
+  SettingsSnapshot copyWith({
+    String? firstName,
+    String? lastName,
+    String? gender,
+    DateTime? birthday,
+    double? heightCm,
+    double? weightKg,
+    String? profilePicturePath,
+    int? dailyGoal,
+    DistanceUnit? distanceUnit,
+    WeightUnit? weightUnit,
+    HeightUnit? heightUnit,
+    WaterUnit? waterUnit,
+    int? waterGoal,
+    int? waterReminderInterval,
+    bool? dailyReminder,
+    bool? goalNotification,
+    bool? dailySummary,
+    bool? waterReminder,
+    bool? motivationReminder,
+    TimeOfDay? dailyReminderTime,
+    TimeOfDay? summaryTime,
+    TimeOfDay? waterReminderTime,
+    TimeOfDay? motivationTime,
+    ThemeMode? themeMode,
+    String? localeCode,
+  }) {
+    return SettingsSnapshot(
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      gender: gender ?? this.gender,
+      birthday: birthday ?? this.birthday,
+      heightCm: heightCm ?? this.heightCm,
+      weightKg: weightKg ?? this.weightKg,
+      profilePicturePath: profilePicturePath ?? this.profilePicturePath,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
+      distanceUnit: distanceUnit ?? this.distanceUnit,
+      weightUnit: weightUnit ?? this.weightUnit,
+      heightUnit: heightUnit ?? this.heightUnit,
+      waterUnit: waterUnit ?? this.waterUnit,
+      waterGoal: waterGoal ?? this.waterGoal,
+      waterReminderInterval:
+          waterReminderInterval ?? this.waterReminderInterval,
+      dailyReminder: dailyReminder ?? this.dailyReminder,
+      goalNotification: goalNotification ?? this.goalNotification,
+      dailySummary: dailySummary ?? this.dailySummary,
+      waterReminder: waterReminder ?? this.waterReminder,
+      motivationReminder: motivationReminder ?? this.motivationReminder,
+      dailyReminderTime: dailyReminderTime ?? this.dailyReminderTime,
+      summaryTime: summaryTime ?? this.summaryTime,
+      waterReminderTime: waterReminderTime ?? this.waterReminderTime,
+      motivationTime: motivationTime ?? this.motivationTime,
+      themeMode: themeMode ?? this.themeMode,
+      localeCode: localeCode ?? this.localeCode,
+    );
+  }
+
+  int get age {
+    final now = DateTime.now();
+    var result = now.year - birthday.year;
+    if (now.month < birthday.month ||
+        (now.month == birthday.month && now.day < birthday.day)) {
+      result--;
+    }
+    return result;
+  }
+}
+
+class SettingsStore {
+  SettingsStore._();
+
+  static final instance = SettingsStore._();
+
+  final notifier = ValueNotifier<SettingsSnapshot>(SettingsSnapshot.defaults());
+  bool _loaded = false;
+
+  SettingsSnapshot get value => notifier.value;
+
+  Future<void> load() async {
+    if (_loaded) return;
+    final prefs = await SharedPreferences.getInstance();
+    notifier.value = _read(prefs);
+    _loaded = true;
+  }
+
+  Future<void> reload() async {
+    final prefs = await SharedPreferences.getInstance();
+    notifier.value = _read(prefs);
+    _loaded = true;
+  }
+
+  Future<void> initializeOnboarding({
+    required String firstName,
+    required String gender,
+    required double heightCm,
+    required int goal,
+  }) async {
+    await load();
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('profile_initialized') == true) return;
+    final updated = value.copyWith(
+      firstName: firstName,
+      gender: gender,
+      heightCm: heightCm,
+      dailyGoal: goal,
+    );
+    await update(updated);
+    await prefs.setBool('profile_initialized', true);
+  }
+
+  Future<void> update(SettingsSnapshot snapshot) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profile_first_name', snapshot.firstName);
+    await prefs.setString('profile_last_name', snapshot.lastName);
+    await prefs.setString('profile_gender', snapshot.gender);
+    await prefs.setString(
+      'profile_birthday',
+      snapshot.birthday.toIso8601String(),
+    );
+    await prefs.setDouble('profile_height_cm', snapshot.heightCm);
+    await prefs.setDouble('profile_weight_kg', snapshot.weightKg);
+    await prefs.setString('profile_picture_path', snapshot.profilePicturePath);
+    await prefs.setInt('daily_step_goal', snapshot.dailyGoal);
+    await prefs.setString('distance_unit', snapshot.distanceUnit.name);
+    await prefs.setString('weight_unit', snapshot.weightUnit.name);
+    await prefs.setString('height_unit', snapshot.heightUnit.name);
+    await prefs.setString('water_unit', snapshot.waterUnit.name);
+    await prefs.setInt('daily_water_goal', snapshot.waterGoal);
+    await prefs.setInt(
+      'water_reminder_interval',
+      snapshot.waterReminderInterval,
+    );
+    await prefs.setBool('notification_daily_reminder', snapshot.dailyReminder);
+    await prefs.setBool(
+      'notification_goal_completion',
+      snapshot.goalNotification,
+    );
+    await prefs.setBool('notification_daily_summary', snapshot.dailySummary);
+    await prefs.setBool('notification_water_reminder', snapshot.waterReminder);
+    await prefs.setBool('notification_motivation', snapshot.motivationReminder);
+    await prefs.setString(
+      'notification_daily_time',
+      _timeKey(snapshot.dailyReminderTime),
+    );
+    await prefs.setString(
+      'notification_summary_time',
+      _timeKey(snapshot.summaryTime),
+    );
+    await prefs.setString(
+      'notification_water_time',
+      _timeKey(snapshot.waterReminderTime),
+    );
+    await prefs.setString(
+      'notification_motivation_time',
+      _timeKey(snapshot.motivationTime),
+    );
+    await prefs.setString('theme_mode', snapshot.themeMode.name);
+    await prefs.setString('locale_code', snapshot.localeCode);
+    notifier.value = snapshot;
+  }
+
+  Future<String> backupJson() async {
+    final prefs = await SharedPreferences.getInstance();
+    final data = <String, Object?>{};
+    for (final key in prefs.getKeys()) {
+      data[key] = prefs.get(key);
+    }
+    return jsonEncode({'version': 1, 'data': data});
+  }
+
+  Future<void> restoreJson(String json) async {
+    final decoded = jsonDecode(json);
+    if (decoded is! Map<String, Object?> ||
+        decoded['version'] != 1 ||
+        decoded['data'] is! Map) {
+      throw const FormatException('Invalid StepTrack backup file.');
+    }
+    final data = decoded['data'] as Map;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    for (final entry in data.entries) {
+      final key = entry.key.toString();
+      final value = entry.value;
+      if (value is String) {
+        await prefs.setString(key, value);
+      } else if (value is bool) {
+        await prefs.setBool(key, value);
+      } else if (value is int) {
+        await prefs.setInt(key, value);
+      } else if (value is double) {
+        await prefs.setDouble(key, value);
+      } else if (value is List) {
+        await prefs.setStringList(key, value.cast<String>());
+      } else {
+        throw const FormatException('Backup contains unsupported data.');
+      }
+    }
+    await reload();
+  }
+
+  Future<void> resetApplicationData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    notifier.value = SettingsSnapshot.defaults();
+    _loaded = true;
+  }
+
+  SettingsSnapshot _read(SharedPreferences prefs) {
+    final birthday = DateTime.tryParse(
+      prefs.getString('profile_birthday') ?? '',
+    );
+    return SettingsSnapshot(
+      firstName: prefs.getString('profile_first_name') ?? 'Friend',
+      lastName: prefs.getString('profile_last_name') ?? '',
+      gender: prefs.getString('profile_gender') ?? '',
+      birthday: birthday ?? DateTime(DateTime.now().year - 30, 6, 15),
+      heightCm: prefs.getDouble('profile_height_cm') ?? 170,
+      weightKg: prefs.getDouble('profile_weight_kg') ?? 70,
+      profilePicturePath: prefs.getString('profile_picture_path') ?? '',
+      dailyGoal: prefs.getInt('daily_step_goal') ?? 8000,
+      distanceUnit: DistanceUnit.values.byName(
+        prefs.getString('distance_unit') ?? 'kilometers',
+      ),
+      weightUnit: WeightUnit.values.byName(
+        prefs.getString('weight_unit') ?? 'kilograms',
+      ),
+      heightUnit: HeightUnit.values.byName(
+        prefs.getString('height_unit') ?? 'centimeters',
+      ),
+      waterUnit: WaterUnit.values.byName(
+        prefs.getString('water_unit') ?? 'milliliters',
+      ),
+      waterGoal: prefs.getInt('daily_water_goal') ?? 2000,
+      waterReminderInterval: prefs.getInt('water_reminder_interval') ?? 120,
+      dailyReminder: prefs.getBool('notification_daily_reminder') ?? false,
+      goalNotification: prefs.getBool('notification_goal_completion') ?? true,
+      dailySummary: prefs.getBool('notification_daily_summary') ?? false,
+      waterReminder: prefs.getBool('notification_water_reminder') ?? false,
+      motivationReminder: prefs.getBool('notification_motivation') ?? false,
+      dailyReminderTime: _readTime(
+        prefs.getString('notification_daily_time'),
+        const TimeOfDay(hour: 8, minute: 0),
+      ),
+      summaryTime: _readTime(
+        prefs.getString('notification_summary_time'),
+        const TimeOfDay(hour: 20, minute: 0),
+      ),
+      waterReminderTime: _readTime(
+        prefs.getString('notification_water_time'),
+        const TimeOfDay(hour: 10, minute: 0),
+      ),
+      motivationTime: _readTime(
+        prefs.getString('notification_motivation_time'),
+        const TimeOfDay(hour: 16, minute: 0),
+      ),
+      themeMode: ThemeMode.values.byName(
+        prefs.getString('theme_mode') ?? 'system',
+      ),
+      localeCode: prefs.getString('locale_code') ?? 'en',
+    );
+  }
+
+  static TimeOfDay _readTime(String? value, TimeOfDay fallback) {
+    if (value == null) return fallback;
+    final parts = value.split(':');
+    if (parts.length != 2) return fallback;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return fallback;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  static String _timeKey(TimeOfDay time) =>
+      '${time.hour.toString().padLeft(2, '0')}:'
+      '${time.minute.toString().padLeft(2, '0')}';
+}

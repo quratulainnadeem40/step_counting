@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/services/preferences_service.dart';
+import 'package:step_counting/services/notification_service.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
+import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,6 +15,9 @@ class HomeScreen extends StatefulWidget {
     required this.gender,
     required this.heightCm,
     required this.initialGoal,
+    required this.waterGoal,
+    required this.distanceUnit,
+    required this.waterUnit,
     required this.onOpenReports,
   });
 
@@ -20,6 +25,9 @@ class HomeScreen extends StatefulWidget {
   final String gender;
   final double heightCm;
   final int initialGoal;
+  final int waterGoal;
+  final DistanceUnit distanceUnit;
+  final WaterUnit waterUnit;
   final VoidCallback onOpenReports;
 
   @override
@@ -60,6 +68,14 @@ class _HomeScreenState extends State<HomeScreen> {
     await _tracking.start();
   }
 
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialGoal != widget.initialGoal) {
+      setState(() => _goal = widget.initialGoal);
+    }
+  }
+
   void _onTrackingState(StepTrackingState state) {
     if (!mounted) return;
     setState(() {
@@ -77,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _achievementSaved = true;
     setState(() => _celebrating = true);
     await _preferences.saveAchievement(_steps, _goal);
+    await NotificationService.instance.showGoalCompleted(_steps);
     _celebrationTimer?.cancel();
     _celebrationTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) setState(() => _celebrating = false);
@@ -191,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   distanceKm: _distanceKm,
                   calories: _calories,
                   activeMinutes: _activeMinutes,
+                  distanceUnit: widget.distanceUnit,
                 ),
               ),
             ),
@@ -210,6 +228,8 @@ class _HomeScreenState extends State<HomeScreen> {
               sliver: SliverToBoxAdapter(
                 child: _WaterCard(
                   intake: _waterIntake,
+                  goal: widget.waterGoal,
+                  unit: widget.waterUnit,
                   entries: _waterEntries,
                   onAdd: _openWaterSheet,
                   onRemove: _removeWater,
@@ -224,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   distanceKm: _distanceKm,
                   activeMinutes: _activeMinutes,
                   goal: _goal,
+                  distanceUnit: widget.distanceUnit,
                   onOpenReports: widget.onOpenReports,
                 ),
               ),
@@ -372,6 +393,7 @@ class _HomeScreenState extends State<HomeScreen> {
           steps: _steps,
           goal: _goal,
           waterIntake: _waterIntake,
+          waterUnit: widget.waterUnit,
         ),
       ),
     );
@@ -734,11 +756,13 @@ class _ActivityStats extends StatelessWidget {
     required this.distanceKm,
     required this.calories,
     required this.activeMinutes,
+    required this.distanceUnit,
   });
 
   final double distanceKm;
   final int calories;
   final int activeMinutes;
+  final DistanceUnit distanceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -750,7 +774,7 @@ class _ActivityStats extends StatelessWidget {
           child: _StatCard(
             icon: Icons.route_rounded,
             label: 'Distance',
-            value: '${distanceKm.toStringAsFixed(2)} km',
+            value: _distanceLabel(distanceKm, distanceUnit),
           ),
         ),
         const SizedBox(width: 10),
@@ -907,20 +931,23 @@ class _DailyGoalCard extends StatelessWidget {
 class _WaterCard extends StatelessWidget {
   const _WaterCard({
     required this.intake,
+    required this.goal,
+    required this.unit,
     required this.entries,
     required this.onAdd,
     required this.onRemove,
   });
 
   final int intake;
+  final int goal;
+  final WaterUnit unit;
   final List<int> entries;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    const dailyGoal = 2000;
-    final progress = (intake / dailyGoal).clamp(0.0, 1.0);
+    final progress = (intake / goal).clamp(0.0, 1.0);
     return _DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,7 +980,7 @@ class _WaterCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '$intake / $dailyGoal ml',
+                      '${_waterLabel(intake, unit)} / ${_waterLabel(goal, unit)}',
                       style: const TextStyle(
                         color: AppColors.secondaryText,
                         fontSize: 13,
@@ -1013,6 +1040,7 @@ class _TodayActivity extends StatelessWidget {
     required this.distanceKm,
     required this.activeMinutes,
     required this.goal,
+    required this.distanceUnit,
     required this.onOpenReports,
   });
 
@@ -1020,6 +1048,7 @@ class _TodayActivity extends StatelessWidget {
   final double distanceKm;
   final int activeMinutes;
   final int goal;
+  final DistanceUnit distanceUnit;
   final VoidCallback onOpenReports;
 
   @override
@@ -1066,7 +1095,7 @@ class _TodayActivity extends StatelessWidget {
                   child: _ActivityMetric(
                     icon: Icons.route_rounded,
                     label: 'Distance',
-                    value: '${distanceKm.toStringAsFixed(2)} km',
+                    value: _distanceLabel(distanceKm, distanceUnit),
                   ),
                 ),
               ],
@@ -1593,11 +1622,13 @@ class WidgetSelectionPage extends StatelessWidget {
     required this.steps,
     required this.goal,
     required this.waterIntake,
+    required this.waterUnit,
   });
 
   final int steps;
   final int goal;
   final int waterIntake;
+  final WaterUnit waterUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -1626,7 +1657,7 @@ class WidgetSelectionPage extends StatelessWidget {
           _WidgetPreview(
             title: 'Water Widget',
             icon: Icons.water_drop_rounded,
-            value: '$waterIntake ml',
+            value: _waterLabel(waterIntake, waterUnit),
             subtitle: 'Today\'s water intake',
           ),
         ],
@@ -1700,4 +1731,18 @@ class _WidgetPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+String _distanceLabel(double kilometers, DistanceUnit unit) {
+  if (unit == DistanceUnit.miles) {
+    return '${(kilometers * 0.621371).toStringAsFixed(2)} mi';
+  }
+  return '${kilometers.toStringAsFixed(2)} km';
+}
+
+String _waterLabel(int milliliters, WaterUnit unit) {
+  if (unit == WaterUnit.fluidOunces) {
+    return '${(milliliters / 29.5735).toStringAsFixed(1)} fl oz';
+  }
+  return '$milliliters ml';
 }

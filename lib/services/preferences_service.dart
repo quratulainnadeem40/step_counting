@@ -37,6 +37,11 @@ class PreferencesService {
     await prefs.setStringList(key, values);
   }
 
+  Future<void> resetTodayWater() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_waterKey(DateTime.now()), []);
+  }
+
   Future<void> saveAchievement(int steps, int goal) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(

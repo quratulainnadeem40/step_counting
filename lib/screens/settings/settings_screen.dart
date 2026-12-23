@@ -1,47 +1,218 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:step_counting/screens/settings/settings_detail_screens.dart';
+import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const _NavigationPlaceholder(
-      title: 'Settings',
-      icon: Icons.settings_rounded,
-    );
-  }
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _NavigationPlaceholder extends StatelessWidget {
-  const _NavigationPlaceholder({required this.title, required this.icon});
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _store = SettingsStore.instance;
 
-  final String title;
-  final IconData icon;
+  @override
+  void initState() {
+    super.initState();
+    _store.load();
+    _store.notifier.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _store.notifier.removeListener(_onChanged);
+    super.dispose();
+  }
+
+  void _open(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: const BoxDecoration(
-                color: AppColors.secondary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 42, color: AppColors.primary),
+    final value = _store.value;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              sliver: SliverToBoxAdapter(child: _SettingsHeader(value: value)),
             ),
-            const SizedBox(height: 18),
-            Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.text,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  _SettingsSection(
+                    title: 'Personal Information',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.person_outline_rounded,
+                        title: 'Personal Information',
+                        subtitle: 'Profile, birthday, height and weight',
+                        onTap: () => _open(ProfileDetailsPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Activity Goals',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.flag_outlined,
+                        title: 'Daily Step Goal',
+                        subtitle: '${_number(value.dailyGoal)} steps',
+                        onTap: () => _open(GoalSettingsPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Step Tracking',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.directions_walk_rounded,
+                        title: 'Tracking Settings',
+                        subtitle: 'Permission, sensor and troubleshooting',
+                        onTap: () => _open(const TrackingSettingsPage()),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Measurement Preferences',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.straighten_rounded,
+                        title: 'Units',
+                        subtitle: 'Distance, weight, height and water',
+                        onTap: () =>
+                            _open(MeasurementPreferencesPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Notifications',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.notifications_none_rounded,
+                        title: 'Reminder Preferences',
+                        subtitle: 'Walking, goal, summary and water',
+                        onTap: () =>
+                            _open(NotificationSettingsPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Water Preferences',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.water_drop_outlined,
+                        title: 'Water Tracking',
+                        subtitle:
+                            '${_waterLabel(value.waterGoal, value.waterUnit)} daily goal',
+                        onTap: () =>
+                            _open(WaterPreferencesPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Widgets',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.widgets_outlined,
+                        title: 'Home Screen Widgets',
+                        subtitle: 'Preview and Android widget instructions',
+                        onTap: () => _open(WidgetSettingsPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Appearance',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.palette_outlined,
+                        title: 'Theme',
+                        subtitle: _themeLabel(value.themeMode),
+                        onTap: () =>
+                            _open(AppearanceSettingsPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Language',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.language_rounded,
+                        title: 'Application Language',
+                        subtitle: value.localeCode == 'ur' ? 'Urdu' : 'English',
+                        onTap: () =>
+                            _open(LanguageSettingsPage(initial: value)),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Data & Storage',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.storage_rounded,
+                        title: 'Manage App Data',
+                        subtitle: 'Backup, restore, export and reset',
+                        onTap: () => _open(const DataManagementPage()),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Privacy & Permissions',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.shield_outlined,
+                        title: 'Privacy & Permissions',
+                        subtitle: 'Local storage and Android permissions',
+                        onTap: () => _open(const PrivacyPermissionsPage()),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Help & Support',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.help_outline_rounded,
+                        title: 'FAQs and Troubleshooting',
+                        subtitle: 'Learn how StepTrack works',
+                        onTap: () => _open(const HelpSupportPage()),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'About StepTrack',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.info_outline_rounded,
+                        title: 'About StepTrack',
+                        subtitle: 'Version, app and privacy information',
+                        onTap: () => _open(const AboutStepTrackPage()),
+                      ),
+                    ],
+                  ),
+                  _SettingsSection(
+                    title: 'Rate & Share App',
+                    tiles: [
+                      _SettingsTile(
+                        icon: Icons.star_outline_rounded,
+                        title: 'Rate & Share',
+                        subtitle: 'Open Android Play Store or share',
+                        onTap: () => _open(const RateSharePage()),
+                      ),
+                    ],
+                  ),
+                ]),
               ),
             ),
           ],
@@ -49,4 +220,191 @@ class _NavigationPlaceholder extends StatelessWidget {
       ),
     );
   }
+
+  String _themeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'Light Mode';
+      case ThemeMode.dark:
+        return 'Dark Mode';
+      case ThemeMode.system:
+        return 'System Default';
+    }
+  }
+}
+
+class _SettingsHeader extends StatelessWidget {
+  const _SettingsHeader({required this.value});
+
+  final SettingsSnapshot value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value.localeCode == 'ur' ? 'ترتیبات' : 'Settings',
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                value.localeCode == 'ur'
+                    ? 'اپلیکیشن اور ترجیحات کا انتظام کریں'
+                    : 'Manage your app and preferences',
+                style: const TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ),
+        CircleAvatar(
+          radius: 26,
+          backgroundColor: AppColors.secondary,
+          backgroundImage: value.profilePicturePath.isEmpty
+              ? null
+              : FileImage(File(value.profilePicturePath)),
+          child: value.profilePicturePath.isEmpty
+              ? const Icon(
+                  Icons.person_outline_rounded,
+                  color: AppColors.primary,
+                )
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({required this.title, required this.tiles});
+
+  final String title;
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: AppColors.secondaryText,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.05),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(children: tiles),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: AppColors.secondary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppColors.primary, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.secondaryText,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _number(int value) => value.toString().replaceAllMapped(
+  RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+  (match) => '${match[1]},',
+);
+
+String _waterLabel(int milliliters, WaterUnit unit) {
+  if (unit == WaterUnit.fluidOunces) {
+    return '${(milliliters / 29.5735).toStringAsFixed(1)} fl oz';
+  }
+  return '$milliliters ml';
 }

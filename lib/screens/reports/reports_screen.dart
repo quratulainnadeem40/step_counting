@@ -6,12 +6,18 @@ import 'package:step_counting/screens/reports/report_detail_sheets.dart';
 import 'package:step_counting/services/activity_repository.dart';
 import 'package:step_counting/services/report_data_service.dart';
 import 'package:step_counting/services/report_export_service.dart';
+import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class ReportsScreen extends StatefulWidget {
-  const ReportsScreen({super.key, required this.heightCm});
+  const ReportsScreen({
+    super.key,
+    required this.heightCm,
+    required this.distanceUnit,
+  });
 
   final double heightCm;
+  final DistanceUnit distanceUnit;
 
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
@@ -129,6 +135,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                             setState(() => _selectedBar = index);
                           },
                           heightCm: widget.heightCm,
+                          distanceUnit: widget.distanceUnit,
                         ),
                       ),
                     ),
@@ -150,7 +157,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                       sliver: SliverToBoxAdapter(
-                        child: _ActivityStatistics(summary: _summary),
+                        child: _ActivityStatistics(
+                          summary: _summary,
+                          distanceUnit: widget.distanceUnit,
+                        ),
                       ),
                     ),
                     SliverPadding(
@@ -159,6 +169,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         child: _BestDayCard(
                           summary: _summary,
                           heightCm: widget.heightCm,
+                          distanceUnit: widget.distanceUnit,
                         ),
                       ),
                     ),
@@ -168,6 +179,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         child: _HistorySection(
                           summary: _summary,
                           heightCm: widget.heightCm,
+                          distanceUnit: widget.distanceUnit,
                           onDate: _openHistoryDetail,
                         ),
                       ),
@@ -314,8 +326,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _HistoryDetailSheet(record: record, heightCm: widget.heightCm),
+      builder: (_) => _HistoryDetailSheet(
+        record: record,
+        heightCm: widget.heightCm,
+        distanceUnit: widget.distanceUnit,
+      ),
     );
   }
 
@@ -646,6 +661,7 @@ class _ActivityGraph extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     required this.heightCm,
+    required this.distanceUnit,
   });
 
   final ReportPeriod period;
@@ -655,6 +671,7 @@ class _ActivityGraph extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final double heightCm;
+  final DistanceUnit distanceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -719,7 +736,11 @@ class _ActivityGraph extends StatelessWidget {
             ),
           if (selected != null) ...[
             const SizedBox(height: 16),
-            _SelectedBarDetails(point: selected, heightCm: heightCm),
+            _SelectedBarDetails(
+              point: selected,
+              heightCm: heightCm,
+              distanceUnit: distanceUnit,
+            ),
           ],
         ],
       ),
@@ -840,10 +861,15 @@ class _BarChartPainter extends CustomPainter {
 }
 
 class _SelectedBarDetails extends StatelessWidget {
-  const _SelectedBarDetails({required this.point, required this.heightCm});
+  const _SelectedBarDetails({
+    required this.point,
+    required this.heightCm,
+    required this.distanceUnit,
+  });
 
   final _ChartPoint point;
   final double heightCm;
+  final DistanceUnit distanceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -877,7 +903,7 @@ class _SelectedBarDetails extends StatelessWidget {
               _DetailChip(label: 'Goal', value: '$progress%'),
               _DetailChip(
                 label: 'Distance',
-                value: '${distance.toStringAsFixed(2)} km',
+                value: _distanceLabel(distance, distanceUnit),
               ),
               _DetailChip(label: 'Calories', value: '$calories kcal'),
             ],
@@ -1131,9 +1157,13 @@ class _ComparisonRow extends StatelessWidget {
 }
 
 class _ActivityStatistics extends StatelessWidget {
-  const _ActivityStatistics({required this.summary});
+  const _ActivityStatistics({
+    required this.summary,
+    required this.distanceUnit,
+  });
 
   final ReportSummary summary;
+  final DistanceUnit distanceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -1166,7 +1196,7 @@ class _ActivityStatistics extends StatelessWidget {
               child: _StatCard(
                 icon: Icons.route_rounded,
                 label: 'Distance',
-                value: '${summary.distanceKm.toStringAsFixed(2)} km',
+                value: _distanceLabel(summary.distanceKm, distanceUnit),
               ),
             ),
           ],
@@ -1243,10 +1273,15 @@ class _StatCard extends StatelessWidget {
 }
 
 class _BestDayCard extends StatelessWidget {
-  const _BestDayCard({required this.summary, required this.heightCm});
+  const _BestDayCard({
+    required this.summary,
+    required this.heightCm,
+    required this.distanceUnit,
+  });
 
   final ReportSummary summary;
   final double heightCm;
+  final DistanceUnit distanceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -1283,7 +1318,7 @@ class _BestDayCard extends StatelessWidget {
                       ),
                       Text(
                         '${_number(best.steps)} steps · '
-                        '${(best.steps * (heightCm * .415 / 100) / 1000).toStringAsFixed(2)} km',
+                        '${_distanceLabel(best.steps * (heightCm * .415 / 100) / 1000, distanceUnit)}',
                         style: const TextStyle(
                           color: AppColors.secondaryText,
                           fontSize: 12,
@@ -1310,11 +1345,13 @@ class _HistorySection extends StatelessWidget {
   const _HistorySection({
     required this.summary,
     required this.heightCm,
+    required this.distanceUnit,
     required this.onDate,
   });
 
   final ReportSummary summary;
   final double heightCm;
+  final DistanceUnit distanceUnit;
   final ValueChanged<ActivityRecord> onDate;
 
   @override
@@ -1365,7 +1402,7 @@ class _HistorySection extends StatelessWidget {
                               ),
                               Text(
                                 '${_number(record.steps)} steps · '
-                                '${distance.toStringAsFixed(2)} km',
+                                '${_distanceLabel(distance, distanceUnit)}',
                                 style: const TextStyle(
                                   color: AppColors.secondaryText,
                                   fontSize: 12,
@@ -1598,10 +1635,15 @@ class _ReportCard extends StatelessWidget {
 }
 
 class _HistoryDetailSheet extends StatelessWidget {
-  const _HistoryDetailSheet({required this.record, required this.heightCm});
+  const _HistoryDetailSheet({
+    required this.record,
+    required this.heightCm,
+    required this.distanceUnit,
+  });
 
   final ActivityRecord record;
   final double heightCm;
+  final DistanceUnit distanceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -1635,7 +1677,7 @@ class _HistoryDetailSheet extends StatelessWidget {
             ),
             _DetailRow(
               label: 'Distance',
-              value: '${distance.toStringAsFixed(2)} km',
+              value: _distanceLabel(distance, distanceUnit),
             ),
             _DetailRow(label: 'Estimated calories', value: '$calories kcal'),
             _DetailRow(
@@ -1825,4 +1867,11 @@ String _duration(int minutes) {
   final hours = minutes ~/ 60;
   final remaining = minutes % 60;
   return hours > 0 ? '${hours}h ${remaining}m' : '${remaining}m';
+}
+
+String _distanceLabel(double kilometers, DistanceUnit unit) {
+  if (unit == DistanceUnit.miles) {
+    return '${(kilometers * 0.621371).toStringAsFixed(2)} mi';
+  }
+  return '${kilometers.toStringAsFixed(2)} km';
 }
