@@ -97,12 +97,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     setState(() => _screen++);
   }
 
-  void _back() {
-    if (_screen > 0) {
-      setState(() => _screen--);
-    }
-  }
-
   void _openApp() {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
@@ -186,11 +180,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         child: Column(
           children: [
             if (_screen > 0 && _screen < screens.length - 1)
-              OnboardingHeader(
-                currentStep: _screen,
-                totalSteps: 7,
-                onBack: _back,
-              ),
+              OnboardingHeader(currentStep: _screen, totalSteps: 7),
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 320),
@@ -224,12 +214,10 @@ class OnboardingHeader extends StatelessWidget {
     super.key,
     required this.currentStep,
     required this.totalSteps,
-    required this.onBack,
   });
 
   final int currentStep;
   final int totalSteps;
-  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -237,12 +225,6 @@ class OnboardingHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
       child: Row(
         children: [
-          IconButton(
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColors.text,
-          ),
-          const SizedBox(width: 8),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(99),

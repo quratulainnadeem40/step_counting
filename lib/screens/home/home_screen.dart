@@ -485,7 +485,10 @@ class _StepCounterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isReady = status == StepTrackingStatus.tracking;
+    final isReady =
+        status == StepTrackingStatus.tracking ||
+        status == StepTrackingStatus.loading;
+    final isLoading = status == StepTrackingStatus.loading;
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
       decoration: BoxDecoration(
@@ -577,9 +580,9 @@ class _StepCounterCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 7),
-                      const Text(
-                        'TODAY\'S STEPS',
-                        style: TextStyle(
+                      Text(
+                        isLoading ? 'CONNECTING SENSOR...' : 'TODAY\'S STEPS',
+                        style: const TextStyle(
                           color: AppColors.secondaryText,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,

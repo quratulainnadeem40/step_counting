@@ -26,6 +26,7 @@ class StepTrackingService {
 
   final _controller = StreamController<StepTrackingState>.broadcast();
   StreamSubscription<StepCount>? _subscription;
+  Timer? _sensorTimeout;
   SharedPreferences? _prefs;
   final _activityRepository = ActivityRepository();
   int _storedRaw = -1;
@@ -37,6 +38,7 @@ class StepTrackingService {
   Stream<StepTrackingState> get stream => _controller.stream;
 
   Future<void> start() async {
+    _sensorTimeout?.cancel();
     _controller.add(
       const StepTrackingState(steps: 0, status: StepTrackingStatus.loading),
     );
@@ -61,11 +63,21 @@ class StepTrackingService {
 
     await _subscription?.cancel();
     try {
+      _sensorTimeout = Timer(const Duration(seconds: 8), () {
+        _controller.add(
+          StepTrackingState(
+            steps: _todaySteps,
+            status: StepTrackingStatus.unavailable,
+            message: 'No step sensor event was received. Check sensor access and retry.',
+          ),
+        );
+      });
       _subscription = Pedometer.stepCountStream.listen(
         _onStepCount,
         onError: _onError,
       );
     } on Exception catch (_) {
+      _sensorTimeout?.cancel();
       _controller.add(
         const StepTrackingState(
           steps: 0,
@@ -102,6 +114,7 @@ class StepTrackingService {
   }
 
   Future<void> _onStepCount(StepCount event) async {
+    _sensorTimeout?.cancel();
     final today = _dateKey(DateTime.now());
     if (_storedDate != today) {
       _storedDate = today;
@@ -145,6 +158,7 @@ class StepTrackingService {
   }
 
   void _onError(Object error) {
+    _sensorTimeout?.cancel();
     _controller.add(
       StepTrackingState(
         steps: _todaySteps,
@@ -173,6 +187,7 @@ class StepTrackingService {
       '${date.day.toString().padLeft(2, '0')}';
 
   Future<void> dispose() async {
+    _sensorTimeout?.cancel();
     await _subscription?.cancel();
     await _controller.close();
   }
