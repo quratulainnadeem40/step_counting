@@ -710,10 +710,11 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
             value: _value.waterReminder,
             activeTrackColor: AppColors.accent,
             onChanged: (enabled) async {
+              final messenger = ScaffoldMessenger.of(context);
               if (enabled &&
                   !await NotificationService.instance.requestPermission()) {
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(
                     content: Text('Notification permission is required.'),
                   ),
