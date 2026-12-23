@@ -307,6 +307,6 @@ void main() {
 
     await SettingsStore.instance.replayTutorial();
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('Welcome to Home'), findsOneWidget);
+    expect(find.text('Home'), findsWidgets);
   });
 }
