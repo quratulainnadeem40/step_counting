@@ -1718,15 +1718,21 @@ class _DetailTile extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(color: AppColors.secondaryTextOf(context)),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: AppColors.secondaryTextOf(context)),
+            ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppColors.textOf(context),
-              fontWeight: FontWeight.w700,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: AppColors.textOf(context),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

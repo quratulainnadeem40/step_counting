@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -22,6 +24,7 @@ void main() {
 
       await service.start();
       await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(states.last.status, StepTrackingStatus.error);
       expect(states.last.message, contains('Step tracking could not start'));
@@ -43,6 +46,7 @@ void main() {
     final subscription = service.stream.listen(states.add);
 
     await service.start();
+    await Future<void>.delayed(Duration.zero);
 
     expect(states.last.status, StepTrackingStatus.permissionDenied);
     expect(
@@ -67,6 +71,7 @@ void main() {
     final subscription = service.stream.listen(states.add);
 
     await service.start();
+    await Future<void>.delayed(Duration.zero);
 
     expect(states.last.status, StepTrackingStatus.sensorUnavailable);
     expect(states.last.message, contains('does not provide'));
@@ -77,10 +82,11 @@ void main() {
 
   test('sensor timeout emits sensor unavailable', () async {
     SharedPreferences.setMockInitialValues({});
+    final sensorController = StreamController<StepCount>();
     final service = StepTrackingService(
       permissionStatus: () async => PermissionStatus.granted,
       hasStepCounter: () async => true,
-      stepCountStream: () => const Stream.empty(),
+      stepCountStream: () => sensorController.stream,
       sensorTimeout: const Duration(milliseconds: 10),
     );
     final states = <StepTrackingState>[];
@@ -93,6 +99,7 @@ void main() {
 
     await subscription.cancel();
     await service.dispose();
+    await sensorController.close();
   });
 
   test('sensor stream error emits error', () async {
@@ -114,3 +121,4 @@ void main() {
     await service.dispose();
   });
 }
+
