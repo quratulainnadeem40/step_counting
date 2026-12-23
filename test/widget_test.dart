@@ -127,6 +127,9 @@ void main() {
     await tester.tap(find.byTooltip('Close tutorial'));
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.text('Welcome to Home'), findsNothing);
+    await tester.tap(find.text('Reports'));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('Reports'), findsWidgets);
 
     SharedPreferences.setMockInitialValues({'tutorial_completed': false});
     await SettingsStore.instance.reload();
@@ -144,6 +147,51 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.text('Welcome to Home'), findsNothing);
+  });
+
+  testWidgets('home scrolls and restores controls after tutorial dismissal', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': true});
+    await SettingsStore.instance.reload();
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Home'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('Walking Session'), findsOneWidget);
+    await tester.tap(find.text('Start Walking Session'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Session in progress'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('replay tutorial starts from Home', (WidgetTester tester) async {

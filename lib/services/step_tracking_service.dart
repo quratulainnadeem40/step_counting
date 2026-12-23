@@ -42,8 +42,7 @@ class StepTrackingService {
            requestPermission ??
            (() => Permission.activityRecognition.request()),
        _hasStepCounter = hasStepCounter ?? _hasAndroidStepCounter,
-       _stepCountStream =
-           stepCountStream ?? (() => Pedometer.stepCountStream),
+       _stepCountStream = stepCountStream ?? (() => Pedometer.stepCountStream),
        _sensorTimeoutDuration = sensorTimeout;
 
   final _controller = StreamController<StepTrackingState>.broadcast();
@@ -95,8 +94,7 @@ class StepTrackingService {
           const StepTrackingState(
             steps: 0,
             status: StepTrackingStatus.permissionRequired,
-            message:
-                'Allow physical activity access to read your Android step sensor.',
+            message: 'Allow physical activity access to read your Android step sensor.',
           ),
         );
         final requested = await _requestPermission();
