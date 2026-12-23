@@ -873,18 +873,15 @@ class _ActivityGraph extends StatelessWidget {
           activeMinutes: 0,
         ),
       );
-      if (record.hourlySteps.isEmpty) return [];
-      return record.hourlySteps.entries
-          .map(
-            (entry) => _ChartPoint(
-              label: '${entry.key}:00',
-              date: selectedDate,
-              steps: entry.value,
-              goal: record.goal,
-            ),
-          )
-          .toList()
-        ..sort((a, b) => a.label.compareTo(b.label));
+      return List.generate(
+        24,
+        (hour) => _ChartPoint(
+          label: '${hour.toString().padLeft(2, '0')}:00',
+          date: selectedDate,
+          steps: record.hourlySteps[hour] ?? 0,
+          goal: record.goal,
+        ),
+      );
     }
     final points = <_ChartPoint>[];
     var date = range.start;
@@ -958,16 +955,20 @@ class _BarChartPainter extends CustomPainter {
         rect,
         Paint()..color = selectedIndex == i ? AppColors.accent : secondaryColor,
       );
-      textPainter
-        ..text = TextSpan(
-          text: point.label,
-          style: TextStyle(color: labelColor, fontSize: 9),
-        )
-        ..layout();
-      textPainter.paint(
-        canvas,
-        Offset(left + (barWidth - textPainter.width) / 2, size.height - 20),
-      );
+      final showLabel =
+          points.length != 24 || i % 6 == 0 || i == points.length - 1;
+      if (showLabel) {
+        textPainter
+          ..text = TextSpan(
+            text: point.label,
+            style: TextStyle(color: labelColor, fontSize: 9),
+          )
+          ..layout();
+        textPainter.paint(
+          canvas,
+          Offset(left + (barWidth - textPainter.width) / 2, size.height - 20),
+        );
+      }
     }
   }
 
