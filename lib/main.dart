@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
+import 'package:step_counting/theme/app_theme.dart';
 import 'package:step_counting/widgets/step_track_logo.dart';
 
 void main() {
@@ -41,91 +44,19 @@ class _StepTrackAppState extends State<StepTrackApp> {
     return MaterialApp(
       title: 'StepTrack',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: AppColors.backgroundOf(context),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primaryOf(context),
-          primary: AppColors.primaryOf(context),
-          secondary: AppColors.accent,
-          surface: AppColors.cardOf(context),
-          contrastLevel: settings.highContrast ? 1 : 0,
-        ),
-        textTheme: TextTheme(
-          headlineLarge: TextStyle(
-            color: AppColors.textOf(context),
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.8,
-          ),
-          headlineMedium: TextStyle(
-            color: AppColors.textOf(context),
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-          ),
-          titleLarge: TextStyle(
-            color: AppColors.textOf(context),
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
-          bodyLarge: TextStyle(
-            color: AppColors.textOf(context),
-            fontSize: 16,
-            height: 1.5,
-          ),
-          bodyMedium: TextStyle(
-            color: AppColors.secondaryTextOf(context),
-            fontSize: 14,
-            height: 1.45,
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryOf(context),
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            textStyle: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        pageTransitionsTheme: PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: settings.reduceMotion
-                ? const _NoPageTransitionBuilder()
-                : const FadeUpwardsPageTransitionsBuilder(),
-          },
-        ),
+      theme: AppTheme.light(
+        highContrast: settings.highContrast,
+        reduceMotion: settings.reduceMotion,
       ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF121A19),
-        colorScheme: ColorScheme.fromSeed(
-          brightness: Brightness.dark,
-          seedColor: AppColors.primaryOf(context),
-          primary: AppColors.primaryOf(context),
-          secondary: AppColors.accent,
-          surface: const Color(0xFF1E2927),
-          contrastLevel: settings.highContrast ? 1 : 0,
-        ),
-        pageTransitionsTheme: PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: settings.reduceMotion
-                ? const _NoPageTransitionBuilder()
-                : const FadeUpwardsPageTransitionsBuilder(),
-          },
-        ),
+      darkTheme: AppTheme.dark(
+        highContrast: settings.highContrast,
+        reduceMotion: settings.reduceMotion,
       ),
       themeMode: settings.themeMode,
       locale: Locale(settings.localeCode),
-      supportedLocales: const [Locale('en'), Locale('ur')],
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
@@ -208,8 +139,7 @@ class _AppLockGateState extends State<AppLockGate> {
                   size: 52,
                 ),
                 const SizedBox(height: 18),
-                Text(
-                  'Unlock StepTrack',
+                LocalizedText('Unlock StepTrack',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 24,
@@ -217,13 +147,12 @@ class _AppLockGateState extends State<AppLockGate> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  'Use your Android device authentication to continue.',
+                LocalizedText('Use your Android device authentication to continue.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
                 const SizedBox(height: 22),
-                ElevatedButton(onPressed: _unlock, child: const Text('Unlock')),
+                ElevatedButton(onPressed: _unlock, child: LocalizedText('Unlock')),
               ],
             ),
           ),
@@ -232,19 +161,6 @@ class _AppLockGateState extends State<AppLockGate> {
     }
     return widget.child;
   }
-}
-
-class _NoPageTransitionBuilder extends PageTransitionsBuilder {
-  const _NoPageTransitionBuilder();
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => child;
 }
 
 class OnboardingFlow extends StatefulWidget {
@@ -409,8 +325,7 @@ class OnboardingHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          Text(
-            '${currentStep + 1} of ${totalSteps + 1}',
+          LocalizedText('${currentStep + 1} of ${totalSteps + 1}',
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
               fontSize: 12,
@@ -440,8 +355,7 @@ class WelcomeScreen extends StatelessWidget {
           const Spacer(),
           const StepTrackLogo(),
           const SizedBox(height: 16),
-          Text(
-            'StepTrack',
+          LocalizedText('StepTrack',
             style: TextStyle(
               color: AppColors.textOf(context),
               fontSize: 38,
@@ -450,8 +364,7 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'Every Step Counts',
+          LocalizedText('Every Step Counts',
             style: TextStyle(
               color: AppColors.primaryOf(context),
               fontSize: 16,
@@ -488,8 +401,7 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
-            'A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
+          LocalizedText('A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -501,7 +413,7 @@ class WelcomeScreen extends StatelessWidget {
           ElevatedButton(
             key: const Key('get_started'),
             onPressed: onStart,
-            child: const Text('Get Started'),
+            child: LocalizedText('Get Started'),
           ),
         ],
       ),
@@ -626,7 +538,7 @@ class GenderScreen extends StatelessWidget {
           const Spacer(),
           ElevatedButton(
             onPressed: selected.isEmpty ? null : onContinue,
-            child: const Text('Continue'),
+            child: LocalizedText('Continue'),
           ),
         ],
       ),
@@ -726,7 +638,7 @@ class BirthdayScreen extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => _pickDate(context),
             icon: const Icon(Icons.calendar_month_rounded),
-            label: const Text('Open date picker'),
+            label: LocalizedText('Open date picker'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryOf(context),
               minimumSize: const Size.fromHeight(52),
@@ -739,7 +651,7 @@ class BirthdayScreen extends StatelessWidget {
           const SizedBox(height: 24),
           AgeCard(age: age),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: const Text('Continue')),
+          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
         ],
       ),
     );
@@ -770,7 +682,7 @@ class DateDropdown extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -838,15 +750,14 @@ class AgeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Your age',
+                LocalizedText('Your age',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     fontSize: 13,
                   ),
                 ),
                 Text(
-                  '$age years',
+                  '$age ${AppStrings.translate(context, 'years')}',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 22,
@@ -935,18 +846,16 @@ class HeightScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '120 CM',
+              LocalizedText('120 CM',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
-              Text(
-                '220 CM',
+              LocalizedText('220 CM',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ],
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: const Text('Continue')),
+          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
         ],
       ),
     );
@@ -1025,18 +934,16 @@ class WeightScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '35 KG',
+              LocalizedText('35 KG',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
-              Text(
-                '180 KG',
+              LocalizedText('180 KG',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ],
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: const Text('Continue')),
+          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
         ],
       ),
     );
@@ -1172,7 +1079,7 @@ class FitnessGoalScreen extends StatelessWidget {
           const Spacer(),
           ElevatedButton(
             onPressed: selected.isEmpty ? null : onContinue,
-            child: const Text('Continue'),
+            child: LocalizedText('Continue'),
           ),
         ],
       ),
@@ -1195,7 +1102,7 @@ class DailyGoalScreen extends StatelessWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Custom daily goal'),
+        title: LocalizedText('Custom daily goal'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -1207,14 +1114,14 @@ class DailyGoalScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               final value = controller.text.trim();
               Navigator.pop(context, value.isEmpty ? null : '$value Steps');
             },
-            child: const Text('Set Goal'),
+            child: LocalizedText('Set Goal'),
           ),
         ],
       ),
@@ -1259,7 +1166,7 @@ class DailyGoalScreen extends StatelessWidget {
             onTap: () => _showCustomGoal(context),
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: const Text('Continue')),
+          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
         ],
       ),
     );
@@ -1310,7 +1217,7 @@ class PermissionsScreen extends StatelessWidget {
             onChanged: onNotificationsChanged,
           ),
           const Spacer(),
-          ElevatedButton(onPressed: onContinue, child: const Text('Continue')),
+          ElevatedButton(onPressed: onContinue, child: LocalizedText('Continue')),
         ],
       ),
     );
@@ -1346,8 +1253,7 @@ class ReadyScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          Text(
-            'Your journey is ready',
+          LocalizedText('Your journey is ready',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1357,8 +1263,7 @@ class ReadyScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            'Welcome to StepTrack. Every step you take\nmoves you closer to a healthier you.',
+          LocalizedText('Welcome to StepTrack. Every step you take\nmoves you closer to a healthier you.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -1400,8 +1305,7 @@ class ReadyScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Your daily goal',
+                      LocalizedText('Your daily goal',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
                           fontSize: 13,
@@ -1424,7 +1328,7 @@ class ReadyScreen extends StatelessWidget {
           const Spacer(),
           ElevatedButton(
             onPressed: onStart,
-            child: const Text('Start Walking'),
+            child: LocalizedText('Start Walking'),
           ),
         ],
       ),
@@ -1467,9 +1371,15 @@ class OnboardingTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: Theme.of(context).textTheme.headlineMedium),
+        LocalizedText(
+          title,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         const SizedBox(height: 10),
-        Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+        LocalizedText(
+          subtitle,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
       ],
     );
   }
@@ -1522,7 +1432,7 @@ class SelectionCard extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 label,
                 style: TextStyle(
                   color: AppColors.textOf(context),
@@ -1589,7 +1499,7 @@ class GoalCard extends StatelessWidget {
             Icon(icon, color: AppColors.primaryOf(context)),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 label,
                 style: TextStyle(
                   color: AppColors.textOf(context),
@@ -1659,7 +1569,7 @@ class PermissionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       title,
                       style: TextStyle(
                         color: AppColors.textOf(context),
@@ -1668,8 +1578,7 @@ class PermissionCard extends StatelessWidget {
                       ),
                     ),
                     if (optional)
-                      Text(
-                        'Optional',
+                      LocalizedText('Optional',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
                           fontSize: 12,
@@ -1687,7 +1596,7 @@ class PermissionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             description,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),

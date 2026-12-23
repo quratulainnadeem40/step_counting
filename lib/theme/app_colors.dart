@@ -9,17 +9,24 @@ abstract final class AppColors {
   static const text = Color(0xFF202B2A);
   static const secondaryText = Color(0xFF84918E);
 
-  static const darkBackground = Color(0xFF121A19);
-  static const darkCard = Color(0xFF1E2927);
-  static const darkSecondary = Color(0xFF263D38);
-  static const darkText = Color(0xFFEAF2EF);
-  static const darkSecondaryText = Color(0xFFA6B6B2);
+  static const darkBackground = Color(0xFF101817);
+  static const darkSecondaryBackground = Color(0xFF182321);
+  static const darkCard = Color(0xFF1D2B28);
+  static const darkElevatedCard = Color(0xFF243530);
+  static const darkSecondary = Color(0xFF243530);
+  static const darkText = Color(0xFFF3F7F5);
+  static const darkSecondaryText = Color(0xFFA7B7B0);
+  static const darkBorder = Color(0xFF344640);
+  static const darkDisabled = Color(0xFF64736D);
+  static const primaryDark = Color(0xFF48A88A);
+  static const softMint = Color(0xFF8ED8BD);
+  static const border = Color(0xFFDDE5E2);
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
   static Color primaryOf(BuildContext context) =>
-      isDark(context) ? accent : primary;
+      isDark(context) ? primaryDark : primary;
 
   static Color secondaryOf(BuildContext context) =>
       isDark(context) ? darkSecondary : secondary;

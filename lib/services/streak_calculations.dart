@@ -6,12 +6,13 @@ class StreakCalculations {
   const StreakCalculations._();
 
   static Future<StreakModel> calculate(List<ActivityRecord> records) async {
-    final completed = records
-        .where((record) => record.completed)
-        .map((record) => _day(record.date))
-        .toSet()
-        .toList()
-      ..sort();
+    final completed =
+        records
+            .where((record) => record.completed)
+            .map((record) => _day(record.date))
+            .toSet()
+            .toList()
+          ..sort();
     final saved = await StreakRepository().getModel();
     final runs = _runs(completed);
     final today = _day(DateTime.now());
@@ -36,9 +37,7 @@ class StreakCalculations {
     ];
     final uniqueHistory = <String, StreakHistoryRecord>{};
     for (final record in history) {
-      uniqueHistory[
-            '${record.startDate.toIso8601String()}-${record.endDate.toIso8601String()}'
-          ] =
+      uniqueHistory['${record.startDate.toIso8601String()}-${record.endDate.toIso8601String()}'] =
           record;
     }
     final sortedHistory = uniqueHistory.values.toList()
@@ -51,8 +50,7 @@ class StreakCalculations {
       lastCompletedDate: completed.isEmpty ? null : completed.last,
       streakHistory: sortedHistory,
       milestoneProgress: {
-        for (final milestone in [3, 7, 14, 21, 30, 60, 100])
-          milestone: current,
+        for (final milestone in [3, 7, 14, 21, 30, 60, 100]) milestone: current,
       },
     );
     await StreakRepository().saveModel(model);

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/screens/settings/settings_detail_screens.dart';
 import 'package:step_counting/screens/settings/settings_enhancement_pages.dart';
 import 'package:step_counting/services/settings_store.dart';
@@ -40,7 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Tutorial replay requested.')));
+    ).showSnackBar(const SnackBar(content: LocalizedText('Tutorial replay requested.')));
   }
 
   @override
@@ -306,8 +307,8 @@ class _SettingsHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                value.localeCode == 'ur' ? 'ترتیبات' : 'Settings',
+              LocalizedText(
+                'Settings',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontSize: 26,
@@ -316,10 +317,8 @@ class _SettingsHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
-                value.localeCode == 'ur'
-                    ? 'اپلیکیشن اور ترجیحات کا انتظام کریں'
-                    : 'Manage your app and preferences',
+              LocalizedText(
+                'Manage your app and preferences',
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
                   fontSize: 14,
@@ -359,7 +358,7 @@ class _SettingsSection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 10),
-            child: Text(
+            child: LocalizedText(
               title,
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
@@ -423,7 +422,7 @@ class _SettingsTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     title,
                     style: TextStyle(
                       color: AppColors.textOf(context),
@@ -432,7 +431,7 @@ class _SettingsTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  LocalizedText(
                     subtitle,
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),

@@ -27,16 +27,19 @@ class AchievementCalculations {
         ? null
         : sorted.reduce((a, b) => a.steps > b.steps ? a : b);
     final maxCombo = _maxCombo(completed);
-    final totalWater = waterLogs.values.fold<int>(0, (sum, value) => sum + value);
+    final totalWater = waterLogs.values.fold<int>(
+      0,
+      (sum, value) => sum + value,
+    );
     final currentUnit = SettingsStore.instance.value.distanceUnit;
     final distanceMeters = sorted.fold<double>(
       0,
       (sum, record) =>
           sum +
           ActivityCalculations.distanceKm(
-            steps: record.steps,
-            heightCm: heightCm,
-          ) *
+                steps: record.steps,
+                heightCm: heightCm,
+              ) *
               1000,
     );
     final distanceProgress = currentUnit == DistanceUnit.miles
@@ -88,7 +91,10 @@ class AchievementCalculations {
         requirement: 'Reach $threshold steps on a single day.',
         current: bestSteps,
         target: threshold,
-        unlockDate: _firstRecordDate(sorted, (record) => record.steps >= threshold),
+        unlockDate: _firstRecordDate(
+          sorted,
+          (record) => record.steps >= threshold,
+        ),
         icon: 0,
       );
     }
@@ -126,25 +132,20 @@ class AchievementCalculations {
           : (milesTenths / 10 * 1609.344).round();
       final label = milesTenths == 56
           ? '5.6'
-          : (milesTenths / 10).toStringAsFixed(
-              milesTenths % 10 == 0 ? 0 : 1,
-            );
+          : (milesTenths / 10).toStringAsFixed(milesTenths % 10 == 0 ? 0 : 1);
       add(
         id: 'distance_$milesTenths',
         title: '$label ${currentUnit == DistanceUnit.miles ? 'Miles' : 'Km'}',
-        description: 'Walk a cumulative distance of $label '
+        description:
+            'Walk a cumulative distance of $label '
             '${currentUnit == DistanceUnit.miles ? 'miles' : 'kilometers'}.',
         category: AchievementCategory.distance,
-        requirement: 'Reach $label cumulative '
+        requirement:
+            'Reach $label cumulative '
             '${currentUnit == DistanceUnit.miles ? 'miles' : 'kilometers'}.',
         current: distanceProgress,
         target: target,
-        unlockDate: _distanceUnlockDate(
-          sorted,
-          heightCm,
-          target,
-          currentUnit,
-        ),
+        unlockDate: _distanceUnlockDate(sorted, heightCm, target, currentUnit),
         icon: 3,
       );
     }
@@ -165,9 +166,9 @@ class AchievementCalculations {
         target: 1,
         unlock: sessions.isEmpty
             ? null
-            : sessions.map((session) => session.startedAt).reduce(
-                (a, b) => a.isBefore(b) ? a : b,
-              ),
+            : sessions
+                  .map((session) => session.startedAt)
+                  .reduce((a, b) => a.isBefore(b) ? a : b),
         description: 'Save your first verified walking session.',
         requirement: 'Complete and save one walking session.',
       ),

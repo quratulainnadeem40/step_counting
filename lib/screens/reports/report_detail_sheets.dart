@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/services/report_data_service.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
@@ -19,8 +20,7 @@ class AchievementDetailSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Achievement details',
+            LocalizedText('Achievement details',
               style: TextStyle(
                 color: AppColors.textOf(context),
                 fontSize: 20,

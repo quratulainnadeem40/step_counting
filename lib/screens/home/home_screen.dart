@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/services/preferences_service.dart';
 import 'package:step_counting/services/notification_service.dart';
@@ -486,7 +487,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final result = await showDialog<int>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Custom daily goal'),
+        title: LocalizedText('Custom daily goal'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -498,14 +499,14 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               final value = int.tryParse(controller.text.trim());
               Navigator.pop(context, value);
             },
-            child: const Text('Save'),
+            child: LocalizedText('Save'),
           ),
         ],
       ),
@@ -536,7 +537,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final result = await showDialog<int>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Custom water amount'),
+        title: LocalizedText('Custom water amount'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -548,14 +549,14 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               final value = int.tryParse(controller.text.trim());
               Navigator.pop(context, value);
             },
-            child: const Text('Add'),
+            child: LocalizedText('Add'),
           ),
         ],
       ),
@@ -727,8 +728,7 @@ class _StepCounterCard extends StatelessWidget {
                       size: 18,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'Daily Goal Completed! · $steps steps',
+                    LocalizedText('Daily Goal Completed! · $steps steps',
                       style: TextStyle(
                         color: AppColors.primaryOf(context),
                         fontWeight: FontWeight.w700,
@@ -1071,8 +1071,7 @@ class _DailyGoalCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Daily Goal',
+                child: LocalizedText('Daily Goal',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 18,
@@ -1080,22 +1079,20 @@ class _DailyGoalCard extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(onPressed: onEdit, child: const Text('Edit Goal')),
+              TextButton(onPressed: onEdit, child: LocalizedText('Edit Goal')),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$steps / ${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} steps',
+              LocalizedText('$steps / ${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} steps',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
-                '${(progress * 100).round()}%',
+              LocalizedText('${(progress * 100).round()}%',
                 style: TextStyle(
                   color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
@@ -1165,16 +1162,14 @@ class _WaterCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Water Intake',
+                    LocalizedText('Water Intake',
                       style: TextStyle(
                         color: AppColors.textOf(context),
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
-                      '${_waterLabel(intake, unit)} / ${_waterLabel(goal, unit)}',
+                    LocalizedText('${_waterLabel(intake, unit)} / ${_waterLabel(goal, unit)}',
                       style: TextStyle(
                         color: AppColors.secondaryTextOf(context),
                         fontSize: 13,
@@ -1211,7 +1206,7 @@ class _WaterCard extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Water'),
+              label: LocalizedText('Add Water'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryOf(context),
                 side: BorderSide(color: AppColors.secondaryOf(context)),
@@ -1257,8 +1252,7 @@ class _TodayActivity extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    "Today's Activity",
+                  child: LocalizedText("Today's Activity",
                     style: TextStyle(
                       color: AppColors.textOf(context),
                       fontSize: 18,
@@ -1383,8 +1377,7 @@ class _MotivationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Every Step Makes a Difference',
+                LocalizedText('Every Step Makes a Difference',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 16,
@@ -1392,8 +1385,7 @@ class _MotivationCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 4),
-                Text(
-                  'Keep moving. You are making progress.',
+                LocalizedText('Keep moving. You are making progress.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     fontSize: 13,
@@ -1436,16 +1428,14 @@ class _WidgetShortcut extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Home Screen Widgets',
+                  LocalizedText('Home Screen Widgets',
                     style: TextStyle(
                       color: AppColors.textOf(context),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Text(
-                    'Add synced steps and water widgets',
+                  LocalizedText('Add synced steps and water widgets',
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
                       fontSize: 12,
@@ -1525,8 +1515,7 @@ class GoalSelectionSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            Text(
-              'Choose your daily goal',
+            LocalizedText('Choose your daily goal',
               style: TextStyle(
                 color: AppColors.textOf(context),
                 fontSize: 20,
@@ -1544,8 +1533,7 @@ class GoalSelectionSheet extends StatelessWidget {
                   Icons.directions_walk_rounded,
                   color: AppColors.primaryOf(context),
                 ),
-                title: Text(
-                  '${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} Steps',
+                title: LocalizedText('${goal.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]},')} Steps',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 trailing: selectedGoal == goal
@@ -1565,8 +1553,7 @@ class GoalSelectionSheet extends StatelessWidget {
                 Icons.tune_rounded,
                 color: AppColors.primaryOf(context),
               ),
-              title: const Text(
-                'Custom Goal',
+              title: LocalizedText('Custom Goal',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -1609,8 +1596,7 @@ class WaterSelectionSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                'Add water',
+              child: LocalizedText('Add water',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontSize: 20,
@@ -1626,8 +1612,7 @@ class WaterSelectionSheet extends StatelessWidget {
                   Icons.water_drop_rounded,
                   color: AppColors.primaryOf(context),
                 ),
-                title: Text(
-                  '$amount ml',
+                title: LocalizedText('$amount ml',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -1638,8 +1623,7 @@ class WaterSelectionSheet extends StatelessWidget {
                 Icons.tune_rounded,
                 color: AppColors.primaryOf(context),
               ),
-              title: const Text(
-                'Custom Amount',
+              title: LocalizedText('Custom Amount',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -1666,7 +1650,7 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: LocalizedText('Profile'),
         backgroundColor: AppColors.backgroundOf(context),
       ),
       body: ListView(
@@ -1766,7 +1750,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: LocalizedText('Notifications'),
         backgroundColor: AppColors.backgroundOf(context),
       ),
       body: Padding(
@@ -1781,8 +1765,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 size: 42,
               ),
               const SizedBox(height: 14),
-              Text(
-                'StepTrack reminders',
+              LocalizedText('StepTrack reminders',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontSize: 18,
@@ -1826,7 +1809,7 @@ class WidgetSelectionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home Screen Widgets'),
+        title: LocalizedText('Home Screen Widgets'),
         backgroundColor: AppColors.backgroundOf(context),
       ),
       body: ListView(

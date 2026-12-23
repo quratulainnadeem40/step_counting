@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/models/walking_session.dart';
 import 'package:step_counting/services/activity_repository.dart';
@@ -489,7 +490,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('PDF export failed. ${error.toString()}'),
+          content: LocalizedText('PDF export failed. ${error.toString()}'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -512,7 +513,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('CSV export failed. ${error.toString()}'),
+          content: LocalizedText('CSV export failed. ${error.toString()}'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -530,9 +531,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   Future<void> _openStreaks() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const StreaksScreen()),
-    );
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => const StreaksScreen()));
   }
 
   String _dateLabel(DateTime date) {
@@ -575,8 +575,7 @@ class _ReportsHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Activity Reports',
+              LocalizedText('Activity Reports',
                 style: TextStyle(
                   color: AppColors.textOf(context),
                   fontSize: 26,
@@ -585,8 +584,7 @@ class _ReportsHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
-                'Track your walking progress',
+              LocalizedText('Track your walking progress',
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
                   fontSize: 14,
@@ -730,8 +728,7 @@ class _SummaryCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            'Total Steps',
+          LocalizedText('Total Steps',
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
               fontSize: 13,
@@ -760,8 +757,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           if (summary.records.isNotEmpty)
-            Text(
-              'Daily Goal: ${_number(summary.records.last.goal)} steps',
+            LocalizedText('Daily Goal: ${_number(summary.records.last.goal)} steps',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 fontSize: 12,
@@ -781,15 +777,13 @@ class _SummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${summary.completedDays} goals completed',
+              LocalizedText('${summary.completedDays} goals completed',
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
                   fontSize: 12,
                 ),
               ),
-              Text(
-                '${(progress * 100).round()}%',
+              LocalizedText('${(progress * 100).round()}%',
                 style: TextStyle(
                   color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
@@ -846,8 +840,7 @@ class _ActivityGraph extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Activity Graph',
+          LocalizedText('Activity Graph',
             style: TextStyle(
               color: AppColors.textOf(context),
               fontSize: 18,
@@ -855,8 +848,7 @@ class _ActivityGraph extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            'Tap a bar for details',
+          LocalizedText('Tap a bar for details',
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
               fontSize: 12,
@@ -1134,8 +1126,7 @@ class _GoalProgressCard extends StatelessWidget {
                       backgroundColor: AppColors.secondaryOf(context),
                       color: AppColors.primaryOf(context),
                     ),
-                    Text(
-                      '${summary.completionPercent}%',
+                    LocalizedText('${summary.completionPercent}%',
                       style: TextStyle(
                         color: AppColors.textOf(context),
                         fontWeight: FontWeight.w800,
@@ -1186,8 +1177,7 @@ class _ProgressMetric extends StatelessWidget {
           label,
           style: TextStyle(color: AppColors.secondaryTextOf(context)),
         ),
-        Text(
-          '$value',
+        LocalizedText('$value',
           style: TextStyle(
             color: AppColors.textOf(context),
             fontWeight: FontWeight.w800,
@@ -1267,8 +1257,7 @@ class _WeeklyComparison extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            'Average: ${current == 0 ? 0 : (current / 7).round()} steps/day',
+          LocalizedText('Average: ${current == 0 ? 0 : (current / 7).round()} steps/day',
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
               fontSize: 12,
@@ -1335,8 +1324,7 @@ class _ActivityStatistics extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Activity Statistics',
+        LocalizedText('Activity Statistics',
           style: TextStyle(
             color: AppColors.textOf(context),
             fontSize: 18,
@@ -1474,8 +1462,7 @@ class _BestDayCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      Text(
-                        '${_number(best.steps)} steps · '
+                      LocalizedText('${_number(best.steps)} steps · '
                         '${_distanceLabel(best.steps * (heightCm * .415 / 100) / 1000, distanceUnit)}',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
@@ -1556,8 +1543,7 @@ class _HistorySection extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              Text(
-                                '${_number(record.steps)} steps · '
+                              LocalizedText('${_number(record.steps)} steps · '
                                 '${_distanceLabel(distance, distanceUnit)}',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextOf(context),
@@ -1570,8 +1556,7 @@ class _HistorySection extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(
-                              '$progress%',
+                            LocalizedText('$progress%',
                               style: TextStyle(
                                 color: AppColors.primaryOf(context),
                                 fontWeight: FontWeight.w800,
@@ -1635,15 +1620,13 @@ class _AchievementSummaryCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '$unlocked / $available Achievements Unlocked',
+                      LocalizedText('$unlocked / $available Achievements Unlocked',
                         style: TextStyle(
                           color: AppColors.textOf(context),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      Text(
-                        '${(percent * 100).round()}% overall progress',
+                      LocalizedText('${(percent * 100).round()}% overall progress',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
                           fontSize: 12,
@@ -1725,15 +1708,13 @@ class _StreakSummaryCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Current Streak: ${streak.currentStreak} Days',
+                      LocalizedText('Current Streak: ${streak.currentStreak} Days',
                         style: TextStyle(
                           color: AppColors.textOf(context),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      Text(
-                        'Longest Streak: ${streak.longestStreak} Days',
+                      LocalizedText('Longest Streak: ${streak.longestStreak} Days',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
                           fontSize: 12,
@@ -1803,8 +1784,7 @@ class _ExportCard extends StatelessWidget {
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                'Create a PDF report and share it',
+              child: LocalizedText('Create a PDF report and share it',
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ),
@@ -1988,8 +1968,7 @@ class _ExportSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            Text(
-              'Export report',
+            LocalizedText('Export report',
               style: TextStyle(
                 color: AppColors.textOf(context),
                 fontSize: 20,
@@ -2004,8 +1983,7 @@ class _ExportSheet extends StatelessWidget {
                   Icons.picture_as_pdf_rounded,
                   color: AppColors.primaryOf(context),
                 ),
-                title: Text(
-                  'Export ${period.name[0].toUpperCase()}${period.name.substring(1)} Report',
+                title: LocalizedText('Export ${period.name[0].toUpperCase()}${period.name.substring(1)} Report',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 trailing: Icon(
@@ -2020,8 +1998,7 @@ class _ExportSheet extends StatelessWidget {
                 Icons.table_view_rounded,
                 color: AppColors.primaryOf(context),
               ),
-              title: const Text(
-                'Export CSV',
+              title: LocalizedText('Export CSV',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               trailing: Icon(
@@ -2081,7 +2058,7 @@ class _ErrorState extends StatelessWidget {
               style: TextStyle(color: AppColors.secondaryTextOf(context)),
             ),
             const SizedBox(height: 18),
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+            ElevatedButton(onPressed: onRetry, child: LocalizedText('Retry')),
           ],
         ),
       ),

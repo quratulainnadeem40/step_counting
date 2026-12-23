@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/models/streak_model.dart';
 import 'package:step_counting/services/activity_repository.dart';
@@ -59,7 +60,7 @@ class _StreaksScreenState extends State<StreaksScreen> {
         backgroundColor: AppColors.backgroundOf(context),
         foregroundColor: AppColors.textOf(context),
         elevation: 0,
-        title: const Text('Walking Streaks'),
+        title: LocalizedText('Walking Streaks'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -72,7 +73,7 @@ class _StreaksScreenState extends State<StreaksScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                     sliver: SliverToBoxAdapter(
-                      child: Text(
+                      child: LocalizedText(
                         'Build consistency, one day at a time.',
                         style: TextStyle(
                           color: AppColors.secondaryTextOf(context),
@@ -103,16 +104,12 @@ class _StreaksScreenState extends State<StreaksScreen> {
                         onModeChanged: (weekly) =>
                             setState(() => _weekly = weekly),
                         onPrevious: () => setState(
-                          () => _month = DateTime(
-                            _month.year,
-                            _month.month - 1,
-                          ),
+                          () =>
+                              _month = DateTime(_month.year, _month.month - 1),
                         ),
                         onNext: () => setState(
-                          () => _month = DateTime(
-                            _month.year,
-                            _month.month + 1,
-                          ),
+                          () =>
+                              _month = DateTime(_month.year, _month.month + 1),
                         ),
                         onDateSelected: (date) =>
                             setState(() => _selectedDate = date),
@@ -134,9 +131,7 @@ class _StreaksScreenState extends State<StreaksScreen> {
                       child: _StreakHistory(streak: _streak!),
                     ),
                   ),
-                  const SliverPadding(
-                    padding: EdgeInsets.only(bottom: 28),
-                  ),
+                  const SliverPadding(padding: EdgeInsets.only(bottom: 28)),
                 ],
               ),
             ),
@@ -148,10 +143,7 @@ class _StreaksScreenState extends State<StreaksScreen> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (_) => _MilestoneSheet(
-        milestone: milestone,
-        current: current,
-      ),
+      builder: (_) => _MilestoneSheet(milestone: milestone, current: current),
     );
   }
 }
@@ -201,11 +193,11 @@ class _CurrentStreakCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    LocalizedText(
                       'Current Streak',
                       style: TextStyle(color: Colors.white70),
                     ),
-                    Text(
+                    LocalizedText(
                       '${streak.currentStreak} Days',
                       style: const TextStyle(
                         color: Colors.white,
@@ -219,7 +211,7 @@ class _CurrentStreakCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
+          LocalizedText(
             'Next Milestone: $milestone Days',
             style: const TextStyle(
               color: Colors.white,
@@ -237,7 +229,7 @@ class _CurrentStreakCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             'Progress: ${streak.currentStreak} / $milestone Days',
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
@@ -283,14 +275,14 @@ class _LongestStreakCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   'Longest Streak',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     fontSize: 12,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   '${streak.longestStreak} Days',
                   style: TextStyle(
                     color: AppColors.textOf(context),
@@ -299,7 +291,7 @@ class _LongestStreakCard extends StatelessWidget {
                   ),
                 ),
                 if (record != null)
-                  Text(
+                  LocalizedText(
                     '${_dateLabel(record.startDate)} - '
                     '${_dateLabel(record.endDate)}',
                     style: TextStyle(
@@ -348,9 +340,7 @@ class _CalendarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = _day(DateTime.now());
-    final recordMap = {
-      for (final record in records) _day(record.date): record,
-    };
+    final recordMap = {for (final record in records) _day(record.date): record};
     final dates = weekly ? _weekDates(today) : _monthDates(month);
     return Container(
       padding: const EdgeInsets.all(18),
@@ -375,15 +365,12 @@ class _CalendarCard extends StatelessWidget {
               ),
               SegmentedButton<bool>(
                 segments: const [
-                  ButtonSegment(value: true, label: Text('Week')),
-                  ButtonSegment(value: false, label: Text('Month')),
+                  ButtonSegment(value: true, label: LocalizedText('Week')),
+                  ButtonSegment(value: false, label: LocalizedText('Month')),
                 ],
                 selected: {weekly},
-                onSelectionChanged: (value) =>
-                    onModeChanged(value.first),
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                ),
+                onSelectionChanged: (value) => onModeChanged(value.first),
+                style: const ButtonStyle(visualDensity: VisualDensity.compact),
               ),
             ],
           ),
@@ -414,13 +401,13 @@ class _CalendarCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: const [
-              Text('M'),
-              Text('T'),
-              Text('W'),
-              Text('T'),
-              Text('F'),
-              Text('S'),
-              Text('S'),
+              LocalizedText('M'),
+              LocalizedText('T'),
+              LocalizedText('W'),
+              LocalizedText('T'),
+              LocalizedText('F'),
+              LocalizedText('S'),
+              LocalizedText('S'),
             ],
           ),
           const SizedBox(height: 8),
@@ -439,8 +426,8 @@ class _CalendarCard extends StatelessWidget {
               final record = recordMap[date];
               final future = date.isAfter(today);
               final completed = record?.completed ?? false;
-              final selected = selectedDate != null &&
-                  _day(selectedDate!) == date;
+              final selected =
+                  selectedDate != null && _day(selectedDate!) == date;
               final color = future
                   ? AppColors.secondaryTextOf(context).withValues(alpha: .12)
                   : completed
@@ -451,7 +438,9 @@ class _CalendarCard extends StatelessWidget {
               return InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => onDateSelected(date),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: color,
@@ -465,7 +454,7 @@ class _CalendarCard extends StatelessWidget {
                       width: selected || date == today ? 2 : 1,
                     ),
                   ),
-                  child: Text(
+                  child: LocalizedText(
                     '${date.day}',
                     style: TextStyle(
                       color: completed
@@ -503,7 +492,10 @@ class _CalendarLegend extends StatelessWidget {
       spacing: 12,
       runSpacing: 8,
       children: [
-        _LegendDot(color: AppColors.primaryOf(context), label: 'Goal completed'),
+        _LegendDot(
+          color: AppColors.primaryOf(context),
+          label: 'Goal completed',
+        ),
         _LegendDot(
           color: AppColors.secondaryOf(context),
           label: 'Goal not completed',
@@ -568,7 +560,7 @@ class _SelectedDateInfo extends StatelessWidget {
         color: AppColors.backgroundOf(context),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Text(
+      child: LocalizedText(
         '${_dateLabel(date)} · $state',
         style: TextStyle(
           color: AppColors.textOf(context),
@@ -591,7 +583,7 @@ class _Milestones extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LocalizedText(
           'Streak Milestones',
           style: TextStyle(
             color: AppColors.textOf(context),
@@ -635,14 +627,14 @@ class _Milestones extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             '$milestone Days',
                             style: TextStyle(
                               color: AppColors.textOf(context),
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
+                          LocalizedText(
                             '${streak.currentStreak.clamp(0, milestone)} / '
                             '$milestone days',
                             style: TextStyle(
@@ -654,9 +646,7 @@ class _Milestones extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      streak.currentStreak >= milestone
-                          ? 'Unlocked'
-                          : 'Locked',
+                      streak.currentStreak >= milestone ? 'Unlocked' : 'Locked',
                       style: TextStyle(
                         color: streak.currentStreak >= milestone
                             ? AppColors.primaryOf(context)
@@ -692,7 +682,7 @@ class _StreakHistory extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             'Streak History',
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -702,7 +692,7 @@ class _StreakHistory extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (streak.streakHistory.isEmpty)
-            Text(
+            LocalizedText(
               'Your walking journey starts today. Complete your daily goal to begin your streak.',
               style: TextStyle(color: AppColors.secondaryTextOf(context)),
             )
@@ -713,7 +703,7 @@ class _StreakHistory extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         '${_dateLabel(record.startDate)} - '
                         '${_dateLabel(record.endDate)}',
                         style: TextStyle(
@@ -723,7 +713,7 @@ class _StreakHistory extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       '${record.duration} days · '
                       '${record.isActive ? 'Active' : 'Completed'}',
                       style: TextStyle(
@@ -750,42 +740,50 @@ class _MilestoneSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: AppColors.cardOf(context),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$milestone-Day Streak',
-              style: TextStyle(
-                color: AppColors.textOf(context),
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
+      child: TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 360),
+        tween: Tween(begin: .9, end: 1),
+        curve: Curves.easeOutBack,
+        builder: (_, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: AppColors.cardOf(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LocalizedText(
+                '$milestone-Day Streak',
+                style: TextStyle(
+                  color: AppColors.textOf(context),
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Complete your applicable daily step goal for $milestone '
-              'consecutive days.',
-              style: TextStyle(
-                color: AppColors.secondaryTextOf(context),
-                height: 1.4,
+              const SizedBox(height: 10),
+              LocalizedText(
+                'Complete your applicable daily step goal for $milestone '
+                'consecutive days.',
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
+                  height: 1.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'Current progress: ${current.clamp(0, milestone)} / $milestone',
-              style: TextStyle(
-                color: AppColors.primaryOf(context),
-                fontWeight: FontWeight.w700,
+              const SizedBox(height: 18),
+              LocalizedText(
+                'Current progress: ${current.clamp(0, milestone)} / '
+                '$milestone',
+                style: TextStyle(
+                  color: AppColors.primaryOf(context),
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -808,7 +806,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+            ElevatedButton(onPressed: onRetry, child: LocalizedText('Retry')),
           ],
         ),
       ),

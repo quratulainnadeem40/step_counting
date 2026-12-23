@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/screens/home/home_screen.dart';
 import 'package:step_counting/screens/reports/reports_screen.dart';
 import 'package:step_counting/screens/settings/settings_screen.dart';
@@ -202,7 +203,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final settings = _store.value;
-    final urdu = settings.localeCode == 'ur';
+    final l10n = AppLocalizations.of(context);
     final pages = [
       HomeScreen(
         firstName: settings.firstName,
@@ -269,19 +270,19 @@ class _MainNavigationState extends State<MainNavigation> {
                     NavigationDestination(
                       icon: const StepTrackLogoMark(size: 24, compact: true),
                       selectedIcon: const StepTrackLogoMark(size: 24),
-                      label: urdu ? 'گھر' : 'Home',
+                      label: l10n.home,
                     ),
                     NavigationDestination(
                       key: _reportsKey,
                       icon: const Icon(Icons.analytics_outlined),
                       selectedIcon: const Icon(Icons.analytics_rounded),
-                      label: urdu ? 'رپورٹس' : 'Reports',
+                      label: l10n.reports,
                     ),
                     NavigationDestination(
                       key: _settingsKey,
                       icon: const Icon(Icons.settings_outlined),
                       selectedIcon: const Icon(Icons.settings_rounded),
-                      label: urdu ? 'ترتیبات' : 'Settings',
+                      label: l10n.settings,
                     ),
                   ],
                 ),

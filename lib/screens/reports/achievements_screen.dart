@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:step_counting/models/achievement_model.dart';
 import 'package:step_counting/services/activity_repository.dart';
@@ -10,10 +11,7 @@ import 'package:step_counting/services/weight_record_repository.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 class AchievementsScreen extends StatefulWidget {
-  const AchievementsScreen({
-    super.key,
-    required this.heightCm,
-  });
+  const AchievementsScreen({super.key, required this.heightCm});
 
   final double heightCm;
 
@@ -78,7 +76,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.backgroundOf(context),
         foregroundColor: AppColors.textOf(context),
-        title: const Text('Your Achievements'),
+        title: LocalizedText('Your Achievements'),
         elevation: 0,
       ),
       body: _loading
@@ -95,7 +93,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             'Celebrate every milestone in your fitness journey.',
                             style: TextStyle(
                               color: AppColors.secondaryTextOf(context),
@@ -134,9 +132,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       ),
                     );
                   }),
-                  const SliverPadding(
-                    padding: EdgeInsets.only(bottom: 28),
-                  ),
+                  const SliverPadding(padding: EdgeInsets.only(bottom: 28)),
                 ],
               ),
             ),
@@ -185,12 +181,12 @@ class _AchievementSummary extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                LocalizedText(
                   'Total Achievements Unlocked',
                   style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   '$unlocked of $total',
                   style: const TextStyle(
                     color: Colors.white,
@@ -199,7 +195,7 @@ class _AchievementSummary extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   '${(percent * 100).round()}% overall completion',
                   style: const TextStyle(color: Colors.white70),
                 ),
@@ -218,7 +214,7 @@ class _AchievementSummary extends StatelessWidget {
                   backgroundColor: Colors.white24,
                   valueColor: const AlwaysStoppedAnimation(Colors.white),
                 ),
-                Text(
+                LocalizedText(
                   '${(percent * 100).round()}%',
                   style: const TextStyle(
                     color: Colors.white,
@@ -279,7 +275,7 @@ class _CategorySectionState extends State<_CategorySection> {
                       ),
                     ),
                   ),
-                  Text(
+                  LocalizedText(
                     '$unlocked/${widget.items.length}',
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
@@ -369,7 +365,9 @@ class _AchievementBadge extends StatelessWidget {
               ),
               child: Icon(
                 _iconFor(achievement.icon),
-                color: unlocked ? Colors.white : AppColors.secondaryTextOf(context),
+                color: unlocked
+                    ? Colors.white
+                    : AppColors.secondaryTextOf(context),
                 size: 21,
               ),
             ),
@@ -432,8 +430,7 @@ class _AchievementDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final remaining = (achievement.targetProgress -
-            achievement.currentProgress)
+    final remaining = (achievement.targetProgress - achievement.currentProgress)
         .clamp(0, achievement.targetProgress);
     return SafeArea(
       child: Container(
@@ -450,26 +447,34 @@ class _AchievementDetails extends StatelessWidget {
                 width: 46,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: AppColors.secondaryTextOf(context).withValues(alpha: .25),
+                  color: AppColors.secondaryTextOf(context)
+                      .withValues(alpha: .25),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
               const SizedBox(height: 22),
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: achievement.isUnlocked
-                      ? AppColors.primaryOf(context)
-                      : AppColors.secondaryOf(context),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  _iconFor(achievement.icon),
-                  color: achievement.isUnlocked
-                      ? Colors.white
-                      : AppColors.secondaryTextOf(context),
-                  size: 46,
+              TweenAnimationBuilder<double>(
+                duration: const Duration(milliseconds: 420),
+                tween: Tween(begin: .78, end: 1),
+                curve: Curves.easeOutBack,
+                builder: (_, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: achievement.isUnlocked
+                        ? AppColors.primaryOf(context)
+                        : AppColors.secondaryOf(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _iconFor(achievement.icon),
+                    color: achievement.isUnlocked
+                        ? Colors.white
+                        : AppColors.secondaryTextOf(context),
+                    size: 46,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -504,6 +509,11 @@ class _AchievementDetails extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _DetailRow(
+                label: 'Progress percentage',
+                value: '${(achievement.progressPercent * 100).round()}%',
+              ),
+              const SizedBox(height: 12),
+              _DetailRow(
                 label: achievement.isUnlocked ? 'Status' : 'Remaining',
                 value: achievement.isUnlocked
                     ? 'Achievement Unlocked!'
@@ -523,12 +533,11 @@ class _AchievementDetails extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => SharePlus.instance.share(
                       ShareParams(
-                        text:
-                            'I unlocked "${achievement.title}" in StepTrack!',
+                        text: 'I unlocked "${achievement.title}" in StepTrack!',
                       ),
                     ),
                     icon: const Icon(Icons.share_rounded),
-                    label: const Text('Share Achievement'),
+                    label: LocalizedText('Share Achievement'),
                   ),
                 ),
             ],
@@ -600,9 +609,19 @@ class _EmptyAchievements extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              'No achievements yet. Start walking to unlock your first milestone.',
-              style: TextStyle(color: AppColors.textOf(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LocalizedText(
+                  'No achievements yet. Start walking to unlock your first milestone.',
+                  style: TextStyle(color: AppColors.textOf(context)),
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: onStart,
+                  child: LocalizedText('Refresh activity'),
+                ),
+              ],
             ),
           ),
         ],
@@ -627,7 +646,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+            ElevatedButton(onPressed: onRetry, child: LocalizedText('Retry')),
           ],
         ),
       ),

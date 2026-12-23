@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
 enum TutorialStep {
@@ -262,8 +263,7 @@ class _TutorialCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        '${step.index + 1} of ${TutorialStep.values.length}',
+                      LocalizedText('${step.index + 1} of ${TutorialStep.values.length}',
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 12,
@@ -296,11 +296,11 @@ class _TutorialCard extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                TextButton(onPressed: onSkip, child: const Text('Skip')),
+                TextButton(onPressed: onSkip, child: LocalizedText('Skip')),
                 const Spacer(),
                 TextButton(
                   onPressed: step.previous == null ? null : onBack,
-                  child: const Text('Back'),
+                  child: LocalizedText('Back'),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(

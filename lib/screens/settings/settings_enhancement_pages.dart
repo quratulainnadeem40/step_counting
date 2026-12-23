@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:share_plus/share_plus.dart';
@@ -42,8 +43,8 @@ class _SoundHapticPageState extends State<SoundHapticPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text('Interface Sounds'),
-            subtitle: const Text('Play a subtle sound for supported actions'),
+            title: LocalizedText('Interface Sounds'),
+            subtitle: LocalizedText('Play a subtle sound for supported actions'),
             value: _value.soundEnabled,
             activeTrackColor: AppColors.accent,
             onChanged: (enabled) async {
@@ -59,8 +60,8 @@ class _SoundHapticPageState extends State<SoundHapticPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text('Haptic Feedback'),
-            subtitle: const Text('Use device vibration for key actions'),
+            title: LocalizedText('Haptic Feedback'),
+            subtitle: LocalizedText('Use device vibration for key actions'),
             value: _value.hapticEnabled,
             activeTrackColor: AppColors.accent,
             onChanged: (enabled) async {
@@ -107,8 +108,7 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(
-            'Reminder days',
+          LocalizedText('Reminder days',
             style: TextStyle(
               color: AppColors.textOf(context),
               fontWeight: FontWeight.w800,
@@ -117,9 +117,9 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
           const SizedBox(height: 12),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'Every day', label: Text('Every day')),
-              ButtonSegment(value: 'Weekdays', label: Text('Weekdays')),
-              ButtonSegment(value: 'Custom', label: Text('Custom')),
+              ButtonSegment(value: 'Every day', label: LocalizedText('Every day')),
+              ButtonSegment(value: 'Weekdays', label: LocalizedText('Weekdays')),
+              ButtonSegment(value: 'Custom', label: LocalizedText('Custom')),
             ],
             selected: {_value.customReminderSchedule},
             onSelectionChanged: (selected) async {
@@ -169,8 +169,7 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
               color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
-              'Selected days are used by enabled walking, summary, motivation and water reminders.',
+            child: LocalizedText('Selected days are used by enabled walking, summary, motivation and water reminders.',
               style: TextStyle(color: AppColors.textOf(context), height: 1.45),
             ),
           ),
@@ -215,9 +214,8 @@ class _PrivacyControlsPageState extends State<PrivacyControlsPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text('Local-Only Storage'),
-            subtitle: const Text(
-              'Keep activity and profile data on this device',
+            title: LocalizedText('Local-Only Storage'),
+            subtitle: LocalizedText('Keep activity and profile data on this device',
             ),
             value: _value.privacyLocalOnly,
             activeTrackColor: AppColors.accent,
@@ -231,8 +229,7 @@ class _PrivacyControlsPageState extends State<PrivacyControlsPage> {
               color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(
-              'StepTrack currently stores activity, profile and preferences locally. No advertising or analytics SDK is included.',
+            child: LocalizedText('StepTrack currently stores activity, profile and preferences locally. No advertising or analytics SDK is included.',
               style: TextStyle(color: AppColors.textOf(context), height: 1.45),
             ),
           ),
@@ -299,9 +296,8 @@ class _AppLockPageState extends State<AppLockPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text('Require Device Authentication'),
-            subtitle: const Text(
-              'Use Android biometric or device credential when opening the app',
+            title: LocalizedText('Require Device Authentication'),
+            subtitle: LocalizedText('Use Android biometric or device credential when opening the app',
             ),
             value: _value.appLockEnabled,
             activeTrackColor: AppColors.accent,
@@ -318,8 +314,7 @@ class _AppLockPageState extends State<AppLockPage> {
               color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(
-              'App lock is optional and uses Android device authentication. StepTrack does not store your biometric data.',
+            child: LocalizedText('App lock is optional and uses Android device authentication. StepTrack does not store your biometric data.',
               style: TextStyle(color: AppColors.textOf(context), height: 1.45),
             ),
           ),
@@ -360,30 +355,28 @@ class _WidgetCustomizationPageState extends State<WidgetCustomizationPage> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Widget size',
+          LocalizedText('Widget size',
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'Small', label: Text('Small')),
-              ButtonSegment(value: 'Medium', label: Text('Medium')),
+              ButtonSegment(value: 'Small', label: LocalizedText('Small')),
+              ButtonSegment(value: 'Medium', label: LocalizedText('Medium')),
             ],
             selected: {_value.widgetSize},
             onSelectionChanged: (selected) =>
                 _save(_value.copyWith(widgetSize: selected.first)),
           ),
           const SizedBox(height: 22),
-          const Text(
-            'Primary metric',
+          LocalizedText('Primary metric',
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'Steps', label: Text('Steps')),
-              ButtonSegment(value: 'Water', label: Text('Water')),
+              ButtonSegment(value: 'Steps', label: LocalizedText('Steps')),
+              ButtonSegment(value: 'Water', label: LocalizedText('Water')),
             ],
             selected: {_value.widgetMetric},
             onSelectionChanged: (selected) =>
@@ -396,8 +389,7 @@ class _WidgetCustomizationPageState extends State<WidgetCustomizationPage> {
               color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(
-              'The selected preview preference is saved. Android native widgets must still be added from the Home Screen widget menu.',
+            child: LocalizedText('The selected preview preference is saved. Android native widgets must still be added from the Home Screen widget menu.',
               style: TextStyle(color: AppColors.textOf(context), height: 1.45),
             ),
           ),
@@ -438,17 +430,16 @@ class _AccessibilitySettingsPageState extends State<AccessibilitySettingsPage> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Text size',
+          LocalizedText('Text size',
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           SegmentedButton<double>(
             segments: const [
-              ButtonSegment(value: .85, label: Text('Small')),
-              ButtonSegment(value: 1, label: Text('Default')),
-              ButtonSegment(value: 1.15, label: Text('Large')),
-              ButtonSegment(value: 1.3, label: Text('XL')),
+              ButtonSegment(value: .85, label: LocalizedText('Small')),
+              ButtonSegment(value: 1, label: LocalizedText('Default')),
+              ButtonSegment(value: 1.15, label: LocalizedText('Large')),
+              ButtonSegment(value: 1.3, label: LocalizedText('XL')),
             ],
             selected: {_value.accessibilityTextScale},
             onSelectionChanged: (selected) =>
@@ -460,7 +451,7 @@ class _AccessibilitySettingsPageState extends State<AccessibilitySettingsPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text('High Contrast'),
+            title: LocalizedText('High Contrast'),
             value: _value.highContrast,
             activeTrackColor: AppColors.accent,
             onChanged: (enabled) =>
@@ -472,7 +463,7 @@ class _AccessibilitySettingsPageState extends State<AccessibilitySettingsPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text('Reduce Motion'),
+            title: LocalizedText('Reduce Motion'),
             value: _value.reduceMotion,
             activeTrackColor: AppColors.accent,
             onChanged: (enabled) =>
@@ -500,8 +491,7 @@ class FeedbackSupportPage extends StatelessWidget {
               color: AppColors.cardOf(context),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(
-              'Share feedback through Android. StepTrack does not send feedback automatically.',
+            child: LocalizedText('Share feedback through Android. StepTrack does not send feedback automatically.',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 height: 1.45,
@@ -516,7 +506,7 @@ class FeedbackSupportPage extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.feedback_outlined),
-            label: const Text('Share Feedback'),
+            label: LocalizedText('Share Feedback'),
           ),
         ],
       ),

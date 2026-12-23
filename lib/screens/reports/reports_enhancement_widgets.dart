@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/models/walking_session.dart';
 import 'package:step_counting/theme/app_colors.dart';
@@ -66,13 +67,13 @@ class ActivityCalendarCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: const [
-              Text('M'),
-              Text('T'),
-              Text('W'),
-              Text('T'),
-              Text('F'),
-              Text('S'),
-              Text('S'),
+              LocalizedText('M'),
+              LocalizedText('T'),
+              LocalizedText('W'),
+              LocalizedText('T'),
+              LocalizedText('F'),
+              LocalizedText('S'),
+              LocalizedText('S'),
             ],
           ),
           const SizedBox(height: 10),
@@ -101,8 +102,7 @@ class ActivityCalendarCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.secondaryOf(context)),
                 ),
-                child: Text(
-                  '$day',
+                child: LocalizedText('$day',
                   style: TextStyle(
                     color: completed ? Colors.white : AppColors.textOf(context),
                     fontSize: 11,
@@ -195,8 +195,7 @@ class WalkingSessionsHistoryCard extends StatelessWidget {
     return _ReportCard(
       title: 'Walking Sessions History',
       child: sessions.isEmpty
-          ? Text(
-              'No verified walking sessions have been saved.',
+          ? LocalizedText('No verified walking sessions have been saved.',
               style: TextStyle(color: AppColors.secondaryTextOf(context)),
             )
           : Column(
@@ -229,8 +228,7 @@ class WalkingSessionsHistoryCard extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(
-                              '${_number(session.steps)} steps · '
+                            LocalizedText('${_number(session.steps)} steps · '
                               '${session.activeMinutes} min',
                               style: TextStyle(
                                 color: AppColors.secondaryTextOf(context),

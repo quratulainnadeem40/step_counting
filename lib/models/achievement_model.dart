@@ -33,8 +33,7 @@ class AchievementModel {
   final DateTime? unlockedAt;
   final int icon;
 
-  double get progressPercent =>
-      targetProgress <= 0
+  double get progressPercent => targetProgress <= 0
       ? 0
       : (currentProgress / targetProgress).clamp(0.0, 1.0);
 

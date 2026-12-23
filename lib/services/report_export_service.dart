@@ -25,8 +25,7 @@ class ReportExportService {
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
-          pw.Text(
-            '${_date(range.start)} - ${_date(range.end)}',
+          pw.Text('${_date(range.start)} - ${_date(range.end)}',
             style: const pw.TextStyle(fontSize: 12),
           ),
           pw.SizedBox(height: 24),
@@ -45,8 +44,7 @@ class ReportExportService {
                 '(${summary.completedDays} completed)',
           ),
           pw.SizedBox(height: 24),
-          pw.Text(
-            'Activity Graph',
+          pw.Text('Activity Graph',
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 12),
@@ -79,16 +77,14 @@ class ReportExportService {
             ),
           ),
           pw.SizedBox(height: 24),
-          pw.Text(
-            'Daily records',
+          pw.Text('Daily records',
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
           ...summary.records.map(
             (record) => pw.Padding(
               padding: const pw.EdgeInsets.symmetric(vertical: 3),
-              child: pw.Text(
-                '${_date(record.date)} - ${record.steps} steps - '
+              child: pw.Text('${_date(record.date)} - ${record.steps} steps - '
                 '${_distance(summary.distanceForSteps(record.steps), distanceUnit)} '
                 '${_distanceUnitLabel(distanceUnit)} - '
                 '${summary.caloriesForSteps(record.steps, record.activeMinutes)} '

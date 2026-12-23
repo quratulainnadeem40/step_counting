@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/theme/app_colors.dart';
 
@@ -102,8 +103,7 @@ class WalkingSessionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Walking Session',
+                    LocalizedText('Walking Session',
                       style: TextStyle(
                         color: AppColors.textOf(context),
                         fontSize: 18,
@@ -146,7 +146,7 @@ class WalkingSessionCard extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: onStart,
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Start Walking Session'),
+                label: LocalizedText('Start Walking Session'),
               ),
             )
           else
@@ -172,7 +172,7 @@ class WalkingSessionCard extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: onFinish,
                     icon: const Icon(Icons.stop_rounded),
-                    label: const Text('Finish'),
+                    label: LocalizedText('Finish'),
                   ),
                 ),
               ],
@@ -198,8 +198,7 @@ class HourlySummaryCard extends StatelessWidget {
     return _Card(
       title: 'Hourly Activity',
       child: recent.isEmpty
-          ? Text(
-              'Hourly activity appears when the Android sensor provides reliable hourly data.',
+          ? LocalizedText('Hourly activity appears when the Android sensor provides reliable hourly data.',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 height: 1.45,
@@ -213,8 +212,7 @@ class HourlySummaryCard extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: 52,
-                        child: Text(
-                          '${entry.key.toString().padLeft(2, '0')}:00',
+                        child: LocalizedText('${entry.key.toString().padLeft(2, '0')}:00',
                           style: TextStyle(
                             color: AppColors.secondaryTextOf(context),
                             fontSize: 12,
@@ -233,8 +231,7 @@ class HourlySummaryCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        '${entry.value}',
+                      LocalizedText('${entry.value}',
                         style: TextStyle(
                           color: AppColors.textOf(context),
                           fontWeight: FontWeight.w700,
@@ -267,8 +264,7 @@ class SevenDayChartCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  '${_number(total)} steps',
+                child: LocalizedText('${_number(total)} steps',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 16,
@@ -285,8 +281,7 @@ class SevenDayChartCard extends StatelessWidget {
                   color: AppColors.secondaryOf(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
-                  '$activeDays active ${activeDays == 1 ? 'day' : 'days'}',
+                child: LocalizedText('$activeDays active ${activeDays == 1 ? 'day' : 'days'}',
                   style: TextStyle(
                     color: AppColors.primaryOf(context),
                     fontSize: 11,
@@ -313,8 +308,7 @@ class SevenDayChartCard extends StatelessWidget {
           ),
           if (records.isEmpty) ...[
             const SizedBox(height: 10),
-            Text(
-              'No saved activity is available for the last seven days.',
+            LocalizedText('No saved activity is available for the last seven days.',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 fontSize: 12,
