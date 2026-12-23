@@ -461,23 +461,30 @@ class SettingsStore {
     final data = decoded['data'] as Map;
     _validateBackupData(data);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    for (final entry in data.entries) {
-      final key = entry.key.toString();
-      final value = entry.value;
-      if (value is String) {
-        await prefs.setString(key, value);
-      } else if (value is bool) {
-        await prefs.setBool(key, value);
-      } else if (value is int) {
-        await prefs.setInt(key, value);
-      } else if (value is double) {
-        await prefs.setDouble(key, value);
-      } else if (value is List) {
-        await prefs.setStringList(key, value.cast<String>());
-      } else {
-        throw const FormatException('Backup contains unsupported data.');
+    final previous = _snapshotValues(prefs);
+    try {
+      await prefs.clear();
+      for (final entry in data.entries) {
+        final key = entry.key.toString();
+        final value = entry.value;
+        if (value is String) {
+          await prefs.setString(key, value);
+        } else if (value is bool) {
+          await prefs.setBool(key, value);
+        } else if (value is int) {
+          await prefs.setInt(key, value);
+        } else if (value is double) {
+          await prefs.setDouble(key, value);
+        } else if (value is List) {
+          await prefs.setStringList(key, value.cast<String>());
+        } else {
+          throw const FormatException('Backup contains unsupported data.');
+        }
       }
+    } catch (_) {
+      await prefs.clear();
+      await _restoreValues(prefs, previous);
+      rethrow;
     }
     await reload();
   }
@@ -590,7 +597,14 @@ class SettingsStore {
     if (parts.length != 2) return fallback;
     final hour = int.tryParse(parts[0]);
     final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return fallback;
+    if (hour == null ||
+        minute == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59) {
+      return fallback;
+    }
     return TimeOfDay(hour: hour, minute: minute);
   }
 
@@ -630,6 +644,7 @@ class SettingsStore {
       if (entry.key is! String) {
         throw const FormatException('Backup contains an invalid key.');
       }
+
       final value = entry.value;
       if (value is! String &&
           value is! bool &&
@@ -640,6 +655,34 @@ class SettingsStore {
       }
       if (value is List && value.any((item) => item is! String)) {
         throw const FormatException('Backup contains invalid list data.');
+      }
+    }
+  }
+
+  static Map<String, Object?> _snapshotValues(SharedPreferences prefs) {
+    final values = <String, Object?>{};
+    for (final key in prefs.getKeys()) {
+      values[key] = prefs.get(key);
+    }
+    return values;
+  }
+
+  static Future<void> _restoreValues(
+    SharedPreferences prefs,
+    Map<String, Object?> values,
+  ) async {
+    for (final entry in values.entries) {
+      final value = entry.value;
+      if (value is String) {
+        await prefs.setString(entry.key, value);
+      } else if (value is bool) {
+        await prefs.setBool(entry.key, value);
+      } else if (value is int) {
+        await prefs.setInt(entry.key, value);
+      } else if (value is double) {
+        await prefs.setDouble(entry.key, value);
+      } else if (value is List) {
+        await prefs.setStringList(entry.key, value.cast<String>());
       }
     }
   }

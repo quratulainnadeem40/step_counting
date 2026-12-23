@@ -33,12 +33,12 @@ class NotificationService {
     return status.isGranted;
   }
 
-  Future<void> apply(SettingsSnapshot settings) async {
+  Future<bool> apply(SettingsSnapshot settings) async {
     await initialize();
     final permitted = await Permission.notification.isGranted;
     if (!permitted) {
       await cancelAll();
-      return;
+      return false;
     }
 
     await _plugin.cancelAll();
@@ -72,6 +72,7 @@ class NotificationService {
     if (settings.waterReminder) {
       await _scheduleWaterReminders(settings);
     }
+    return true;
   }
 
   Future<void> cancelAll() async {

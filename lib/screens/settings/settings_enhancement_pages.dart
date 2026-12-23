@@ -96,9 +96,36 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
   }
 
   Future<void> _save(SettingsSnapshot value) async {
+    final previous = _value;
     await SettingsStore.instance.update(value);
-    setState(() => _value = value);
-    await NotificationService.instance.apply(value);
+    try {
+      final applied = await NotificationService.instance.apply(value);
+      if (!applied) {
+        await SettingsStore.instance.update(previous);
+        if (mounted) {
+          setState(() => _value = previous);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: LocalizedText('Notification permission is required.'),
+            ),
+          );
+        }
+        return;
+      }
+      if (mounted) setState(() => _value = value);
+    } on Exception catch (error) {
+      await SettingsStore.instance.update(previous);
+      if (mounted) {
+        setState(() => _value = previous);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: LocalizedText(
+              'Notification settings could not be applied: $error',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -155,6 +182,16 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
                     if (enabled) {
                       days.add(day);
                     } else {
+                      if (days.length == 1) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: LocalizedText(
+                              'Keep at least one reminder day selected.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                       days.remove(day);
                     }
                     await _save(_value.copyWith(reminderDays: days));
@@ -179,28 +216,10 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
   }
 }
 
-class PrivacyControlsPage extends StatefulWidget {
+class PrivacyControlsPage extends StatelessWidget {
   const PrivacyControlsPage({super.key, required this.initial});
 
   final SettingsSnapshot initial;
-
-  @override
-  State<PrivacyControlsPage> createState() => _PrivacyControlsPageState();
-}
-
-class _PrivacyControlsPageState extends State<PrivacyControlsPage> {
-  late SettingsSnapshot _value;
-
-  @override
-  void initState() {
-    super.initState();
-    _value = widget.initial;
-  }
-
-  Future<void> _save(SettingsSnapshot value) async {
-    await SettingsStore.instance.update(value);
-    setState(() => _value = value);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,18 +228,32 @@ class _PrivacyControlsPageState extends State<PrivacyControlsPage> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          SwitchListTile(
-            tileColor: AppColors.cardOf(context),
-            shape: RoundedRectangleBorder(
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.cardOf(context),
               borderRadius: BorderRadius.circular(18),
             ),
-            title: LocalizedText('Local-Only Storage'),
-            subtitle: LocalizedText('Keep activity and profile data on this device',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LocalizedText(
+                  'Local-Only Storage',
+                  style: TextStyle(
+                    color: AppColors.textOf(context),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                LocalizedText(
+                  'StepTrack always keeps activity and profile data on this device.',
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
+                    height: 1.45,
+                  ),
+                ),
+              ],
             ),
-            value: _value.privacyLocalOnly,
-            activeTrackColor: AppColors.accent,
-            onChanged: (enabled) =>
-                _save(_value.copyWith(privacyLocalOnly: enabled)),
           ),
           const SizedBox(height: 18),
           Container(

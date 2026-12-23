@@ -229,9 +229,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _SettingsTile(
                         icon: Icons.privacy_tip_outlined,
                         title: 'Privacy Controls',
-                        subtitle: value.privacyLocalOnly
-                            ? 'Local-only storage'
-                            : 'Standard local storage',
+                        subtitle: 'Local-only storage always enabled',
                         onTap: () => _open(PrivacyControlsPage(initial: value)),
                       ),
                     ],

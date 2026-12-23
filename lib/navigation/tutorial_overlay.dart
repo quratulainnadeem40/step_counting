@@ -81,7 +81,6 @@ class TutorialOverlay extends StatelessWidget {
     required this.step,
     required this.targetRect,
     required this.onNext,
-    required this.onBack,
     required this.onSkip,
     required this.onClose,
     required this.onGetStarted,
@@ -90,7 +89,6 @@ class TutorialOverlay extends StatelessWidget {
   final TutorialStep step;
   final Rect targetRect;
   final VoidCallback onNext;
-  final VoidCallback onBack;
   final VoidCallback onSkip;
   final VoidCallback onClose;
   final VoidCallback onGetStarted;
@@ -107,7 +105,6 @@ class TutorialOverlay extends StatelessWidget {
         final card = _TutorialCard(
           step: step,
           onNext: onNext,
-          onBack: onBack,
           onSkip: onSkip,
           onClose: onClose,
           onGetStarted: onGetStarted,
@@ -189,7 +186,6 @@ class _TutorialCard extends StatelessWidget {
   const _TutorialCard({
     required this.step,
     required this.onNext,
-    required this.onBack,
     required this.onSkip,
     required this.onClose,
     required this.onGetStarted,
@@ -197,7 +193,6 @@ class _TutorialCard extends StatelessWidget {
 
   final TutorialStep step;
   final VoidCallback onNext;
-  final VoidCallback onBack;
   final VoidCallback onSkip;
   final VoidCallback onClose;
   final VoidCallback onGetStarted;
@@ -298,11 +293,6 @@ class _TutorialCard extends StatelessWidget {
               children: [
                 TextButton(onPressed: onSkip, child: LocalizedText('Skip')),
                 const Spacer(),
-                TextButton(
-                  onPressed: step.previous == null ? null : onBack,
-                  child: LocalizedText('Back'),
-                ),
-                const SizedBox(width: 8),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,

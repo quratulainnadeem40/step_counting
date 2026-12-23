@@ -43,7 +43,7 @@ class StepTrackingService {
        _requestPermission =
            requestPermission ??
            (() => Permission.activityRecognition.request()),
-       _hasStepCounter = hasStepCounter ?? _hasAndroidStepCounter,
+       _hasStepCounter = hasStepCounter ?? StepTrackingService.hasStepCounter,
        _stepCountStream = stepCountStream ?? (() => Pedometer.stepCountStream),
        _sensorTimeoutDuration = sensorTimeout;
 
@@ -301,7 +301,7 @@ class StepTrackingService {
     await _controller.close();
   }
 
-  static Future<bool> _hasAndroidStepCounter() async {
+  static Future<bool> hasStepCounter() async {
     const channel = MethodChannel('step_counting/sensors');
     final available = await channel.invokeMethod<bool>('hasStepCounter');
     return available ?? false;

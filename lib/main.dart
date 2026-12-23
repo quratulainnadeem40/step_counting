@@ -269,6 +269,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     setState(() => _screen++);
   }
 
+  void _previous() {
+    if (_screen > 0) setState(() => _screen--);
+  }
+
   bool _saving = false;
   String? _saveError;
 
@@ -408,34 +412,40 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         errorText: _saveError,
       ),
     ];
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (_screen > 0 && _screen < screens.length - 1)
-              OnboardingHeader(currentStep: _screen, totalSteps: 7),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 320),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final offset = Tween<Offset>(
-                    begin: const Offset(0.08, 0),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(position: offset, child: child),
-                  );
-                },
-                child: KeyedSubtree(
-                  key: ValueKey(_screen),
-                  child: screens[_screen],
+    return PopScope(
+      canPop: _screen == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _previous();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              if (_screen > 0 && _screen < screens.length - 1)
+                OnboardingHeader(currentStep: _screen, totalSteps: 7),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final offset = Tween<Offset>(
+                      begin: const Offset(0.08, 0),
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: offset, child: child),
+                    );
+                  },
+                  child: KeyedSubtree(
+                    key: ValueKey(_screen),
+                    child: screens[_screen],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

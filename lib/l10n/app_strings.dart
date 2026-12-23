@@ -165,6 +165,46 @@ abstract final class AppStrings {
         'فی الحال قدموں کی نگرانی دستیاب نہیں ہے۔',
     'years': 'سال',
     'Optional': 'اختیاری',
+    'Manage your app and preferences': 'اپنی ایپ اور ترجیحات کا انتظام کریں',
+    'Replay the complete guided tour': 'مکمل رہنمائی ٹور دوبارہ دیکھیں',
+    'Permission, sensor and troubleshooting':
+        'اجازت، سینسر اور مسئلہ حل',
+    'Distance, weight, height and water': 'فاصلہ، وزن، قد اور پانی',
+    'Walking, goal, summary and water': 'چہل قدمی، ہدف، خلاصہ اور پانی',
+    'Preview and Android widget instructions':
+        'پیش نظارہ اور Android ویجٹ کی ہدایات',
+    'Interface sounds and vibration': 'انٹرفیس کی آواز اور تھرتھراہٹ',
+    'Text size, contrast and motion': 'متن کا حجم، رنگین تضاد اور حرکت',
+    'Backup, restore, export and reset': 'بیک اپ، بحالی، برآمد اور دوبارہ ترتیب',
+    'Local storage and Android permissions':
+        'مقامی اسٹوریج اور Android اجازتیں',
+    'Device authentication enabled': 'ڈیوائس کی تصدیق فعال ہے',
+    'Device authentication off': 'ڈیوائس کی تصدیق بند ہے',
+    'Local-only storage always enabled': 'مقامی اسٹوریج ہمیشہ فعال ہے',
+    'Privacy Policy': 'رازداری کی پالیسی',
+    'Data Storage Information': 'ڈیٹا اسٹوریج کی معلومات',
+    'How local app data is handled': 'مقامی ایپ ڈیٹا کیسے سنبھالا جاتا ہے',
+    'Preferences and activity are stored locally':
+        'ترجیحات اور سرگرمی مقامی طور پر محفوظ ہیں',
+    'StepTrack stores profile details, preferences, daily activity and water records on this device. The app does not include advertising or analytics services.':
+        'StepTrack پروفائل کی تفصیلات، ترجیحات، روزانہ سرگرمی اور پانی کے ریکارڈ اس ڈیوائس پر محفوظ کرتا ہے۔ ایپ میں اشتہاری یا تجزیاتی خدمات شامل نہیں ہیں۔',
+    'Physical activity permission is used only to read Android step sensor data. Notification permission is used only for reminders you enable.':
+        'جسمانی سرگرمی کی اجازت صرف Android قدم سینسر کا ڈیٹا پڑھنے کے لیے استعمال ہوتی ہے۔ اطلاع کی اجازت صرف آپ کی فعال کردہ یاد دہانیوں کے لیے استعمال ہوتی ہے۔',
+    'Backup files are created only when you choose Backup Activity Data and are shared through Android. You can delete activity history or reset all app data from Data & Storage.':
+        'بیک اپ فائل صرف آپ کے "سرگرمی ڈیٹا کا بیک اپ" منتخب کرنے پر بنائی جاتی ہے اور Android کے ذریعے شیئر کی جاتی ہے۔ آپ "ڈیٹا اور اسٹوریج" سے سرگرمی کی تاریخ حذف یا تمام ایپ ڈیٹا ری سیٹ کر سکتے ہیں۔',
+    'StepTrack uses Android local storage for profile information, preferences, activity records and water entries. No cloud account is required.':
+        'StepTrack پروفائل کی معلومات، ترجیحات، سرگرمی کے ریکارڈ اور پانی کی اندراجات کے لیے Android مقامی اسٹوریج استعمال کرتا ہے۔ کلاؤڈ اکاؤنٹ درکار نہیں۔',
+    'Clear Activity History removes saved daily activity records. Reset Application Data removes profile, goals, preferences, water entries and activity history.':
+        'سرگرمی کی تاریخ صاف کرنے سے محفوظ روزانہ سرگرمی کے ریکارڈ حذف ہوتے ہیں۔ ایپ ڈیٹا ری سیٹ کرنے سے پروفائل، اہداف، ترجیحات، پانی کی اندراجات اور سرگرمی کی تاریخ حذف ہوتی ہے۔',
+    'Notification permission is required.': 'اطلاع کی اجازت درکار ہے۔',
+    'Enter a step goal between 1,000 and 50,000.':
+        '1,000 سے 50,000 کے درمیان قدموں کا ہدف درج کریں۔',
+    'Keep at least one reminder day selected.':
+        'کم از کم ایک یاد دہانی کا دن منتخب رکھیں۔',
+    'Compatible step counter available': 'موافق قدم گننے والا سینسر دستیاب ہے',
+    'Compatible step counter unavailable':
+        'موافق قدم گننے والا سینسر دستیاب نہیں',
+    'Checking sensor availability...': 'سینسر کی دستیابی چیک کی جا رہی ہے...',
   };
 
   static String translate(BuildContext context, String source) {

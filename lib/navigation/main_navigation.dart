@@ -289,10 +289,6 @@ class _MainNavigationState extends State<MainNavigation> {
                   final next = _tutorialStep.next;
                   if (next != null) _goTutorialStep(next);
                 },
-                onBack: () {
-                  final previous = _tutorialStep.previous;
-                  if (previous != null) _goTutorialStep(previous);
-                },
                 onSkip: _completeTutorial,
                 onClose: _completeTutorial,
                 onGetStarted: _finishTutorial,

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/main.dart';
 import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
+import 'package:step_counting/screens/settings/settings_detail_screens.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_theme.dart';
 
@@ -37,14 +38,8 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          theme: AppTheme.light(
-            highContrast: false,
-            reduceMotion: false,
-          ),
-          darkTheme: AppTheme.dark(
-            highContrast: false,
-            reduceMotion: false,
-          ),
+          theme: AppTheme.light(highContrast: false, reduceMotion: false),
+          darkTheme: AppTheme.dark(highContrast: false, reduceMotion: false),
           themeMode: combination.$2,
           home: const MainNavigation(
             firstName: 'Alex',
@@ -73,8 +68,9 @@ void main() {
 
   testWidgets('welcome starts onboarding', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
+    await SettingsStore.instance.reload();
     await tester.pumpWidget(const StepTrackApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
 
     expect(find.text('StepTrack'), findsOneWidget);
     expect(find.text('Every Step Counts'), findsOneWidget);
@@ -83,6 +79,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tell Us About Yourself'), findsOneWidget);
+  });
+
+  testWidgets('returning user opens home directly', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarding_completed': true,
+      'profile_schema_version': 1,
+      'profile_initialized': true,
+      'profile_first_name': 'Alex',
+      'profile_gender': 'Male',
+      'profile_birthday': '1992-08-20T00:00:00.000',
+      'profile_height_cm': 178.0,
+      'profile_weight_kg': 74.0,
+      'daily_step_goal': 10000,
+      'tutorial_completed': true,
+    });
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(const StepTrackApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MainNavigation), findsOneWidget);
+    expect(find.byType(OnboardingFlow), findsNothing);
   });
 
   testWidgets('main navigation has exactly three tabs', (
@@ -113,6 +132,24 @@ void main() {
     expect(find.text('Settings'), findsNWidgets(2));
   });
 
+  testWidgets('privacy policy tile opens local policy', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: PrivacyPermissionsPage()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Privacy Policy'), findsOneWidget);
+    expect(
+      find.textContaining('stores profile details'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('tutorial navigates across all tutorial screens', (
     WidgetTester tester,
   ) async {
@@ -135,12 +172,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Home Step Counter'), findsOneWidget);
 
-    await tester.tap(find.text('Back').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome to Home'), findsOneWidget);
-
-    await tester.tap(find.text('Next').last);
-    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Next').last);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Daily Goal').last, findsOneWidget);

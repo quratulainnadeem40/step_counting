@@ -15,6 +15,7 @@ import 'package:step_counting/services/preferences_service.dart';
 import 'package:step_counting/services/report_data_service.dart';
 import 'package:step_counting/services/report_export_service.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/theme/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -263,7 +264,20 @@ class _GoalSettingsPageState extends State<GoalSettingsPage> {
         ],
       ),
     );
-    if (result != null && result > 0) await _save(result);
+    if (result == null) return;
+    if (result < 1000 || result > 50000) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: LocalizedText(
+              'Enter a step goal between 1,000 and 50,000.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    await _save(result);
   }
 
   @override
@@ -323,6 +337,8 @@ class TrackingSettingsPage extends StatefulWidget {
 class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
   PermissionStatus _activity = PermissionStatus.denied;
   PermissionStatus _notification = PermissionStatus.denied;
+  bool? _sensorAvailable;
+  String? _sensorError;
   @override
   void initState() {
     super.initState();
@@ -332,10 +348,19 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
   Future<void> _load() async {
     final activity = await Permission.activityRecognition.status;
     final notification = await Permission.notification.status;
+    bool? sensorAvailable;
+    String? sensorError;
+    try {
+      sensorAvailable = await StepTrackingService.hasStepCounter();
+    } on Exception catch (error) {
+      sensorError = 'Sensor availability could not be checked: $error';
+    }
     if (mounted) {
       setState(() {
         _activity = activity;
         _notification = notification;
+        _sensorAvailable = sensorAvailable;
+        _sensorError = sensorError;
       });
     }
   }
@@ -386,8 +411,30 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 8),
-                LocalizedText('Sensor availability is verified by the Home screen. If no sensor event is received, the Home screen displays a retry and troubleshooting state.',
+                const SizedBox(height: 8),
+                if (_sensorError != null)
+                  LocalizedText(_sensorError!,
+                    style: TextStyle(
+                      color: Colors.redAccent,
+                      height: 1.45,
+                    ),
+                  )
+                else if (_sensorAvailable == null)
+                  LocalizedText('Checking sensor availability...',
+                    style: TextStyle(
+                      color: AppColors.secondaryTextOf(context),
+                      height: 1.45,
+                    ),
+                  )
+                else
+                  _StatusRow(
+                    label: _sensorAvailable!
+                        ? 'Compatible step counter available'
+                        : 'Compatible step counter unavailable',
+                    granted: _sensorAvailable!,
+                  ),
+                const SizedBox(height: 8),
+                LocalizedText('If no sensor event is received, the Home screen displays a retry and troubleshooting state.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -402,9 +449,35 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
   }
 }
 
-class MeasurementPreferencesPage extends StatelessWidget {
+class MeasurementPreferencesPage extends StatefulWidget {
   const MeasurementPreferencesPage({super.key, required this.initial});
   final SettingsSnapshot initial;
+  @override
+  State<MeasurementPreferencesPage> createState() =>
+      _MeasurementPreferencesPageState();
+}
+
+class _MeasurementPreferencesPageState
+    extends State<MeasurementPreferencesPage> {
+  late SettingsSnapshot _value;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.initial;
+    SettingsStore.instance.notifier.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() => _value = SettingsStore.instance.value);
+  }
+
+  @override
+  void dispose() {
+    SettingsStore.instance.notifier.removeListener(_onChanged);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -415,11 +488,11 @@ class MeasurementPreferencesPage extends StatelessWidget {
           _UnitSection(
             title: 'Distance',
             options: const ['Kilometers', 'Miles'],
-            selected: initial.distanceUnit == DistanceUnit.kilometers
+            selected: _value.distanceUnit == DistanceUnit.kilometers
                 ? 'Kilometers'
                 : 'Miles',
             onSelected: (value) => SettingsStore.instance.update(
-              initial.copyWith(
+              SettingsStore.instance.value.copyWith(
                 distanceUnit: value == 'Kilometers'
                     ? DistanceUnit.kilometers
                     : DistanceUnit.miles,
@@ -430,11 +503,11 @@ class MeasurementPreferencesPage extends StatelessWidget {
           _UnitSection(
             title: 'Weight',
             options: const ['Kilograms', 'Pounds'],
-            selected: initial.weightUnit == WeightUnit.kilograms
+            selected: _value.weightUnit == WeightUnit.kilograms
                 ? 'Kilograms'
                 : 'Pounds',
             onSelected: (value) => SettingsStore.instance.update(
-              initial.copyWith(
+              SettingsStore.instance.value.copyWith(
                 weightUnit: value == 'Kilograms'
                     ? WeightUnit.kilograms
                     : WeightUnit.pounds,
@@ -445,11 +518,11 @@ class MeasurementPreferencesPage extends StatelessWidget {
           _UnitSection(
             title: 'Height',
             options: const ['Centimeters', 'Feet & Inches'],
-            selected: initial.heightUnit == HeightUnit.centimeters
+            selected: _value.heightUnit == HeightUnit.centimeters
                 ? 'Centimeters'
                 : 'Feet & Inches',
             onSelected: (value) => SettingsStore.instance.update(
-              initial.copyWith(
+              SettingsStore.instance.value.copyWith(
                 heightUnit: value == 'Centimeters'
                     ? HeightUnit.centimeters
                     : HeightUnit.feetInches,
@@ -460,11 +533,11 @@ class MeasurementPreferencesPage extends StatelessWidget {
           _UnitSection(
             title: 'Water',
             options: const ['Milliliters', 'Fluid Ounces'],
-            selected: initial.waterUnit == WaterUnit.milliliters
+            selected: _value.waterUnit == WaterUnit.milliliters
                 ? 'Milliliters'
                 : 'Fluid Ounces',
             onSelected: (value) => SettingsStore.instance.update(
-              initial.copyWith(
+              SettingsStore.instance.value.copyWith(
                 waterUnit: value == 'Milliliters'
                     ? WaterUnit.milliliters
                     : WaterUnit.fluidOunces,
@@ -494,10 +567,36 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   }
 
   Future<void> _save(SettingsSnapshot value) async {
+    final previous = _value;
     await SettingsStore.instance.update(value);
-    setState(() => _value = value);
-    await NotificationService.instance.apply(value);
-    await NotificationService.instance.apply(value);
+    try {
+      final applied = await NotificationService.instance.apply(value);
+      if (!applied) {
+        await SettingsStore.instance.update(previous);
+        if (mounted) {
+          setState(() => _value = previous);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: LocalizedText('Notification permission is required.'),
+            ),
+          );
+        }
+        return;
+      }
+      if (mounted) setState(() => _value = value);
+    } on Exception catch (error) {
+      await SettingsStore.instance.update(previous);
+      if (mounted) {
+        setState(() => _value = previous);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: LocalizedText(
+              'Notification settings could not be applied: $error',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _toggle(bool enabled, SettingsSnapshot value) async {
@@ -572,15 +671,50 @@ class WaterPreferencesPage extends StatefulWidget {
 
 class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
   late SettingsSnapshot _value;
+  late double _sliderValue;
   @override
   void initState() {
     super.initState();
     _value = widget.initial;
+    _sliderValue = _value.waterGoal.toDouble();
   }
 
   Future<void> _save(SettingsSnapshot value) async {
     await SettingsStore.instance.update(value);
     setState(() => _value = value);
+  }
+
+  Future<void> _saveAndApply(SettingsSnapshot value) async {
+    final previous = _value;
+    await SettingsStore.instance.update(value);
+    try {
+      final applied = await NotificationService.instance.apply(value);
+      if (!applied) {
+        await SettingsStore.instance.update(previous);
+        if (mounted) {
+          setState(() => _value = previous);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: LocalizedText('Notification permission is required.'),
+            ),
+          );
+        }
+        return;
+      }
+      if (mounted) setState(() => _value = value);
+    } on Exception catch (error) {
+      await SettingsStore.instance.update(previous);
+      if (mounted) {
+        setState(() => _value = previous);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: LocalizedText(
+              'Notification settings could not be applied: $error',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _reset() async {
@@ -619,13 +753,20 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                 ),
                 const SizedBox(height: 12),
                 Slider(
-                  value: _value.waterGoal.toDouble(),
+                  value: _sliderValue,
                   min: 500,
                   max: 5000,
                   divisions: 45,
                   activeColor: AppColors.primaryOf(context),
                   onChanged: (value) =>
-                      _save(_value.copyWith(waterGoal: value.round())),
+                      setState(() => _sliderValue = value),
+                  onChangeEnd: (value) async {
+                    final goal = value.round();
+                    await _save(_value.copyWith(waterGoal: goal));
+                    if (mounted) {
+                      setState(() => _sliderValue = goal.toDouble());
+                    }
+                  },
                 ),
                 Text(
                   _waterLabel(_value.waterGoal, _value.waterUnit),
@@ -671,7 +812,7 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                     ButtonSegment(value: 180, label: LocalizedText('3 hr')),
                   ],
                   selected: {_value.waterReminderInterval},
-                  onSelectionChanged: (selected) => _save(
+                  onSelectionChanged: (selected) => _saveAndApply(
                     _value.copyWith(waterReminderInterval: selected.first),
                   ),
                 ),
@@ -699,7 +840,7 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                 );
                 return;
               }
-              await _save(_value.copyWith(waterReminder: enabled));
+              await _saveAndApply(_value.copyWith(waterReminder: enabled));
             },
           ),
           const SizedBox(height: 14),
@@ -764,9 +905,34 @@ class WidgetSettingsPage extends StatelessWidget {
   }
 }
 
-class AppearanceSettingsPage extends StatelessWidget {
+class AppearanceSettingsPage extends StatefulWidget {
   const AppearanceSettingsPage({super.key, required this.initial});
   final SettingsSnapshot initial;
+  @override
+  State<AppearanceSettingsPage> createState() =>
+      _AppearanceSettingsPageState();
+}
+
+class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
+  late SettingsSnapshot _value;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.initial;
+    SettingsStore.instance.notifier.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() => _value = SettingsStore.instance.value);
+  }
+
+  @override
+  void dispose() {
+    SettingsStore.instance.notifier.removeListener(_onChanged);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -777,27 +943,27 @@ class AppearanceSettingsPage extends StatelessWidget {
           _ThemeChoice(
             title: 'Light Mode',
             icon: Icons.light_mode_rounded,
-            selected: initial.themeMode == ThemeMode.light,
+            selected: _value.themeMode == ThemeMode.light,
             onTap: () => SettingsStore.instance.update(
-              initial.copyWith(themeMode: ThemeMode.light),
+              SettingsStore.instance.value.copyWith(themeMode: ThemeMode.light),
             ),
           ),
           const SizedBox(height: 10),
           _ThemeChoice(
             title: 'Dark Mode',
             icon: Icons.dark_mode_rounded,
-            selected: initial.themeMode == ThemeMode.dark,
+            selected: _value.themeMode == ThemeMode.dark,
             onTap: () => SettingsStore.instance.update(
-              initial.copyWith(themeMode: ThemeMode.dark),
+              SettingsStore.instance.value.copyWith(themeMode: ThemeMode.dark),
             ),
           ),
           const SizedBox(height: 10),
           _ThemeChoice(
             title: 'System Default',
             icon: Icons.phone_android_rounded,
-            selected: initial.themeMode == ThemeMode.system,
+            selected: _value.themeMode == ThemeMode.system,
             onTap: () => SettingsStore.instance.update(
-              initial.copyWith(themeMode: ThemeMode.system),
+              SettingsStore.instance.value.copyWith(themeMode: ThemeMode.system),
             ),
           ),
         ],
@@ -806,9 +972,33 @@ class AppearanceSettingsPage extends StatelessWidget {
   }
 }
 
-class LanguageSettingsPage extends StatelessWidget {
+class LanguageSettingsPage extends StatefulWidget {
   const LanguageSettingsPage({super.key, required this.initial});
   final SettingsSnapshot initial;
+  @override
+  State<LanguageSettingsPage> createState() => _LanguageSettingsPageState();
+}
+
+class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
+  late SettingsSnapshot _value;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.initial;
+    SettingsStore.instance.notifier.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() => _value = SettingsStore.instance.value);
+  }
+
+  @override
+  void dispose() {
+    SettingsStore.instance.notifier.removeListener(_onChanged);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
@@ -818,17 +1008,17 @@ class LanguageSettingsPage extends StatelessWidget {
         children: [
           _ChoiceTile(
             title: 'English',
-            selected: initial.localeCode == 'en',
+            selected: _value.localeCode == 'en',
             onTap: () => SettingsStore.instance.update(
-              initial.copyWith(localeCode: 'en'),
+              SettingsStore.instance.value.copyWith(localeCode: 'en'),
             ),
           ),
           const SizedBox(height: 10),
           _ChoiceTile(
             title: 'Urdu',
-            selected: initial.localeCode == 'ur',
+            selected: _value.localeCode == 'ur',
             onTap: () => SettingsStore.instance.update(
-              initial.copyWith(localeCode: 'ur'),
+              SettingsStore.instance.value.copyWith(localeCode: 'ur'),
             ),
           ),
           const SizedBox(height: 18),
@@ -970,10 +1160,18 @@ class _DataManagementPageState extends State<DataManagementPage> {
       confirm: 'Reset Everything',
     );
     if (!confirmed) return;
-    await SettingsStore.instance.resetApplicationData();
-    await ActivityRepository().clear();
-    await PreferencesService().resetTodayWater();
-    await _load();
+    setState(() => _working = true);
+    try {
+      await SettingsStore.instance.resetApplicationData();
+      await ActivityRepository().clear();
+      await PreferencesService().resetTodayWater();
+      await NotificationService.instance.cancelAll();
+      await _load();
+    } on Exception catch (error) {
+      _showError(error);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
   }
 
   void _showError(Object error) {
@@ -1071,15 +1269,105 @@ class PrivacyPermissionsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const _ActionTile(
+          _ActionTile(
             icon: Icons.policy_rounded,
             title: 'Privacy Policy',
             subtitle: 'How local app data is handled',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PrivacyPolicyPage(),
+              ),
+            ),
           ),
-          const _ActionTile(
+          _ActionTile(
             icon: Icons.storage_rounded,
             title: 'Data Storage Information',
             subtitle: 'Preferences and activity are stored locally',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DataStorageInformationPage(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PrivacyPolicyPage extends StatelessWidget {
+  const PrivacyPolicyPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsPageScaffold(
+      title: 'Privacy Policy',
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _SettingsCard(
+            child: LocalizedText(
+              'StepTrack stores profile details, preferences, daily activity and water records on this device. The app does not include advertising or analytics services.',
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                height: 1.45,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _SettingsCard(
+            child: LocalizedText(
+              'Physical activity permission is used only to read Android step sensor data. Notification permission is used only for reminders you enable.',
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                height: 1.45,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _SettingsCard(
+            child: LocalizedText(
+              'Backup files are created only when you choose Backup Activity Data and are shared through Android. You can delete activity history or reset all app data from Data & Storage.',
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                height: 1.45,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DataStorageInformationPage extends StatelessWidget {
+  const DataStorageInformationPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsPageScaffold(
+      title: 'Data Storage Information',
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _SettingsCard(
+            child: LocalizedText(
+              'StepTrack uses Android local storage for profile information, preferences, activity records and water entries. No cloud account is required.',
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                height: 1.45,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _SettingsCard(
+            child: LocalizedText(
+              'Clear Activity History removes saved daily activity records. Reset Application Data removes profile, goals, preferences, water entries and activity history.',
+              style: TextStyle(
+                color: AppColors.secondaryTextOf(context),
+                height: 1.45,
+              ),
+            ),
           ),
         ],
       ),
@@ -1582,32 +1870,41 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
+      child: Material(
         color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(
-          icon,
-          color: destructive ? Colors.redAccent : AppColors.primaryOf(context),
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: destructive ? Colors.redAccent : AppColors.textOf(context),
-            fontWeight: FontWeight.w700,
+        child: ListTile(
+          onTap: onTap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
           ),
-        ),
-        subtitle: subtitle == null
-            ? null
-            : Text(
-                subtitle!,
-                style: TextStyle(color: AppColors.secondaryTextOf(context)),
-              ),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          color: AppColors.secondaryTextOf(context),
+          leading: Icon(
+            icon,
+            color: destructive
+                ? Colors.redAccent
+                : AppColors.primaryOf(context),
+          ),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: destructive
+                  ? Colors.redAccent
+                  : AppColors.textOf(context),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          subtitle: subtitle == null
+              ? null
+              : Text(
+                  subtitle!,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
+                  ),
+                ),
+          trailing: Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.secondaryTextOf(context),
+          ),
         ),
       ),
     );
