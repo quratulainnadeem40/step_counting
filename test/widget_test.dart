@@ -135,19 +135,14 @@ void main() {
   testWidgets('privacy policy tile opens local policy', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: PrivacyPermissionsPage()),
-    );
+    await tester.pumpWidget(const MaterialApp(home: PrivacyPermissionsPage()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Privacy Policy'));
     await tester.pumpAndSettle();
 
     expect(find.text('Privacy Policy'), findsOneWidget);
-    expect(
-      find.textContaining('stores profile details'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('stores profile details'), findsOneWidget);
   });
 
   testWidgets('tutorial navigates across all tutorial screens', (
@@ -308,5 +303,69 @@ void main() {
     await SettingsStore.instance.replayTutorial();
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.text('Home'), findsWidgets);
+  });
+
+  testWidgets('tutorial overlay allows Home scrolling', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': false});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('Welcome to Home').last, findsOneWidget);
+
+    final scrollView = tester.widget<CustomScrollView>(
+      find.byType(CustomScrollView),
+    );
+    final scrollBox = tester.getTopLeft(find.byType(CustomScrollView));
+    await tester.dragFrom(
+      scrollBox + const Offset(10, 500),
+      const Offset(0, -700),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(scrollView.controller!.position.pixels, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home step card uses bundled realistic visual', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tutorial_completed': true});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Prefer Not to Say',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    final image = tester.widget<Image>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/walking_person.png',
+      ),
+    );
+    expect(image.fit, BoxFit.cover);
+    expect(image.filterQuality, FilterQuality.high);
+    expect(tester.takeException(), isNull);
   });
 }

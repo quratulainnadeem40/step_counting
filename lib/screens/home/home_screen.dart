@@ -757,9 +757,27 @@ class _StepCounterCard extends StatelessWidget {
                 children: [
                   Positioned(
                     top: 0,
+                    child: SizedBox(
+                      width: 230,
+                      height: 178,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: Image.asset(
+                          'assets/images/walking_person.png',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.center,
+                          filterQuality: FilterQuality.high,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
                     child: CustomPaint(
                       size: const Size(230, 178),
-                      painter: _WalkingPersonPainter(glowColor: cardAccent),
+                      painter: _WalkingCardBackdropPainter(
+                        glowColor: cardAccent,
+                      ),
                     ),
                   ),
                   Positioned(
@@ -863,8 +881,8 @@ class _StepCounterCard extends StatelessWidget {
   }
 }
 
-class _WalkingPersonPainter extends CustomPainter {
-  const _WalkingPersonPainter({required this.glowColor});
+class _WalkingCardBackdropPainter extends CustomPainter {
+  const _WalkingCardBackdropPainter({required this.glowColor});
 
   final Color glowColor;
 
@@ -912,97 +930,10 @@ class _WalkingPersonPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-
-    final skin = const Color(0xFFD69A72);
-    final shirt = const Color(0xFF19D3A2);
-    final dark = const Color(0xFF102A27);
-    final shoe = const Color(0xFFEAFBF6);
-
-    final head = Paint()..color = skin;
-    canvas.drawOval(const Rect.fromLTWH(106, 30, 28, 34), head);
-    canvas.drawOval(
-      const Rect.fromLTWH(104, 28, 31, 18),
-      Paint()..color = const Color(0xFF1A2D29),
-    );
-    canvas.drawArc(
-      const Rect.fromLTWH(108, 34, 25, 24),
-      math.pi * 0.05,
-      math.pi * 0.9,
-      false,
-      Paint()
-        ..color = const Color(0xFF1A2D29)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
-    );
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(91, 61, 58, 49),
-        const Radius.circular(18),
-      ),
-      Paint()..color = shirt,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(99, 67, 42, 38),
-        const Radius.circular(14),
-      ),
-      Paint()..color = const Color(0xFF23E0B2),
-    );
-
-    final limb = Paint()
-      ..color = skin
-      ..strokeWidth = 9
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(96, 75), const Offset(72, 94), limb);
-    canvas.drawLine(const Offset(72, 94), const Offset(58, 83), limb);
-    canvas.drawLine(const Offset(143, 76), const Offset(164, 91), limb);
-    canvas.drawLine(const Offset(164, 91), const Offset(179, 82), limb);
-
-    final leg = Paint()
-      ..color = dark
-      ..strokeWidth = 13
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(105, 105), const Offset(88, 132), leg);
-    canvas.drawLine(const Offset(88, 132), const Offset(69, 151), leg);
-    canvas.drawLine(const Offset(127, 105), const Offset(146, 128), leg);
-    canvas.drawLine(const Offset(146, 128), const Offset(168, 143), leg);
-
-    final shoePaint = Paint()..color = shoe;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(54, 145, 32, 13),
-        const Radius.circular(7),
-      ),
-      shoePaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(157, 137, 33, 13),
-        const Radius.circular(7),
-      ),
-      shoePaint,
-    );
-    canvas.drawLine(
-      const Offset(58, 151),
-      const Offset(83, 151),
-      Paint()
-        ..color = glowColor
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawLine(
-      const Offset(161, 143),
-      const Offset(187, 143),
-      Paint()
-        ..color = glowColor
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
   }
 
   @override
-  bool shouldRepaint(covariant _WalkingPersonPainter oldDelegate) =>
+  bool shouldRepaint(covariant _WalkingCardBackdropPainter oldDelegate) =>
       oldDelegate.glowColor != glowColor;
 }
 

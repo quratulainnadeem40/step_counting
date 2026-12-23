@@ -139,25 +139,16 @@ class TutorialOverlay extends StatelessWidget {
                 ),
               );
 
-        return Material(
-          color: Colors.transparent,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {},
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _SpotlightPainter(target: target),
-                    ),
-                  ),
-                ),
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: _SpotlightPainter(target: target)),
               ),
-              cardPlacement,
-            ],
-          ),
+            ),
+            cardPlacement,
+          ],
         );
       },
     );
@@ -258,7 +249,8 @@ class _TutorialCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      LocalizedText('${step.index + 1} of ${TutorialStep.values.length}',
+                      LocalizedText(
+                        '${step.index + 1} of ${TutorialStep.values.length}',
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 12,

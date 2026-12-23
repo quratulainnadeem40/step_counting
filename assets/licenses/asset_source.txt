@@ -1,0 +1,5 @@
+Asset: walking_person.png
+Original: flutter_gallery_assets-1.0.2/lib/customized/bg_runner.png
+Package: https://pub.dev/packages/flutter_gallery_assets
+Repository: https://github.com/flutter/flutter_gallery_assets
+License: BSD-3-Clause (see flutter_gallery_assets_LICENSE.txt)
