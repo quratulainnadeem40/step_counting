@@ -314,6 +314,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Add synced steps and water widgets'), findsNothing);
 
     await tester.tap(find.byTooltip('Notifications'));
     await tester.pumpAndSettle();
@@ -418,6 +419,57 @@ void main() {
     );
     expect(image.fit, BoxFit.contain);
     expect(image.filterQuality, FilterQuality.high);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home step card renders complete male and female visuals', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'tutorial_completed': true,
+      'profile_gender': 'Male',
+    });
+    await SettingsStore.instance.reload();
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigation(
+          firstName: 'Alex',
+          gender: 'Male',
+          heightCm: 170,
+          initialGoal: 8000,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final maleImage = tester.widget<Image>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/walking_person.png',
+      ),
+    );
+    expect(maleImage.fit, BoxFit.contain);
+    expect(maleImage.width, isNull);
+    expect(maleImage.height, isNull);
+
+    await SettingsStore.instance.update(
+      SettingsStore.instance.value.copyWith(gender: 'Female'),
+    );
+    await tester.pump();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            widget.painter.toString().contains('_FemaleWalkingPainter'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(Image), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

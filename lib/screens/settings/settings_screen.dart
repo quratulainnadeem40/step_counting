@@ -117,27 +117,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   _SettingsSection(
-                    title: 'Water Preferences',
-                    tiles: [
-                      _SettingsTile(
-                        icon: Icons.water_drop_outlined,
-                        title: 'Water Tracking',
-                        subtitle:
-                            '${_waterLabel(value.waterGoal, value.waterUnit)} daily goal',
-                        onTap: () =>
-                            _open(WaterPreferencesPage(initial: value)),
-                      ),
-                    ],
-                  ),
-                  _SettingsSection(
                     title: 'Widgets',
                     tiles: [
-                      _SettingsTile(
-                        icon: Icons.widgets_outlined,
-                        title: 'Home Screen Widgets',
-                        subtitle: 'Preview and Android widget instructions',
-                        onTap: () => _open(WidgetSettingsPage(initial: value)),
-                      ),
                       _SettingsTile(
                         icon: Icons.tune_rounded,
                         title: 'Widget Customization',

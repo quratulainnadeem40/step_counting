@@ -527,14 +527,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-              sliver: const SliverToBoxAdapter(child: _MotivationCard()),
-            ),
-            SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 96),
-              sliver: SliverToBoxAdapter(
-                child: _WidgetShortcut(onTap: _openWidgetSelection),
-              ),
+              sliver: const SliverToBoxAdapter(child: _MotivationCard()),
             ),
           ],
         ),
@@ -661,19 +655,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       Navigator.pop(context);
       await _addWater(result);
     }
-  }
-
-  void _openWidgetSelection() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => WidgetSelectionPage(
-          steps: _steps,
-          goal: _goal,
-          waterIntake: _waterIntake,
-          waterUnit: widget.waterUnit,
-        ),
-      ),
-    );
   }
 }
 
@@ -1852,64 +1833,6 @@ class _MotivationCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _WidgetShortcut extends StatelessWidget {
-  const _WidgetShortcut({required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: _DashboardCard(
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryOf(context),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.widgets_outlined,
-                color: AppColors.primaryOf(context),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LocalizedText(
-                    'Home Screen Widgets',
-                    style: TextStyle(
-                      color: AppColors.textOf(context),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  LocalizedText(
-                    'Add synced steps and water widgets',
-                    style: TextStyle(
-                      color: AppColors.secondaryTextOf(context),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: AppColors.primaryOf(context),
-              size: 17,
-            ),
-          ],
-        ),
       ),
     );
   }

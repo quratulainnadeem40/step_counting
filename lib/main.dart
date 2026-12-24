@@ -689,8 +689,8 @@ class GenderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = [
-      ('Male', Icons.male_rounded),
-      ('Female', Icons.female_rounded),
+      ('Male', Icons.man_rounded),
+      ('Female', Icons.woman_rounded),
       ('Prefer Not to Say', Icons.person_outline_rounded),
     ];
     return OnboardingPage(
