@@ -247,7 +247,16 @@ class _MainNavigationState extends State<MainNavigation> {
           Scaffold(
             body: IndexedStack(index: _selectedIndex, children: pages),
             bottomNavigationBar: Container(
-              decoration: BoxDecoration(color: AppColors.cardOf(context)),
+              decoration: BoxDecoration(
+                color: AppColors.cardOf(context),
+                border: Border(
+                  top: BorderSide(
+                    color: AppColors.isDark(context)
+                        ? AppColors.darkBorder
+                        : AppColors.border,
+                  ),
+                ),
+              ),
               child: SafeArea(
                 top: false,
                 child: NavigationBar(

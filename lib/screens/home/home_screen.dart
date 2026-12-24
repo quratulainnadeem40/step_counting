@@ -12,6 +12,7 @@ import 'package:step_counting/services/session_repository.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/services/activity_calculations.dart';
+import 'package:step_counting/services/measurement_formatters.dart';
 import 'package:step_counting/models/activity_record.dart';
 import 'package:step_counting/models/achievement_model.dart';
 import 'package:step_counting/models/walking_session.dart';
@@ -2014,7 +2015,11 @@ class ProfilePage extends StatelessWidget {
             radius: 42,
             backgroundColor: AppColors.secondaryOf(context),
             child: Icon(
-              Icons.person_rounded,
+              gender == 'Female'
+                  ? Icons.female_rounded
+                  : gender == 'Male'
+                  ? Icons.male_rounded
+                  : Icons.person_rounded,
               color: AppColors.primaryOf(context),
               size: 42,
             ),
@@ -2032,7 +2037,10 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           _DetailTile(label: 'Gender', value: gender),
-          _DetailTile(label: 'Height', value: '${heightCm.round()} cm'),
+          _DetailTile(
+            label: 'Height',
+            value: MeasurementFormatters.heightFeetInches(heightCm),
+          ),
           _DetailTile(label: 'Daily Goal', value: '$goal steps'),
         ],
       ),

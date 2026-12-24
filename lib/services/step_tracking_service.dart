@@ -35,7 +35,7 @@ class StepTrackingService {
     Future<PermissionStatus> Function()? permissionStatus,
     Future<PermissionStatus> Function()? requestPermission,
     Future<bool> Function()? hasStepCounter,
-    Stream<StepCount> Function()? stepCountStream,
+    Stream<int> Function()? stepCountStream,
     Duration sensorTimeout = const Duration(seconds: 8),
     this.isWeb = kIsWeb,
   }) : _permissionStatus =
@@ -44,17 +44,19 @@ class StepTrackingService {
            requestPermission ??
            (() => Permission.activityRecognition.request()),
        _hasStepCounter = hasStepCounter ?? StepTrackingService.hasStepCounter,
-       _stepCountStream = stepCountStream ?? (() => Pedometer.stepCountStream),
+       _stepCountStream =
+           stepCountStream ??
+           (() => Pedometer.stepCountStream.map((event) => event.steps)),
        _sensorTimeoutDuration = sensorTimeout;
 
   final _controller = StreamController<StepTrackingState>.broadcast();
   final Future<PermissionStatus> Function() _permissionStatus;
   final Future<PermissionStatus> Function() _requestPermission;
   final Future<bool> Function() _hasStepCounter;
-  final Stream<StepCount> Function() _stepCountStream;
+  final Stream<int> Function() _stepCountStream;
   final Duration _sensorTimeoutDuration;
   final bool isWeb;
-  StreamSubscription<StepCount>? _subscription;
+  StreamSubscription<int>? _subscription;
   Timer? _sensorTimeout;
   SharedPreferences? _prefs;
   final _activityRepository = ActivityRepository();
@@ -65,6 +67,7 @@ class StepTrackingService {
   String _storedDate = '';
   bool _startInProgress = false;
   bool _disposed = false;
+  Future<void> _pendingPersistence = Future<void>.value();
 
   Stream<StepTrackingState> get stream => _controller.stream;
 
@@ -198,36 +201,45 @@ class StepTrackingService {
     }
   }
 
-  Future<void> _onStepCount(StepCount event) async {
+  Future<void> _onStepCount(int event) async {
     try {
       _sensorTimeout?.cancel();
       final today = _dateKey(DateTime.now());
+      final previousRaw = _storedRaw;
       if (_storedDate != today) {
         _storedDate = today;
-        _baseline = event.steps;
+        _baseline = event;
         _todaySteps = 0;
-      } else if (_baseline < 0 || event.steps < _storedRaw) {
-        _baseline = event.steps;
+      } else if (_baseline < 0 || event < _storedRaw) {
+        _baseline = event;
         _todaySteps = 0;
       } else {
-        _todaySteps = event.steps - _baseline;
+        _todaySteps = event - _baseline;
       }
 
-      _storedRaw = event.steps;
+      _storedRaw = event;
       final currentHour = DateTime.now().hour;
-      final previousRaw = _prefs!.getInt('step_tracking_raw') ?? -1;
-      if (previousRaw >= 0 && event.steps >= previousRaw) {
-        final delta = event.steps - previousRaw;
+      if (previousRaw >= 0 && event >= previousRaw) {
+        final delta = event - previousRaw;
         _hourlySteps[currentHour] = (_hourlySteps[currentHour] ?? 0) + delta;
       }
-      await _saveStoredData();
-      await _saveActivityRecord();
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.connected,
         ),
       );
+
+      Future<void> persist() async {
+        await _saveStoredData();
+        await _saveActivityRecord();
+      }
+
+      _pendingPersistence = _pendingPersistence.then(
+        (_) => persist(),
+        onError: (Object _) => persist(),
+      );
+      await _pendingPersistence;
     } on Exception catch (error) {
       _sensorTimeout?.cancel();
       _controller.add(

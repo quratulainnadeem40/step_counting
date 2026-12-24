@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
@@ -64,7 +63,7 @@ void main() {
       permissionStatus: () async => PermissionStatus.denied,
       requestPermission: () async => PermissionStatus.denied,
       hasStepCounter: () async => true,
-      stepCountStream: () => const Stream.empty(),
+      stepCountStream: () => const Stream<int>.empty(),
     );
     final states = <StepTrackingState>[];
     final subscription = service.stream.listen(states.add);
@@ -89,7 +88,7 @@ void main() {
     final service = StepTrackingService(
       permissionStatus: () async => PermissionStatus.granted,
       hasStepCounter: () async => false,
-      stepCountStream: () => const Stream.empty(),
+      stepCountStream: () => const Stream<int>.empty(),
     );
     final states = <StepTrackingState>[];
     final subscription = service.stream.listen(states.add);
@@ -106,7 +105,7 @@ void main() {
 
   test('sensor timeout emits sensor unavailable', () async {
     SharedPreferences.setMockInitialValues({});
-    final sensorController = StreamController<StepCount>();
+    final sensorController = StreamController<int>();
     final service = StepTrackingService(
       permissionStatus: () async => PermissionStatus.granted,
       hasStepCounter: () async => true,
@@ -143,5 +142,47 @@ void main() {
 
     await subscription.cancel();
     await service.dispose();
+  });
+
+  test('live sensor events update step totals and hourly deltas', () async {
+    final today = DateTime.now();
+    final dateKey =
+        '${today.year.toString().padLeft(4, '0')}-'
+        '${today.month.toString().padLeft(2, '0')}-'
+        '${today.day.toString().padLeft(2, '0')}';
+    SharedPreferences.setMockInitialValues({
+      'step_tracking_date': dateKey,
+      'step_tracking_raw': 99,
+      'step_tracking_baseline': 80,
+      'step_tracking_today': 19,
+    });
+    final sensorController = StreamController<int>();
+    final service = StepTrackingService(
+      permissionStatus: () async => PermissionStatus.granted,
+      hasStepCounter: () async => true,
+      stepCountStream: () => sensorController.stream,
+    );
+    final states = <StepTrackingState>[];
+    final subscription = service.stream.listen(states.add);
+
+    await service.start();
+    sensorController.add(100);
+    sensorController.add(101);
+    sensorController.add(104);
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+
+    expect(
+      states
+          .where((state) => state.status == StepTrackingStatus.connected)
+          .map((state) => state.steps),
+      [20, 21, 24],
+    );
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('step_tracking_today'), 24);
+    expect(prefs.getInt('step_tracking_raw'), 104);
+
+    await subscription.cancel();
+    await service.dispose();
+    await sensorController.close();
   });
 }

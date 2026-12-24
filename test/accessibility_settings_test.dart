@@ -18,9 +18,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: AccessibilitySettingsPage(
-          initial: SettingsStore.instance.value,
-        ),
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        home: AccessibilitySettingsPage(initial: SettingsStore.instance.value),
       ),
     );
     await tester.pumpAndSettle();

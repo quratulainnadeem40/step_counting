@@ -51,6 +51,7 @@ abstract final class AppStrings {
     'Progress': 'پیش رفت',
     'Every Step Counts': 'ہر قدم اہم ہے',
     'Your first name': 'آپ کا پہلا نام',
+    'Your full name': 'آپ کا پورا نام',
     'A simpler way to move more,\nbuild healthy habits, and celebrate every step.': 'مزید حرکت کرنے، صحت مند عادات بنانے اور ہر قدم کا جشن منانے کا آسان طریقہ۔',
     'Tell Us About Yourself': 'ہمیں اپنے بارے میں بتائیں',
     'This helps us personalize your step goals.':

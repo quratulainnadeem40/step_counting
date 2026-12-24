@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:step_counting/services/activity_repository.dart';
+import 'package:step_counting/services/measurement_formatters.dart';
 import 'package:step_counting/services/notification_service.dart';
 import 'package:step_counting/services/preferences_service.dart';
 import 'package:step_counting/services/report_data_service.dart';
@@ -119,7 +120,8 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
           ),
           const SizedBox(height: 8),
           Center(
-            child: LocalizedText('Tap to choose profile picture',
+            child: LocalizedText(
+              'Tap to choose profile picture',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 fontSize: 12,
@@ -169,6 +171,9 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             min: _value.heightUnit == HeightUnit.centimeters ? 120 : 47.2,
             max: _value.heightUnit == HeightUnit.centimeters ? 220 : 86.6,
             unit: _value.heightUnit == HeightUnit.centimeters ? 'cm' : 'in',
+            valueLabel: _value.heightUnit == HeightUnit.centimeters
+                ? null
+                : MeasurementFormatters.heightFeetInches(_value.heightCm),
             onChanged: (value) => setState(
               () => _value = _value.copyWith(
                 heightCm: _value.heightUnit == HeightUnit.centimeters
@@ -199,7 +204,10 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             Text(_error!, style: const TextStyle(color: Colors.redAccent)),
           ],
           const SizedBox(height: 24),
-          ElevatedButton(onPressed: _save, child: LocalizedText('Save Profile')),
+          ElevatedButton(
+            onPressed: _save,
+            child: LocalizedText('Save Profile'),
+          ),
         ],
       ),
     );
@@ -291,11 +299,13 @@ class _GoalSettingsPageState extends State<GoalSettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Current Daily Step Goal',
+                LocalizedText(
+                  'Current Daily Step Goal',
                   style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
                 const SizedBox(height: 6),
-                LocalizedText('${_number(_goal)} steps',
+                LocalizedText(
+                  '${_number(_goal)} steps',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 28,
@@ -386,7 +396,8 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                   granted: _notification.isGranted,
                 ),
                 const SizedBox(height: 16),
-                LocalizedText('StepTrack reads the Android step sensor only while the app is active or supported by the system. No fake step counts are shown.',
+                LocalizedText(
+                  'StepTrack reads the Android step sensor only while the app is active or supported by the system. No fake step counts are shown.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -405,7 +416,8 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Sensor Availability',
+                LocalizedText(
+                  'Sensor Availability',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
@@ -413,14 +425,13 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                 ),
                 const SizedBox(height: 8),
                 if (_sensorError != null)
-                  LocalizedText(_sensorError!,
-                    style: TextStyle(
-                      color: Colors.redAccent,
-                      height: 1.45,
-                    ),
+                  LocalizedText(
+                    _sensorError!,
+                    style: TextStyle(color: Colors.redAccent, height: 1.45),
                   )
                 else if (_sensorAvailable == null)
-                  LocalizedText('Checking sensor availability...',
+                  LocalizedText(
+                    'Checking sensor availability...',
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
                       height: 1.45,
@@ -434,7 +445,8 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                     granted: _sensorAvailable!,
                   ),
                 const SizedBox(height: 8),
-                LocalizedText('If no sensor event is received, the Home screen displays a retry and troubleshooting state.',
+                LocalizedText(
+                  'If no sensor event is received, the Home screen displays a retry and troubleshooting state.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -603,7 +615,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     if (enabled && !await NotificationService.instance.requestPermission()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: LocalizedText('Notification permission is required.')),
+          const SnackBar(
+            content: LocalizedText('Notification permission is required.'),
+          ),
         );
       }
       return;
@@ -728,7 +742,9 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
       await PreferencesService().resetTodayWater();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: LocalizedText('Today\'s water log was reset.')),
+          const SnackBar(
+            content: LocalizedText('Today\'s water log was reset.'),
+          ),
         );
       }
     }
@@ -745,7 +761,8 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Daily Water Goal',
+                LocalizedText(
+                  'Daily Water Goal',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
@@ -758,8 +775,7 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                   max: 5000,
                   divisions: 45,
                   activeColor: AppColors.primaryOf(context),
-                  onChanged: (value) =>
-                      setState(() => _sliderValue = value),
+                  onChanged: (value) => setState(() => _sliderValue = value),
                   onChangeEnd: (value) async {
                     final goal = value.round();
                     await _save(_value.copyWith(waterGoal: goal));
@@ -798,7 +814,8 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Reminder Interval',
+                LocalizedText(
+                  'Reminder Interval',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
@@ -835,7 +852,9 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                 if (!mounted) return;
                 messenger.showSnackBar(
                   const SnackBar(
-                    content: LocalizedText('Notification permission is required.'),
+                    content: LocalizedText(
+                      'Notification permission is required.',
+                    ),
                   ),
                 );
                 return;
@@ -892,7 +911,8 @@ class WidgetSettingsPage extends StatelessWidget {
           ),
           SizedBox(height: 18),
           _SettingsCard(
-            child: LocalizedText('To add: long press an empty area on your Android Home Screen, choose Widgets, find StepTrack, then drag your preferred widget.',
+            child: LocalizedText(
+              'To add: long press an empty area on your Android Home Screen, choose Widgets, find StepTrack, then drag your preferred widget.',
               style: TextStyle(
                 color: AppColors.secondaryTextOf(context),
                 height: 1.45,
@@ -909,8 +929,7 @@ class AppearanceSettingsPage extends StatefulWidget {
   const AppearanceSettingsPage({super.key, required this.initial});
   final SettingsSnapshot initial;
   @override
-  State<AppearanceSettingsPage> createState() =>
-      _AppearanceSettingsPageState();
+  State<AppearanceSettingsPage> createState() => _AppearanceSettingsPageState();
 }
 
 class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
@@ -963,7 +982,9 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
             icon: Icons.phone_android_rounded,
             selected: _value.themeMode == ThemeMode.system,
             onTap: () => SettingsStore.instance.update(
-              SettingsStore.instance.value.copyWith(themeMode: ThemeMode.system),
+              SettingsStore.instance.value.copyWith(
+                themeMode: ThemeMode.system,
+              ),
             ),
           ),
         ],
@@ -1095,7 +1116,9 @@ class _DataManagementPageState extends State<DataManagementPage> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: LocalizedText('Backup restored successfully.')),
+          const SnackBar(
+            content: LocalizedText('Backup restored successfully.'),
+          ),
         );
       }
     } on Exception catch (error) {
@@ -1124,7 +1147,9 @@ class _DataManagementPageState extends State<DataManagementPage> {
       if (records.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: LocalizedText('No activity history to export.')),
+            const SnackBar(
+              content: LocalizedText('No activity history to export.'),
+            ),
           );
         }
         return;
@@ -1176,8 +1201,9 @@ class _DataManagementPageState extends State<DataManagementPage> {
 
   void _showError(Object error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: LocalizedText('Data operation failed: $error')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: LocalizedText('Data operation failed: $error')),
+    );
   }
 
   @override
@@ -1188,7 +1214,8 @@ class _DataManagementPageState extends State<DataManagementPage> {
         padding: const EdgeInsets.all(20),
         children: [
           _SettingsCard(
-            child: LocalizedText('Stored activity records: $_recordCount',
+            child: LocalizedText(
+              'Stored activity records: $_recordCount',
               style: TextStyle(
                 color: AppColors.textOf(context),
                 fontWeight: FontWeight.w800,
@@ -1247,14 +1274,16 @@ class PrivacyPermissionsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText('Data stays on this device',
+                LocalizedText(
+                  'Data stays on this device',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
-                LocalizedText('StepTrack stores profile preferences, daily activity and water records locally. Activity permission is required to read the Android step sensor. You can delete data from Data & Storage.',
+                LocalizedText(
+                  'StepTrack stores profile preferences, daily activity and water records locally. Activity permission is required to read the Android step sensor. You can delete data from Data & Storage.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -1453,7 +1482,8 @@ class AboutStepTrackPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Center(
-                child: LocalizedText('StepTrack',
+                child: LocalizedText(
+                  'StepTrack',
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 26,
@@ -1463,13 +1493,15 @@ class AboutStepTrackPage extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Center(
-                child: LocalizedText('Version $version',
+                child: LocalizedText(
+                  'Version $version',
                   style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
               ),
               SizedBox(height: 28),
               _SettingsCard(
-                child: LocalizedText('StepTrack is a local-first walking and activity companion. The app does not display advertisements or subscriptions.',
+                child: LocalizedText(
+                  'StepTrack is a local-first walking and activity companion. The app does not display advertisements or subscriptions.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -1478,7 +1510,8 @@ class AboutStepTrackPage extends StatelessWidget {
               ),
               SizedBox(height: 14),
               _SettingsCard(
-                child: LocalizedText('Developer information: StepTrack application. Terms and conditions are provided with the app release.',
+                child: LocalizedText(
+                  'Developer information: StepTrack application. Terms and conditions are provided with the app release.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -1554,6 +1587,7 @@ class _MeasurementSlider extends StatelessWidget {
     required this.max,
     required this.unit,
     required this.onChanged,
+    this.valueLabel,
   });
   final String label;
   final double value;
@@ -1561,6 +1595,7 @@ class _MeasurementSlider extends StatelessWidget {
   final double max;
   final String unit;
   final ValueChanged<double> onChanged;
+  final String? valueLabel;
   @override
   Widget build(BuildContext context) {
     return _SettingsCard(
@@ -1571,7 +1606,8 @@ class _MeasurementSlider extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-              LocalizedText('${value.toStringAsFixed(1)} $unit',
+              LocalizedText(
+                valueLabel ?? '${value.toStringAsFixed(1)} $unit',
                 style: TextStyle(
                   color: AppColors.primaryOf(context),
                   fontWeight: FontWeight.w800,
@@ -1887,9 +1923,7 @@ class _ActionTile extends StatelessWidget {
           title: Text(
             title,
             style: TextStyle(
-              color: destructive
-                  ? Colors.redAccent
-                  : AppColors.textOf(context),
+              color: destructive ? Colors.redAccent : AppColors.textOf(context),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1897,9 +1931,7 @@ class _ActionTile extends StatelessWidget {
               ? null
               : Text(
                   subtitle!,
-                  style: TextStyle(
-                    color: AppColors.secondaryTextOf(context),
-                  ),
+                  style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
           trailing: Icon(
             Icons.chevron_right_rounded,

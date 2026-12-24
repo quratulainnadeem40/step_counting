@@ -5,6 +5,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
+import 'package:step_counting/services/measurement_formatters.dart';
 import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/theme/app_colors.dart';
 import 'package:step_counting/theme/app_theme.dart';
@@ -338,10 +339,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         transitionDuration: const Duration(milliseconds: 450),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(
-            opacity: CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOut,
-            ),
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
             child: child,
           );
         },
@@ -546,11 +544,12 @@ class WelcomeScreen extends StatelessWidget {
           const WalkingIllustration(),
           const SizedBox(height: 22),
           TextField(
-            key: const Key('first_name'),
+            key: const Key('full_name'),
             onChanged: onNameChanged,
             textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              hintText: 'Your first name',
+              hintText: 'Your full name',
               prefixIcon: Icon(
                 Icons.person_outline_rounded,
                 color: AppColors.primaryOf(context),
@@ -965,8 +964,10 @@ class HeightScreen extends StatelessWidget {
   final VoidCallback onContinue;
   @override
   Widget build(BuildContext context) {
-    final displayHeight = inCm ? heightCm : heightCm / 2.54;
-    final displayUnit = inCm ? 'CM' : 'IN';
+    final displayHeight = inCm
+        ? heightCm.toStringAsFixed(0)
+        : MeasurementFormatters.heightFeetInches(heightCm);
+    final displayUnit = inCm ? 'CM' : 'FT / IN';
     return OnboardingPage(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
       child: Column(
@@ -988,7 +989,7 @@ class HeightScreen extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  displayHeight.toStringAsFixed(inCm ? 0 : 1),
+                  displayHeight,
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontSize: 64,
@@ -1023,11 +1024,11 @@ class HeightScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               LocalizedText(
-                '120 CM',
+                inCm ? '120 CM' : MeasurementFormatters.heightFeetInches(120),
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
               LocalizedText(
-                '220 CM',
+                inCm ? '220 CM' : MeasurementFormatters.heightFeetInches(220),
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
               ),
             ],

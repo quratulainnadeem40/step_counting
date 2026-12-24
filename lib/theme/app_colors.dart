@@ -9,14 +9,14 @@ abstract final class AppColors {
   static const text = Color(0xFF202B2A);
   static const secondaryText = Color(0xFF84918E);
 
-  static const darkBackground = Color(0xFF101817);
-  static const darkSecondaryBackground = Color(0xFF182321);
-  static const darkCard = Color(0xFF1D2B28);
-  static const darkElevatedCard = Color(0xFF243530);
-  static const darkSecondary = Color(0xFF243530);
+  static const darkBackground = Color(0xFF121615);
+  static const darkSecondaryBackground = Color(0xFF191E1C);
+  static const darkCard = Color(0xFF202624);
+  static const darkElevatedCard = Color(0xFF2A302E);
+  static const darkSecondary = Color(0xFF29332F);
   static const darkText = Color(0xFFF3F7F5);
-  static const darkSecondaryText = Color(0xFFA7B7B0);
-  static const darkBorder = Color(0xFF344640);
+  static const darkSecondaryText = Color(0xFFADB8B3);
+  static const darkBorder = Color(0xFF39423E);
   static const darkDisabled = Color(0xFF64736D);
   static const primaryDark = Color(0xFF48A88A);
   static const softMint = Color(0xFF8ED8BD);

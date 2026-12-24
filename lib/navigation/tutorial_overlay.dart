@@ -209,7 +209,7 @@ class _TutorialCard extends StatelessWidget {
         key: ValueKey(step),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.cardOf(context),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -229,11 +229,11 @@ class _TutorialCard extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondary,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryOf(context),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(step.icon, color: AppColors.primary),
+                  child: Icon(step.icon, color: AppColors.primaryOf(context)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -243,16 +243,15 @@ class _TutorialCard extends StatelessWidget {
                       Text(
                         step.title,
                         style: const TextStyle(
-                          color: AppColors.text,
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                        ),
+                        ).copyWith(color: AppColors.textOf(context)),
                       ),
                       const SizedBox(height: 4),
                       LocalizedText(
                         '${step.index + 1} of ${TutorialStep.values.length}',
-                        style: const TextStyle(
-                          color: AppColors.primary,
+                        style: TextStyle(
+                          color: AppColors.primaryOf(context),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -264,8 +263,8 @@ class _TutorialCard extends StatelessWidget {
                   onPressed: onClose,
                   tooltip: 'Close tutorial',
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.secondary,
-                    foregroundColor: AppColors.primary,
+                    backgroundColor: AppColors.secondaryOf(context),
+                    foregroundColor: AppColors.primaryOf(context),
                   ),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -274,8 +273,8 @@ class _TutorialCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               step.description,
-              style: const TextStyle(
-                color: AppColors.text,
+              style: TextStyle(
+                color: AppColors.textOf(context),
                 fontSize: 14,
                 height: 1.45,
               ),
@@ -287,7 +286,7 @@ class _TutorialCard extends StatelessWidget {
                 const Spacer(),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.primaryOf(context),
                     foregroundColor: Colors.white,
                     minimumSize: const Size(88, 56),
                   ),
