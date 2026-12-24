@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -180,6 +181,10 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('step_tracking_today'), 24);
     expect(prefs.getInt('step_tracking_raw'), 104);
+    final hourlySteps = jsonDecode(
+      prefs.getString('step_tracking_hourly')!,
+    ) as Map<String, dynamic>;
+    expect(hourlySteps['${DateTime.now().hour}'], 5);
 
     await subscription.cancel();
     await service.dispose();
