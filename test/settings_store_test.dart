@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/navigation/tutorial_overlay.dart';
@@ -14,6 +16,7 @@ void main() {
 
     await SettingsStore.instance.completeOnboarding(
       firstName: 'Alex',
+      lastName: 'Smith',
       gender: 'Male',
       heightCm: 178,
       weightKg: 74,
@@ -29,6 +32,7 @@ void main() {
     expect(SettingsStore.instance.onboardingCompleted, isTrue);
     expect(SettingsStore.instance.hasCompleteProfile, isTrue);
     expect(SettingsStore.instance.value.fitnessGoal, 'Improve fitness');
+    expect(SettingsStore.instance.value.fullName, 'Alex Smith');
 
     await SettingsStore.instance.reload();
     expect(SettingsStore.instance.onboardingCompleted, isTrue);

@@ -210,13 +210,17 @@ class StepTrackingService {
         _storedDate = today;
         _baseline = event;
         _todaySteps = 0;
-      } else if (_baseline < 0 || event < _storedRaw) {
-        _baseline = event;
-        _todaySteps = 0;
+      } else if (_baseline < 0 && _storedRaw < 0) {
+        _baseline = _todaySteps > 0 ? event - _todaySteps : event;
+        _todaySteps = (event - _baseline).clamp(0, 999999999);
+      } else if (event < _storedRaw) {
+        // Android resets TYPE_STEP_COUNTER after a reboot. Preserve today's
+        // stored steps and make the post-reboot counter continue from them.
+        _baseline = event - _todaySteps;
+        _todaySteps = (event - _baseline).clamp(0, 999999999);
       } else {
         _todaySteps = event - _baseline;
       }
-
       _storedRaw = event;
       final currentHour = DateTime.now().hour;
       if (previousRaw >= 0 && event >= previousRaw) {

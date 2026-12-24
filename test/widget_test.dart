@@ -6,8 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/main.dart';
 import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
+import 'package:step_counting/navigation/tutorial_overlay.dart';
 import 'package:step_counting/screens/settings/settings_detail_screens.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/theme/app_colors.dart';
 import 'package:step_counting/theme/app_theme.dart';
 
 void main() {
@@ -197,6 +199,58 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('tutorial dialog text has no underline and uses app colors', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TutorialOverlay(
+          step: TutorialStep.stepCounter,
+          targetRect: const Rect.fromLTWH(24, 120, 280, 220),
+          onNext: () {},
+          onSkip: () {},
+          onClose: () {},
+          onGetStarted: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final title = tester.widget<Text>(find.text('Home Step Counter'));
+    final description = tester.widget<Text>(
+      find.text(
+        'Track your daily steps automatically and monitor your walking progress.',
+      ),
+    );
+    expect(title.style?.decoration, TextDecoration.none);
+    expect(description.style?.decoration, TextDecoration.none);
+
+    final context = tester.element(find.byType(TutorialOverlay));
+    final card = tester.widget<Container>(
+      find.byKey(const ValueKey(TutorialStep.stepCounter)),
+    );
+    expect(
+      (card.decoration! as BoxDecoration).color,
+      AppColors.cardOf(context),
+    );
+    final nextButton = tester.widget<ElevatedButton>(
+      find.ancestor(
+        of: find.text('Next'),
+        matching: find.byType(ElevatedButton),
+      ),
+    );
+    expect(
+      nextButton.style!.backgroundColor!.resolve({}),
+      AppColors.primaryOf(context),
+    );
+
+    final spotlight = tester.widget<CustomPaint>(
+      find.byKey(const ValueKey('tutorial-spotlight')),
+    );
+    expect(spotlight.painter, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tutorial close and skip complete immediately', (
     WidgetTester tester,
   ) async {
@@ -362,7 +416,7 @@ void main() {
                 'assets/images/walking_person.png',
       ),
     );
-    expect(image.fit, BoxFit.cover);
+    expect(image.fit, BoxFit.contain);
     expect(image.filterQuality, FilterQuality.high);
     expect(tester.takeException(), isNull);
   });

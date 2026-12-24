@@ -207,7 +207,7 @@ class _MainNavigationState extends State<MainNavigation> {
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final pages = [
       HomeScreen(
-        firstName: settings.firstName,
+        firstName: settings.fullName,
         gender: settings.gender,
         heightCm: settings.heightCm,
         weightKg: settings.weightKg,

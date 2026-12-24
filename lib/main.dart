@@ -104,7 +104,7 @@ class _StepTrackAppState extends State<StepTrackApp> {
           : AppLockGate(
               child: _store.onboardingCompleted
                   ? MainNavigation(
-                      firstName: settings.firstName,
+                      firstName: settings.fullName,
                       gender: settings.gender,
                       heightCm: settings.heightCm,
                       weightKg: settings.weightKg,
@@ -280,7 +280,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   String _dailyGoal = '8,000 Steps';
   bool _activityPermission = false;
   bool _notificationPermission = false;
-  String _firstName = 'Friend';
+  String _fullName = 'Friend';
   void _next() {
     setState(() => _screen++);
   }
@@ -301,8 +301,16 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     try {
       final activityStatus = await Permission.activityRecognition.status;
       final notificationStatus = await Permission.notification.status;
+      final nameParts = _fullName
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((part) => part.isNotEmpty)
+          .toList();
+      final firstName = nameParts.isEmpty ? 'Friend' : nameParts.first;
+      final lastName = nameParts.length > 1 ? nameParts.skip(1).join(' ') : '';
       await SettingsStore.instance.completeOnboarding(
-        firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
+        firstName: firstName,
+        lastName: lastName,
         gender: _gender,
         heightCm: _heightCm,
         weightKg: _weightKg,
@@ -329,7 +337,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         pageBuilder: (_, animation, _) => MainNavigation(
-          firstName: _firstName.trim().isEmpty ? 'Friend' : _firstName.trim(),
+          firstName: _fullName.trim().isEmpty ? 'Friend' : _fullName.trim(),
           gender: _gender,
           heightCm: _heightCm,
           weightKg: _weightKg,
@@ -357,7 +365,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final screens = <Widget>[
       WelcomeScreen(
         onStart: _next,
-        onNameChanged: (value) => setState(() => _firstName = value),
+        onNameChanged: (value) => setState(() => _fullName = value),
       ),
       GenderScreen(
         selected: _gender,

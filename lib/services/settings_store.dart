@@ -60,6 +60,14 @@ class SettingsSnapshot {
 
   final String firstName;
   final String lastName;
+  String get fullName {
+    final first = firstName.trim();
+    final last = lastName.trim();
+    if (first.isEmpty) return last;
+    if (last.isEmpty) return first;
+    return '$first $last';
+  }
+
   final String gender;
   final DateTime birthday;
   final double heightCm;
@@ -278,6 +286,7 @@ class SettingsStore {
 
   Future<void> initializeOnboarding({
     required String firstName,
+    String lastName = '',
     required String gender,
     required double heightCm,
     required int goal,
@@ -288,6 +297,7 @@ class SettingsStore {
     final prefs = await SharedPreferences.getInstance();
     final updated = value.copyWith(
       firstName: firstName,
+      lastName: lastName,
       gender: gender,
       heightCm: heightCm,
       dailyGoal: goal,
@@ -302,6 +312,7 @@ class SettingsStore {
 
   Future<void> completeOnboarding({
     required String firstName,
+    String lastName = '',
     required String gender,
     required double heightCm,
     required double weightKg,
@@ -316,6 +327,7 @@ class SettingsStore {
     await load();
     final updated = value.copyWith(
       firstName: firstName,
+      lastName: lastName,
       gender: gender,
       heightCm: heightCm,
       weightKg: weightKg,

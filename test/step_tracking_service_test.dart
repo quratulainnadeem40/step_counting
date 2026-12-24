@@ -190,4 +190,49 @@ void main() {
     await service.dispose();
     await sensorController.close();
   });
+
+  test(
+    'counter reset preserves today steps and continues live updates',
+    () async {
+      final today = DateTime.now();
+      final dateKey =
+          '${today.year.toString().padLeft(4, '0')}-'
+          '${today.month.toString().padLeft(2, '0')}-'
+          '${today.day.toString().padLeft(2, '0')}';
+      SharedPreferences.setMockInitialValues({
+        'step_tracking_date': dateKey,
+        'step_tracking_raw': 500,
+        'step_tracking_baseline': 480,
+        'step_tracking_today': 20,
+      });
+      final sensorController = StreamController<int>();
+      final service = StepTrackingService(
+        permissionStatus: () async => PermissionStatus.granted,
+        hasStepCounter: () async => true,
+        stepCountStream: () => sensorController.stream,
+      );
+      final states = <StepTrackingState>[];
+      final subscription = service.stream.listen(states.add);
+
+      await service.start();
+      sensorController.add(5); // Counter restarted after a reboot.
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      sensorController.add(8);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(
+        states
+            .where((state) => state.status == StepTrackingStatus.connected)
+            .map((state) => state.steps),
+        [20, 23],
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt('step_tracking_today'), 23);
+      expect(prefs.getInt('step_tracking_raw'), 8);
+
+      await subscription.cancel();
+      await service.dispose();
+      await sensorController.close();
+    },
+  );
 }

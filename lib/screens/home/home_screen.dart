@@ -416,6 +416,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               sliver: SliverToBoxAdapter(
                 child: _StepCounterCard(
                   key: widget.stepCounterKey,
+                  gender: widget.gender,
                   steps: _steps,
                   goal: _goal,
                   progress: _progress,
@@ -932,6 +933,7 @@ class _CompletionMetric extends StatelessWidget {
 class _StepCounterCard extends StatelessWidget {
   const _StepCounterCard({
     super.key,
+    required this.gender,
     required this.steps,
     required this.goal,
     required this.progress,
@@ -941,6 +943,7 @@ class _StepCounterCard extends StatelessWidget {
     required this.onRetry,
     required this.onOpenSettings,
   });
+  final String gender;
   final int steps;
   final int goal;
   final double progress;
@@ -1001,27 +1004,31 @@ class _StepCounterCard extends StatelessWidget {
                       height: 178,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(28),
-                        child: Image.asset(
-                          'assets/images/walking_person.png',
-                          fit: BoxFit.cover,
-                          alignment: Alignment.center,
-                          filterQuality: FilterQuality.high,
-                          cacheWidth:
-                              (230 * MediaQuery.devicePixelRatioOf(context))
-                                  .round(),
-                          errorBuilder: (context, error, stackTrace) {
-                            return ColoredBox(
-                              color: AppColors.secondaryOf(context),
-                              child: Center(
-                                child: Icon(
-                                  Icons.directions_walk_rounded,
-                                  color: AppColors.primaryOf(context),
-                                  size: 56,
+                        child: gender == 'Female'
+                            ? CustomPaint(
+                                size: const Size(230, 178),
+                                painter: _FemaleWalkingPainter(
+                                  accentColor: cardAccent,
                                 ),
+                              )
+                            : Image.asset(
+                                'assets/images/walking_person.png',
+                                fit: BoxFit.contain,
+                                alignment: Alignment.center,
+                                filterQuality: FilterQuality.high,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return ColoredBox(
+                                    color: AppColors.secondaryOf(context),
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.directions_walk_rounded,
+                                        color: AppColors.primaryOf(context),
+                                        size: 56,
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
                       ),
                     ),
                   ),
@@ -1124,6 +1131,110 @@ class _StepCounterCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FemaleWalkingPainter extends CustomPainter {
+  const _FemaleWalkingPainter({required this.accentColor});
+
+  final Color accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 230;
+    canvas.scale(scale);
+
+    final skin = Paint()..color = const Color(0xFFD7A27D);
+    final hair = Paint()
+      ..color = const Color(0xFF26333A)
+      ..style = PaintingStyle.fill;
+    final shirt = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.fill;
+    final leggings = Paint()
+      ..color = const Color(0xFF29424A)
+      ..style = PaintingStyle.fill;
+    final shoe = Paint()
+      ..color = const Color(0xFFF1F7F5)
+      ..style = PaintingStyle.fill;
+
+    // Head and ponytail.
+    canvas.drawCircle(const Offset(117, 48), 13, hair);
+    canvas.drawOval(const Rect.fromLTWH(106, 42, 22, 28), skin);
+    canvas.drawCircle(const Offset(128, 43), 7, hair);
+    canvas.drawOval(const Rect.fromLTWH(122, 50, 23, 9), hair);
+
+    // Torso and skirt.
+    final torsoPath = Path()
+      ..moveTo(104, 68)
+      ..quadraticBezierTo(117, 63, 130, 68)
+      ..lineTo(136, 101)
+      ..quadraticBezierTo(118, 108, 100, 101)
+      ..close();
+    canvas.drawPath(torsoPath, shirt);
+    final skirtPath = Path()
+      ..moveTo(100, 98)
+      ..quadraticBezierTo(117, 106, 136, 98)
+      ..lineTo(142, 116)
+      ..quadraticBezierTo(118, 124, 94, 116)
+      ..close();
+    canvas.drawPath(skirtPath, Paint()..color = const Color(0xFF5E9F9C));
+
+    // Arms.
+    canvasDrawLine(
+      canvas,
+      const Offset(104, 72),
+      const Offset(91, 96),
+      skin,
+      7,
+    );
+    canvasDrawLine(
+      canvas,
+      const Offset(130, 73),
+      const Offset(145, 91),
+      skin,
+      7,
+    );
+    canvas.drawCircle(const Offset(89, 98), 4, skin);
+    canvas.drawCircle(const Offset(147, 93), 4, skin);
+
+    // Walking legs.
+    final leftLeg = Path()
+      ..moveTo(105, 116)
+      ..lineTo(119, 116)
+      ..lineTo(110, 158)
+      ..quadraticBezierTo(104, 164, 98, 158)
+      ..close();
+    canvas.drawPath(leftLeg, leggings);
+    final rightLeg = Path()
+      ..moveTo(122, 116)
+      ..lineTo(136, 116)
+      ..lineTo(150, 151)
+      ..quadraticBezierTo(145, 158, 137, 154)
+      ..close();
+    canvas.drawPath(rightLeg, leggings);
+
+    canvas.drawOval(const Rect.fromLTWH(94, 155, 19, 9), shoe);
+    canvas.drawOval(const Rect.fromLTWH(138, 149, 21, 10), shoe);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FemaleWalkingPainter oldDelegate) =>
+      oldDelegate.accentColor != accentColor;
+}
+
+void canvasDrawLine(
+  Canvas canvas,
+  Offset start,
+  Offset end,
+  Paint paint,
+  double width,
+) {
+  final linePaint = Paint()
+    ..color = paint.color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round;
+  canvas.drawLine(start, end, linePaint);
 }
 
 class _WalkingCardBackdropPainter extends CustomPainter {

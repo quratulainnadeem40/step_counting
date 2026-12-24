@@ -144,7 +144,13 @@ class TutorialOverlay extends StatelessWidget {
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: CustomPaint(painter: _SpotlightPainter(target: target)),
+                child: CustomPaint(
+                  key: const ValueKey('tutorial-spotlight'),
+                  painter: _SpotlightPainter(
+                    target: target,
+                    highlightColor: AppColors.primaryOf(context),
+                  ),
+                ),
               ),
             ),
             cardPlacement,
@@ -245,6 +251,7 @@ class _TutorialCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
+                          decoration: TextDecoration.none,
                         ).copyWith(color: AppColors.textOf(context)),
                       ),
                       const SizedBox(height: 4),
@@ -254,6 +261,7 @@ class _TutorialCard extends StatelessWidget {
                           color: AppColors.primaryOf(context),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.none,
                         ),
                       ),
                     ],
@@ -277,12 +285,22 @@ class _TutorialCard extends StatelessWidget {
                 color: AppColors.textOf(context),
                 fontSize: 14,
                 height: 1.45,
+                decoration: TextDecoration.none,
               ),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                TextButton(onPressed: onSkip, child: LocalizedText('Skip')),
+                TextButton(
+                  onPressed: onSkip,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primaryOf(context),
+                  ),
+                  child: LocalizedText(
+                    'Skip',
+                    style: const TextStyle(decoration: TextDecoration.none),
+                  ),
+                ),
                 const Spacer(),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -291,7 +309,10 @@ class _TutorialCard extends StatelessWidget {
                     minimumSize: const Size(88, 56),
                   ),
                   onPressed: isLast ? onGetStarted : onNext,
-                  child: Text(isLast ? 'Finish' : 'Next'),
+                  child: Text(
+                    isLast ? 'Finish' : 'Next',
+                    style: const TextStyle(decoration: TextDecoration.none),
+                  ),
                 ),
               ],
             ),
@@ -327,9 +348,10 @@ class _CardContainer extends StatelessWidget {
 }
 
 class _SpotlightPainter extends CustomPainter {
-  _SpotlightPainter({required this.target});
+  _SpotlightPainter({required this.target, required this.highlightColor});
 
   final Rect target;
+  final Color highlightColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -340,9 +362,28 @@ class _SpotlightPainter extends CustomPainter {
       );
     final dim = Path.combine(PathOperation.difference, outer, hole);
     canvas.drawPath(dim, Paint()..color = Colors.black.withValues(alpha: 0.68));
+    final highlight = RRect.fromRectAndRadius(
+      target.inflate(10),
+      const Radius.circular(24),
+    );
+    canvas.drawRRect(
+      highlight,
+      Paint()
+        ..color = highlightColor.withValues(alpha: 0.28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7,
+    );
+    canvas.drawRRect(
+      highlight,
+      Paint()
+        ..color = highlightColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
   }
 
   @override
   bool shouldRepaint(covariant _SpotlightPainter oldDelegate) =>
-      oldDelegate.target != target;
+      oldDelegate.target != target ||
+      oldDelegate.highlightColor != highlightColor;
 }
