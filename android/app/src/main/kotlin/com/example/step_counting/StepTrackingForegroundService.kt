@@ -48,6 +48,8 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     private var lastPeakAt = 0L
     private var aboveThreshold = false
     private var listenerRegistered = false
+    private var lastCounterAdvanceAtMs = 0L
+    private var lastCounterValue = -1L
 
     private val deliveryCheck = Runnable { verifyCounterDelivery() }
 
@@ -138,6 +140,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
 
     private fun registerDetector() {
         sensorManager.unregisterListener(this)
+        listenerRegistered = false
         activeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
         source = if (activeSensor != null) "detector" else ""
         eventCount = 0
@@ -158,13 +161,31 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     }
 
     private fun verifyCounterDelivery() {
-        if (eventCount == 0L) {
-            Log.w(TAG, "STEP_SENSOR_EVENT_NOT_RECEIVED source=$source; keeping registered sensor")
+        if (source == "counter") {
+            val now = android.os.SystemClock.elapsedRealtime()
+            val stalled = eventCount == 0L ||
+                (lastCounterAdvanceAtMs > 0L && now - lastCounterAdvanceAtMs > 15000L)
+            if (stalled) {
+                Log.w(TAG, "STEP_COUNTER_UNRESPONSIVE source=$source eventCount=$eventCount")
+                listenerRegistered = false
+                registerDetector()
+            } else {
+                handler.postDelayed(deliveryCheck, 8000)
+            }
+        } else if (eventCount == 0L) {
+            Log.w(TAG, "STEP_SENSOR_EVENT_NOT_RECEIVED source=$source")
+            when (source) {
+                "detector" -> {
+                    listenerRegistered = false
+                    registerAccelerometerFallback()
+                }
+            }
         }
     }
 
     private fun registerAccelerometerFallback() {
         sensorManager.unregisterListener(this)
+        listenerRegistered = false
         activeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         source = "accelerometer"
         fallbackCount = 0
@@ -195,15 +216,21 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
                 val raw = event.values.firstOrNull()?.toLong() ?: return
                 val reset = lastRaw >= 0 && raw < lastRaw
                 if (reset) Log.i(TAG, "STEP_SENSOR_BASELINE_RESET")
+                if (raw != lastCounterValue) {
+                    lastCounterValue = raw
+                    lastCounterAdvanceAtMs = android.os.SystemClock.elapsedRealtime()
+                }
                 lastRaw = raw
                 eventCount++
                 handler.removeCallbacks(deliveryCheck)
+                handler.postDelayed(deliveryCheck, 8000)
                 broadcast(raw, reset)
             }
             "detector" -> {
                 detectorCount++
                 eventCount++
                 handler.removeCallbacks(deliveryCheck)
+                handler.postDelayed(deliveryCheck, 8000)
                 broadcast(detectorCount, false)
             }
             "accelerometer" -> detectAccelerometerStep(event)
