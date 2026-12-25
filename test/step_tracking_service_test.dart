@@ -235,4 +235,78 @@ void main() {
       await sensorController.close();
     },
   );
+  test('duplicate cumulative sensor readings never add duplicate steps', () async {
+    final today = DateTime.now();
+    final dateKey =
+        '${today.year.toString().padLeft(4, '0')}-'
+        '${today.month.toString().padLeft(2, '0')}-'
+        '${today.day.toString().padLeft(2, '0')}';
+    SharedPreferences.setMockInitialValues({
+      'step_tracking_date': dateKey,
+      'step_tracking_raw': 250,
+      'step_tracking_baseline': 200,
+      'step_tracking_today': 50,
+    });
+    final sensorController = StreamController<int>();
+    final service = StepTrackingService(
+      permissionStatus: () async => PermissionStatus.granted,
+      hasStepCounter: () async => true,
+      stepCountStream: () => sensorController.stream,
+    );
+    final states = <StepTrackingState>[];
+    final subscription = service.stream.listen(states.add);
+
+    await service.start();
+    sensorController.add(251);
+    sensorController.add(251); // Same cumulative value is not a new step.
+    sensorController.add(252);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    final connected = states
+        .where((state) => state.status == StepTrackingStatus.connected)
+        .toList();
+    expect(connected.map((state) => state.steps), [51, 52]);
+    expect(connected.last.hourlySteps.values.fold(0, (a, b) => a + b), 2);
+
+    await subscription.cancel();
+    await service.dispose();
+    await sensorController.close();
+  });
+
+  test('first sensor event after a date change counts its real delta', () async {
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final yesterdayKey =
+        '${yesterday.year.toString().padLeft(4, '0')}-'
+        '${yesterday.month.toString().padLeft(2, '0')}-'
+        '${yesterday.day.toString().padLeft(2, '0')}';
+    SharedPreferences.setMockInitialValues({
+      'step_tracking_date': yesterdayKey,
+      'step_tracking_raw': 900,
+      'step_tracking_baseline': 850,
+      'step_tracking_today': 50,
+    });
+    final sensorController = StreamController<int>();
+    final service = StepTrackingService(
+      permissionStatus: () async => PermissionStatus.granted,
+      hasStepCounter: () async => true,
+      stepCountStream: () => sensorController.stream,
+    );
+    final states = <StepTrackingState>[];
+    final subscription = service.stream.listen(states.add);
+
+    await service.start();
+    sensorController.add(901);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    final connected = states
+        .where((state) => state.status == StepTrackingStatus.connected)
+        .toList();
+    expect(connected.last.steps, 1);
+    expect(connected.last.hourlySteps.values.fold(0, (a, b) => a + b), 1);
+
+    await subscription.cancel();
+    await service.dispose();
+    await sensorController.close();
+  });
+
 }
