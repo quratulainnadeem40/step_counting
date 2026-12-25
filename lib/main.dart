@@ -537,8 +537,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       setState(() => _error = 'Please enter your full name.');
       return;
     }
-    if (name.length < 2) {
-      setState(() => _error = 'Please enter your full name, not a single character.');
+    if (name.runes.length < 2) {
+      setState(
+        () => _error = 'Please enter your full name, not a single character.',
+      );
       return;
     }
     setState(() => _error = null);
