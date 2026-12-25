@@ -23,11 +23,13 @@ class StepTrackingState {
     required this.steps,
     required this.status,
     this.message,
+    this.hourlySteps = const {},
   });
 
   final int steps;
   final StepTrackingStatus status;
   final String? message;
+  final Map<int, int> hourlySteps;
 }
 
 class StepTrackingService {
@@ -58,6 +60,7 @@ class StepTrackingService {
   final bool isWeb;
   StreamSubscription<int>? _subscription;
   Timer? _sensorTimeout;
+  Timer? _retryTimer;
   SharedPreferences? _prefs;
   final _activityRepository = ActivityRepository();
   int _storedRaw = -1;
@@ -66,8 +69,9 @@ class StepTrackingService {
   final Map<int, int> _hourlySteps = {};
   String _storedDate = '';
   bool _startInProgress = false;
+  bool _hasReceivedSensorEvent = false;
+  Future<void> _eventQueue = Future<void>.value();
   bool _disposed = false;
-  Future<void> _pendingPersistence = Future<void>.value();
 
   Stream<StepTrackingState> get stream => _controller.stream;
 
@@ -75,9 +79,14 @@ class StepTrackingService {
     if (_disposed || _startInProgress) return;
     _startInProgress = true;
     _sensorTimeout?.cancel();
+    _retryTimer?.cancel();
+    await _subscription?.cancel();
+    _subscription = null;
+    await _eventQueue;
+    _hasReceivedSensorEvent = false;
     _controller.add(
-      const StepTrackingState(
-        steps: 0,
+      StepTrackingState(
+        steps: _todaySteps,
         status: StepTrackingStatus.initializing,
       ),
     );
@@ -93,8 +102,8 @@ class StepTrackingService {
       final permission = await _permissionStatus();
       if (permission.isPermanentlyDenied || permission.isRestricted) {
         _controller.add(
-          const StepTrackingState(
-            steps: 0,
+          StepTrackingState(
+            steps: _todaySteps,
             status: StepTrackingStatus.permissionDenied,
             message: 'Physical activity permission is required to read your Android step sensor.',
           ),
@@ -104,8 +113,8 @@ class StepTrackingService {
 
       if (!permission.isGranted) {
         _controller.add(
-          const StepTrackingState(
-            steps: 0,
+          StepTrackingState(
+            steps: _todaySteps,
             status: StepTrackingStatus.permissionRequired,
             message: 'Allow physical activity access to read your Android step sensor.',
           ),
@@ -151,7 +160,7 @@ class StepTrackingService {
         onError: _onError,
         onDone: _onDone,
       );
-    } on Exception catch (error) {
+    } on Object catch (error) {
       _sensorTimeout?.cancel();
       _controller.add(
         StepTrackingState(
@@ -192,68 +201,104 @@ class StepTrackingService {
     }
 
     if (_storedDate != today) {
+      // Keep the last cumulative hardware reading as the midnight boundary.
+      // The next TYPE_STEP_COUNTER value can then contribute only its delta
+      // since the last reading, instead of losing the first step of the day.
       _storedDate = today;
-      _storedRaw = -1;
-      _baseline = -1;
+      _baseline = _storedRaw >= 0 ? _storedRaw : -1;
       _todaySteps = 0;
       _hourlySteps.clear();
       await _saveStoredData();
     }
   }
 
-  Future<void> _onStepCount(int event) async {
+  void _onStepCount(int event) {
+    // Stream callbacks are serialized so rapid sensor events cannot race
+    // persistence or overwrite a newer cumulative reading with an older one.
+    _eventQueue = _eventQueue.then((_) => _processStepCount(event)).catchError(
+      (Object error) {
+        _emitTrackingError('Step data could not be processed: $error');
+      },
+    );
+  }
+
+  Future<void> _processStepCount(int event) async {
     try {
       _sensorTimeout?.cancel();
-      final today = _dateKey(DateTime.now());
+      final now = DateTime.now();
+      final today = _dateKey(now);
       final previousRaw = _storedRaw;
+      var delta = 0;
+
       if (_storedDate != today) {
         _storedDate = today;
-        _baseline = event;
-        _todaySteps = 0;
-      } else if (_baseline < 0 && _storedRaw < 0) {
-        _baseline = _todaySteps > 0 ? event - _todaySteps : event;
-        _todaySteps = (event - _baseline).clamp(0, 999999999);
-      } else if (event < _storedRaw) {
-        // Android resets TYPE_STEP_COUNTER after a reboot. Preserve today's
-        // stored steps and make the post-reboot counter continue from them.
+        _hourlySteps.clear();
+        if (previousRaw >= 0 && event >= previousRaw) {
+          // The hardware counter is cumulative since boot. Preserve the delta
+          // since the last saved event when the calendar day rolls over.
+          _baseline = previousRaw;
+          delta = event - previousRaw;
+          _todaySteps = delta;
+        } else {
+          _baseline = event;
+          _todaySteps = 0;
+        }
+      } else if (previousRaw < 0 || _baseline < 0) {
         _baseline = event - _todaySteps;
         _todaySteps = (event - _baseline).clamp(0, 999999999);
+        delta = _todaySteps;
+      } else if (event < previousRaw) {
+        // TYPE_STEP_COUNTER resets after a device reboot. Preserve the
+        // persisted daily total and continue from the new hardware baseline.
+        _baseline = event - _todaySteps;
       } else {
-        _todaySteps = event - _baseline;
+        delta = event - previousRaw;
+        _todaySteps = (event - _baseline).clamp(0, 999999999);
       }
+
       _storedRaw = event;
-      final currentHour = DateTime.now().hour;
-      if (previousRaw >= 0 && event >= previousRaw) {
-        final delta = event - previousRaw;
-        _hourlySteps[currentHour] = (_hourlySteps[currentHour] ?? 0) + delta;
+      if (delta > 0) {
+        _hourlySteps[now.hour] = (_hourlySteps[now.hour] ?? 0) + delta;
       }
+
+      final isFirstEvent = !_hasReceivedSensorEvent;
+      _hasReceivedSensorEvent = true;
+      // Repeated cumulative readings are not steps. Still emit the first
+      // reading after each subscription so the UI can leave initializing.
+      if (delta == 0 && !isFirstEvent) return;
+
+      await _saveStoredData();
+      await _saveActivityRecord();
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.connected,
+          hourlySteps: Map.unmodifiable(_hourlySteps),
         ),
       );
-
-      Future<void> persist() async {
-        await _saveStoredData();
-        await _saveActivityRecord();
-      }
-
-      _pendingPersistence = _pendingPersistence.then(
-        (_) => persist(),
-        onError: (Object _) => persist(),
-      );
-      await _pendingPersistence;
-    } on Exception catch (error) {
-      _sensorTimeout?.cancel();
-      _controller.add(
-        StepTrackingState(
-          steps: _todaySteps,
-          status: StepTrackingStatus.error,
-          message: 'Step data could not be saved: ${error.toString()}',
-        ),
-      );
+    } on Object catch (error) {
+      _emitTrackingError('Step data could not be saved: $error');
     }
+  }
+
+  void _emitTrackingError(String message) {
+    _sensorTimeout?.cancel();
+    _controller.add(
+      StepTrackingState(
+        steps: _todaySteps,
+        status: StepTrackingStatus.error,
+        message: message,
+        hourlySteps: Map.unmodifiable(_hourlySteps),
+      ),
+    );
+    _scheduleRetry();
+  }
+
+  void _scheduleRetry() {
+    if (_disposed || _retryTimer?.isActive == true) return;
+    _retryTimer = Timer(const Duration(seconds: 3), () {
+      if (!_disposed) unawaited(start());
+    });
   }
 
   Future<void> _saveActivityRecord() async {
@@ -270,25 +315,11 @@ class StepTrackingService {
   }
 
   void _onError(Object error) {
-    _sensorTimeout?.cancel();
-    _controller.add(
-      StepTrackingState(
-        steps: _todaySteps,
-        status: StepTrackingStatus.error,
-        message: error.toString(),
-      ),
-    );
+    _emitTrackingError('Android step sensor stream failed: $error');
   }
 
   void _onDone() {
-    _sensorTimeout?.cancel();
-    _controller.add(
-      StepTrackingState(
-        steps: _todaySteps,
-        status: StepTrackingStatus.error,
-        message: 'The Android step sensor stream ended unexpectedly.',
-      ),
-    );
+    _emitTrackingError('The Android step sensor stream ended unexpectedly.');
   }
 
   Future<void> _saveStoredData() async {
@@ -313,6 +344,7 @@ class StepTrackingService {
     if (_disposed) return;
     _disposed = true;
     _sensorTimeout?.cancel();
+    _retryTimer?.cancel();
     await _subscription?.cancel();
     await _controller.close();
   }

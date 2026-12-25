@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -58,10 +59,36 @@ class ReportsScreenState extends State<ReportsScreen> {
   int _achievementUnlocked = 0;
   int _achievementTotal = 0;
   StreakModel? _streak;
+  StreamSubscription<ActivityRecord>? _activitySubscription;
+
   @override
   void initState() {
     super.initState();
+    _activitySubscription = ActivityRepository.updates.listen(
+      _onActivityRecordUpdated,
+    );
     reload();
+  }
+
+  void _onActivityRecordUpdated(ActivityRecord record) {
+    if (!mounted) return;
+    setState(() {
+      final key = ActivityRecord.dateKey(record.date);
+      _records.removeWhere(
+        (existing) => ActivityRecord.dateKey(existing.date) == key,
+      );
+      _records.add(record);
+      _records.sort((a, b) => b.date.compareTo(a.date));
+    });
+    StreakCalculations.calculate(_records).then((streak) {
+      if (mounted) setState(() => _streak = streak);
+    });
+  }
+
+  @override
+  void dispose() {
+    _activitySubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> reload() async {

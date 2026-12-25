@@ -1,9 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/models/activity_record.dart';
 
 class ActivityRepository {
+  static final StreamController<ActivityRecord> _updates =
+      StreamController<ActivityRecord>.broadcast();
+
+  static Stream<ActivityRecord> get updates => _updates.stream;
+
   static const _recordKey = 'activity_records_v1';
 
   Future<List<ActivityRecord>> getRecords() async {
@@ -35,6 +41,7 @@ class ActivityRepository {
       _recordKey,
       records.map((item) => jsonEncode(item.toJson())).toList(),
     );
+    _updates.add(record);
   }
 
   Future<void> clear() async {

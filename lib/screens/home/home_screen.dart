@@ -135,15 +135,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _steps = state.steps;
       _trackingStatus = state.status;
       _trackingMessage = state.message;
+      if (state.status == StepTrackingStatus.connected) {
+        final today = DateTime.now();
+        final dateKey = ActivityRecord.dateKey(today);
+        final existingIndex = _records.indexWhere(
+          (record) => ActivityRecord.dateKey(record.date) == dateKey,
+        );
+        final existing = existingIndex >= 0 ? _records[existingIndex] : null;
+        final updated = ActivityRecord(
+          date: today,
+          steps: state.steps,
+          goal: _goal,
+          activeMinutes: ActivityCalculations.activeMinutesForSteps(
+            state.steps,
+          ),
+          hourlySteps: Map.of(
+            state.hourlySteps.isNotEmpty
+                ? state.hourlySteps
+                : (existing?.hourlySteps ?? const <int, int>{}),
+          ),
+        );
+        if (existingIndex >= 0) {
+          _records[existingIndex] = updated;
+        } else {
+          _records.add(updated);
+        }
+        _records.sort((a, b) => b.date.compareTo(a.date));
+        if (_sessionPhase == WalkingSessionPhase.running) {
+          _sessionSteps = (state.steps - _sessionBaseline).clamp(0, 999999);
+        }
+      }
     });
     if (state.status == StepTrackingStatus.connected) {
       _handleGoalCompletion();
-      _refreshActivityData();
-      if (_sessionPhase == WalkingSessionPhase.running) {
-        setState(
-          () => _sessionSteps = (_steps - _sessionBaseline).clamp(0, 999999),
-        );
-      }
     }
   }
 
