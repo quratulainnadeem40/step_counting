@@ -147,10 +147,16 @@ class StepTrackingService {
 
       await _subscription?.cancel();
       _sensorTimeout = Timer(_sensorTimeoutDuration, () {
-        unawaited(_subscription?.cancel());
-        _subscription = null;
-        _emitSensorUnavailable(
-          'No step sensor event was received. Check sensor access and retry.',
+        debugPrint(
+          'Step sensor registered; no hardware event received within '
+          '${_sensorTimeoutDuration.inMilliseconds}ms.',
+        );
+        _controller.add(
+          StepTrackingState(
+            steps: _todaySteps,
+            status: StepTrackingStatus.initializing,
+            message: 'Sensor registered. Waiting for the first hardware event.',
+          ),
         );
       });
       _subscription = _stepCountStream().listen(

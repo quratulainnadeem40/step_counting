@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:step_counting/l10n/app_strings.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -7,6 +9,7 @@ import 'package:step_counting/l10n/app_localizations.dart';
 import 'package:step_counting/navigation/main_navigation.dart';
 import 'package:step_counting/services/measurement_formatters.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/theme/app_colors.dart';
 import 'package:step_counting/theme/app_theme.dart';
 import 'package:step_counting/widgets/step_track_logo.dart';
@@ -29,6 +32,7 @@ class _StepTrackAppState extends State<StepTrackApp> {
   @override
   void initState() {
     super.initState();
+    unawaited(StepTrackingService.instance.start());
     _initialize();
     _store.notifier.addListener(_onSettingsChanged);
   }
@@ -413,6 +417,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           final status = await Permission.activityRecognition.request();
           if (mounted) {
             setState(() => _activityPermission = status.isGranted);
+          }
+          if (status.isGranted) {
+            unawaited(StepTrackingService.instance.start());
           }
         },
         onNotificationsChanged: (value) async {

@@ -47,6 +47,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     private var gravityZ = 9.81f
     private var lastPeakAt = 0L
     private var aboveThreshold = false
+    private var listenerRegistered = false
 
     private val deliveryCheck = Runnable { verifyCounterDelivery() }
 
@@ -65,6 +66,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     override fun onDestroy() {
         handler.removeCallbacks(deliveryCheck)
         sensorManager.unregisterListener(this)
+        listenerRegistered = false
         super.onDestroy()
     }
 
@@ -106,6 +108,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             .build()
 
     private fun selectAndRegisterSensor() {
+        if (listenerRegistered) return
         if (Build.VERSION.SDK_INT >= 29 &&
             ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACTIVITY_RECOGNITION)
             != PackageManager.PERMISSION_GRANTED
@@ -114,7 +117,6 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             return
         }
 
-        sensorManager.unregisterListener(this)
         activeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         source = if (activeSensor != null) "counter" else ""
 
@@ -125,6 +127,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
                 activeSensor,
                 SensorManager.SENSOR_DELAY_NORMAL
             )
+            listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
             if (success) handler.postDelayed(deliveryCheck, 8000)
             else registerDetector()
@@ -145,6 +148,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
                 activeSensor,
                 SensorManager.SENSOR_DELAY_NORMAL
             )
+            listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
             if (success) handler.postDelayed(deliveryCheck, 8000)
             else registerAccelerometerFallback()
@@ -155,11 +159,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
 
     private fun verifyCounterDelivery() {
         if (eventCount == 0L) {
-            Log.w(TAG, "STEP_SENSOR_EVENT_NOT_RECEIVED source=$source")
-            when (source) {
-                "counter" -> registerDetector()
-                "detector" -> registerAccelerometerFallback()
-            }
+            Log.w(TAG, "STEP_SENSOR_EVENT_NOT_RECEIVED source=$source; keeping registered sensor")
         }
     }
 
@@ -177,6 +177,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             activeSensor,
             SensorManager.SENSOR_DELAY_GAME
         )
+        listenerRegistered = success
         Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
     }
 
