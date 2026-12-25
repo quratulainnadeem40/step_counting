@@ -67,7 +67,7 @@ class MainActivity : FlutterFragmentActivity() {
                 sensorManager?.registerListener(
                     sensorListener,
                     activeSensor,
-                    SensorManager.SENSOR_DELAY_NORMAL
+                    100_000
                 )
             }
 
