@@ -16,7 +16,7 @@ void main() {
 
     await SettingsStore.instance.completeOnboarding(
       firstName: 'Alex',
-      lastName: 'Smith',
+      lastName: 'Marie Smith',
       gender: 'Male',
       heightCm: 178,
       weightKg: 74,
@@ -32,11 +32,15 @@ void main() {
     expect(SettingsStore.instance.onboardingCompleted, isTrue);
     expect(SettingsStore.instance.hasCompleteProfile, isTrue);
     expect(SettingsStore.instance.value.fitnessGoal, 'Improve fitness');
-    expect(SettingsStore.instance.value.fullName, 'Alex Smith');
+    expect(SettingsStore.instance.value.fullName, 'Alex Marie Smith');
 
     await SettingsStore.instance.reload();
     expect(SettingsStore.instance.onboardingCompleted, isTrue);
     expect(SettingsStore.instance.value.dailyGoal, 10000);
+    expect(SettingsStore.instance.value.fullName, 'Alex Marie Smith');
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('profile_first_name'), 'Alex');
+    expect(preferences.getString('profile_last_name'), 'Marie Smith');
   });
 
   test('corrupted completed profile does not bypass onboarding', () async {

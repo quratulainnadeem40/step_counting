@@ -83,6 +83,22 @@ void main() {
     expect(find.text('Tell Us About Yourself'), findsOneWidget);
   });
 
+  testWidgets('welcome name field accepts a first and last name', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(const StepTrackApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('full_name')), 'Ada Lovelace');
+
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'Ada Lovelace',
+    );
+  });
+
   testWidgets('returning user opens home directly', (
     WidgetTester tester,
   ) async {

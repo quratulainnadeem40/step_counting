@@ -167,7 +167,7 @@ class ReportDataService {
     var previous = DateTime(1900);
     final sorted = completedDates.toList()..sort();
     for (final date in sorted) {
-      if (date.difference(previous).inDays == 1) {
+      if (date == DateTime(previous.year, previous.month, previous.day + 1)) {
         running++;
       } else {
         running = 1;
@@ -180,7 +180,7 @@ class ReportDataService {
     var cursor = _day(DateTime.now());
     while (completedDates.contains(cursor)) {
       current++;
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
     }
     return (current, longest);
   }

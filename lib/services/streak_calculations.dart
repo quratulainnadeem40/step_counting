@@ -64,14 +64,14 @@ class StreakCalculations {
     var end = dates.first;
     for (var index = 1; index < dates.length; index++) {
       final date = dates[index];
-      if (date.difference(end).inDays == 1) {
+      if (date == DateTime(end.year, end.month, end.day + 1)) {
         end = date;
       } else {
         runs.add(
           StreakHistoryRecord(
             startDate: start,
             endDate: end,
-            duration: end.difference(start).inDays + 1,
+            duration: _calendarDuration(start, end),
             isActive: false,
           ),
         );
@@ -83,7 +83,7 @@ class StreakCalculations {
       StreakHistoryRecord(
         startDate: start,
         endDate: end,
-        duration: end.difference(start).inDays + 1,
+        duration: _calendarDuration(start, end),
         isActive: false,
       ),
     );
@@ -92,4 +92,12 @@ class StreakCalculations {
 
   static DateTime _day(DateTime date) =>
       DateTime(date.year, date.month, date.day);
+
+  static int _calendarDuration(DateTime start, DateTime end) =>
+      DateTime.utc(
+        end.year,
+        end.month,
+        end.day,
+      ).difference(DateTime.utc(start.year, start.month, start.day)).inDays +
+      1;
 }

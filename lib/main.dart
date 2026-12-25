@@ -301,13 +301,14 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     try {
       final activityStatus = await Permission.activityRecognition.status;
       final notificationStatus = await Permission.notification.status;
-      final nameParts = _fullName
-          .trim()
-          .split(RegExp(r'\s+'))
-          .where((part) => part.isNotEmpty)
-          .toList();
-      final firstName = nameParts.isEmpty ? 'Friend' : nameParts.first;
-      final lastName = nameParts.length > 1 ? nameParts.skip(1).join(' ') : '';
+      final fullName = _fullName.trim();
+      final separator = fullName.indexOf(RegExp(r'\s'));
+      final firstName = separator < 0
+          ? (fullName.isEmpty ? 'Friend' : fullName)
+          : fullName.substring(0, separator);
+      final lastName = separator < 0
+          ? ''
+          : fullName.substring(separator).trim();
       await SettingsStore.instance.completeOnboarding(
         firstName: firstName,
         lastName: lastName,
@@ -554,6 +555,7 @@ class WelcomeScreen extends StatelessWidget {
           TextField(
             key: const Key('full_name'),
             onChanged: onNameChanged,
+            keyboardType: TextInputType.name,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(

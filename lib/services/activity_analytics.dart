@@ -13,7 +13,8 @@ class ActivityAnalytics {
     DateTime? previous;
     final sorted = completed.toList()..sort();
     for (final date in sorted) {
-      if (previous != null && date.difference(previous).inDays == 1) {
+      if (previous != null &&
+          date == DateTime(previous.year, previous.month, previous.day + 1)) {
         running++;
       } else {
         running = 1;
@@ -25,7 +26,7 @@ class ActivityAnalytics {
     var cursor = _day(DateTime.now());
     while (completed.contains(cursor)) {
       current++;
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
     }
     return (current, longest);
   }

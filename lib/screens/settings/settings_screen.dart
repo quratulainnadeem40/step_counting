@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:step_counting/l10n/app_strings.dart';
 import 'package:step_counting/screens/settings/settings_detail_screens.dart';
@@ -46,7 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-              sliver: SliverToBoxAdapter(child: _SettingsHeader(value: value)),
+              sliver: const SliverToBoxAdapter(child: _SettingsHeader()),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
@@ -262,48 +260,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 class _SettingsHeader extends StatelessWidget {
-  const _SettingsHeader({required this.value});
-  final SettingsSnapshot value;
+  const _SettingsHeader();
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              LocalizedText(
-                'Settings',
-                style: TextStyle(
-                  color: AppColors.textOf(context),
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 5),
-              LocalizedText(
-                'Manage your app and preferences',
-                style: TextStyle(
-                  color: AppColors.secondaryTextOf(context),
-                  fontSize: 14,
-                ),
-              ),
-            ],
+        LocalizedText(
+          'Settings',
+          style: TextStyle(
+            color: AppColors.textOf(context),
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
           ),
         ),
-        CircleAvatar(
-          radius: 26,
-          backgroundColor: AppColors.secondaryOf(context),
-          backgroundImage: value.profilePicturePath.isEmpty
-              ? null
-              : FileImage(File(value.profilePicturePath)),
-          child: value.profilePicturePath.isEmpty
-              ? Icon(
-                  Icons.person_outline_rounded,
-                  color: AppColors.primaryOf(context),
-                )
-              : null,
+        const SizedBox(height: 5),
+        LocalizedText(
+          'Manage your app and preferences',
+          style: TextStyle(
+            color: AppColors.secondaryTextOf(context),
+            fontSize: 14,
+          ),
         ),
       ],
     );
@@ -441,9 +419,3 @@ String _number(int value) => value.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
   (match) => '${match[1]},',
 );
-String _waterLabel(int milliliters, WaterUnit unit) {
-  if (unit == WaterUnit.fluidOunces) {
-    return '${(milliliters / 29.5735).toStringAsFixed(1)} fl oz';
-  }
-  return '$milliliters ml';
-}
