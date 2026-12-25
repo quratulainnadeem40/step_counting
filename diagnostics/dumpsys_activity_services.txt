@@ -1,2 +1,36 @@
 ﻿ACTIVITY MANAGER SERVICES (dumpsys activity services)
-  (nothing)
+  User 0 active services:
+  * ServiceRecord{de3eb94 u0 com.example.step_counting/.StepTrackingForegroundService c:com.example.step_counting}
+    intent={cmp=com.example.step_counting/.StepTrackingForegroundService}
+    packageName=com.example.step_counting
+    processName=com.example.step_counting
+    targetSdkVersion=36
+    baseDir=/data/app/~~k6uPbfjMM0SSpg_nGspRMg==/com.example.step_counting-ddUYEGIrtLUDjUdLV9pPpg==/base.apk
+    dataDir=/data/user/0/com.example.step_counting
+    app=ProcessRecord{62ded1 3258:com.example.step_counting/u0a408}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=PROC_STATE_TOP
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=PROC_STATE_TOP
+    getFgsAllowWiu_new=PROC_STATE_TOP
+    getFgsAllowWiu_forStart=PROC_STATE_TOP
+    getFgsAllowWiu_forCapabilities=PROC_STATE_TOP
+    allowUiJobScheduling=true
+    recentCallingPackage=com.example.step_counting
+    recentCallingUid=10408
+    mAllowStart_noBinding=PROC_STATE_TOP
+    mAllowStart_inBindService=DENIED
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=PROC_STATE_TOP
+    getFgsAllowStart_new=PROC_STATE_TOP
+    getFgsAllowStart=PROC_STATE_TOP
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.example.step_counting; callingUid: 10408; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.example.step_counting/.StepTrackingForegroundService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=4101 types=0x00000100 foregroundNoti=Notification(channel=step_tracking shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|FOREGROUND_SERVICE color=0x00000000 category=service vis=PRIVATE internalType=0 internalPriority=0 internalGroupPriority=0 internalFlag=0)
+    createTime=-4m19s529ms startingBgTimeout=--
+    lastActivity=-4m19s526ms restartTime=-4m19s526ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+ startCommandResult=1

@@ -1,4 +1,4 @@
-package com.example.step_counting
+package com.innovexa.example
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -23,7 +23,7 @@ import kotlin.math.sqrt
 
 class StepTrackingForegroundService : Service(), SensorEventListener {
     companion object {
-        const val ACTION_STEP_EVENT = "com.example.step_counting.STEP_EVENT"
+        const val ACTION_STEP_EVENT = "com.innovexa.example.STEP_EVENT"
         const val EXTRA_VALUE = "value"
         const val EXTRA_SOURCE = "source"
         const val EXTRA_TIMESTAMP = "timestamp"
@@ -164,7 +164,8 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         if (source == "counter") {
             val now = android.os.SystemClock.elapsedRealtime()
             val stalled = eventCount == 0L ||
-                (lastCounterAdvanceAtMs > 0L && now - lastCounterAdvanceAtMs > 15000L)
+
+                (lastCounterAdvanceAtMs > 0L && now - lastCounterAdvanceAtMs > 8000L)
             if (stalled) {
                 Log.w(TAG, "STEP_COUNTER_UNRESPONSIVE source=$source eventCount=$eventCount")
                 listenerRegistered = false
@@ -253,7 +254,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         val adaptiveThreshold = 1.8f
         if (magnitude > adaptiveThreshold && !aboveThreshold && now - lastPeakAt >= 300) {
             aboveThreshold = true
-            if (now - lastPeakAt in 300..2000) {
+            if (lastPeakAt == 0L || now - lastPeakAt in 300..2000) {
                 fallbackCount++
                 broadcast(fallbackCount, false)
             }

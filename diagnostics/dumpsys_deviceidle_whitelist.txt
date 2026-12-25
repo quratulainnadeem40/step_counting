@@ -34,5 +34,4 @@ user,com.vivo.cota,10118
 user,com.google.android.gsf,10194
 user,com.vivo.customtool,10271
 user,com.amap.android.location,10082
-user,stepcounter.pedometer.stepstracker,10293
 user,com.bbk.account,10106

@@ -19,6 +19,7 @@ import 'package:step_counting/services/settings_store.dart';
 import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/theme/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 class SettingsPageScaffold extends StatelessWidget {
   const SettingsPageScaffold({
@@ -1324,47 +1325,30 @@ class PrivacyPermissionsPage extends StatelessWidget {
   }
 }
 
-class PrivacyPolicyPage extends StatelessWidget {
+class PrivacyPolicyPage extends StatefulWidget {
   const PrivacyPolicyPage({super.key});
+
+  @override
+  State<PrivacyPolicyPage> createState() => _PrivacyPolicyPageState();
+}
+
+class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
+  late final WebViewController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.transparent)
+      ..loadFlutterAsset('assets/privacy_policy.html');
+  }
 
   @override
   Widget build(BuildContext context) {
     return SettingsPageScaffold(
       title: 'Privacy Policy',
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          _SettingsCard(
-            child: LocalizedText(
-              'StepTrack stores profile details, preferences, daily activity and water records on this device. The app does not include advertising or analytics services.',
-              style: TextStyle(
-                color: AppColors.secondaryTextOf(context),
-                height: 1.45,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _SettingsCard(
-            child: LocalizedText(
-              'Physical activity permission is used only to read Android step sensor data. Notification permission is used only for reminders you enable.',
-              style: TextStyle(
-                color: AppColors.secondaryTextOf(context),
-                height: 1.45,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _SettingsCard(
-            child: LocalizedText(
-              'Backup files are created only when you choose Backup Activity Data and are shared through Android. You can delete activity history or reset all app data from Data & Storage.',
-              style: TextStyle(
-                color: AppColors.secondaryTextOf(context),
-                height: 1.45,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: WebViewWidget(controller: _controller),
     );
   }
 }
@@ -1540,7 +1524,7 @@ class RateSharePage extends StatelessWidget {
             title: 'Rate StepTrack',
             subtitle: 'Open the Android Play Store listing',
             onTap: () => launchUrl(
-              Uri.parse('market://details?id=com.example.step_counting'),
+              Uri.parse('market://details?id=com.innovexa.example'),
               mode: LaunchMode.externalApplication,
             ),
           ),

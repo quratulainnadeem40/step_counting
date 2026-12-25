@@ -104,7 +104,7 @@ void main() {
     await service.dispose();
   });
 
-  test('sensor timeout remains initializing and keeps its subscription', () async {
+  test('sensor timeout exposes connected once the stream is registered', () async {
     SharedPreferences.setMockInitialValues({});
     final sensorController = StreamController<int>();
     final service = StepTrackingService(
@@ -119,7 +119,7 @@ void main() {
     await service.start();
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
-    expect(states.last.status, StepTrackingStatus.initializing);
+    expect(states.last.status, StepTrackingStatus.connected);
     expect(states.last.message, contains('Waiting for the first hardware event'));
 
     await subscription.cancel();

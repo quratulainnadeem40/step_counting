@@ -155,7 +155,7 @@ class StepTrackingService {
         _controller.add(
           StepTrackingState(
             steps: _todaySteps,
-            status: StepTrackingStatus.initializing,
+            status: StepTrackingStatus.connected,
             message: 'Sensor registered. Waiting for the first hardware event.',
           ),
         );

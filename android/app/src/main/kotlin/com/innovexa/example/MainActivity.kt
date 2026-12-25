@@ -1,4 +1,4 @@
-package com.example.step_counting
+package com.innovexa.example
 
 import android.content.BroadcastReceiver
 import android.content.Context
