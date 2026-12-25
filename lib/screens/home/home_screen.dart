@@ -405,8 +405,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   greeting: _greeting,
                   firstName: widget.firstName,
                   dateLabel: _dateLabel,
-                  gender: widget.gender,
-                  onProfile: _openProfile,
                   onNotifications: _openNotifications,
                 ),
               ),
@@ -536,19 +534,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _openProfile() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ProfilePage(
-          firstName: widget.firstName,
-          gender: widget.gender,
-          heightCm: widget.heightCm,
-          goal: _goal,
-        ),
-      ),
-    );
-  }
-
   void _openNotifications() {
     Navigator.of(
       context,
@@ -664,15 +649,11 @@ class _Header extends StatelessWidget {
     required this.greeting,
     required this.firstName,
     required this.dateLabel,
-    required this.gender,
-    required this.onProfile,
     required this.onNotifications,
   });
   final String greeting;
   final String firstName;
   final String dateLabel;
-  final String gender;
-  final VoidCallback onProfile;
   final VoidCallback onNotifications;
   @override
   Widget build(BuildContext context) {
@@ -716,23 +697,6 @@ class _Header extends StatelessWidget {
           icon: const Icon(Icons.notifications_none_rounded),
           color: AppColors.textOf(context),
           tooltip: 'Notifications',
-        ),
-        const SizedBox(width: 6),
-        InkWell(
-          onTap: onProfile,
-          borderRadius: BorderRadius.circular(24),
-          child: CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.secondaryOf(context),
-            child: Icon(
-              gender == 'Female'
-                  ? Icons.female_rounded
-                  : gender == 'Male'
-                  ? Icons.male_rounded
-                  : Icons.person_outline_rounded,
-              color: AppColors.primaryOf(context),
-            ),
-          ),
         ),
       ],
     );

@@ -84,18 +84,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   _SettingsSection(
-                    title: 'Measurement Preferences',
-                    tiles: [
-                      _SettingsTile(
-                        icon: Icons.straighten_rounded,
-                        title: 'Units',
-                        subtitle: 'Distance, weight, height and water',
-                        onTap: () =>
-                            _open(MeasurementPreferencesPage(initial: value)),
-                      ),
-                    ],
-                  ),
-                  _SettingsSection(
                     title: 'Notifications',
                     tiles: [
                       _SettingsTile(
@@ -111,18 +99,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: value.customReminderSchedule,
                         onTap: () =>
                             _open(ReminderSchedulePage(initial: value)),
-                      ),
-                    ],
-                  ),
-                  _SettingsSection(
-                    title: 'Widgets',
-                    tiles: [
-                      _SettingsTile(
-                        icon: Icons.tune_rounded,
-                        title: 'Widget Customization',
-                        subtitle: '${value.widgetSize} · ${value.widgetMetric}',
-                        onTap: () =>
-                            _open(WidgetCustomizationPage(initial: value)),
                       ),
                     ],
                   ),
@@ -190,12 +166,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? 'Device authentication enabled'
                             : 'Device authentication off',
                         onTap: () => _open(AppLockPage(initial: value)),
-                      ),
-                      _SettingsTile(
-                        icon: Icons.privacy_tip_outlined,
-                        title: 'Privacy Controls',
-                        subtitle: 'Local-only storage always enabled',
-                        onTap: () => _open(PrivacyControlsPage(initial: value)),
                       ),
                     ],
                   ),
