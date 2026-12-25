@@ -115,7 +115,8 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACTIVITY_RECOGNITION)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            Log.e(TAG, "STEP_SENSOR_PERMISSION_DENIED")
+            Log.w(TAG, "STEP_SENSOR_PERMISSION_DENIED using_accelerometer_fallback")
+            registerAccelerometerFallback()
             return
         }
 
