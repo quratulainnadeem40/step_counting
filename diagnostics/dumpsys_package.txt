@@ -1,0 +1,224 @@
+﻿Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        886a764 com.example.step_counting/.MainActivity filter 3adedcd
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        8b8d5d0 com.example.step_counting/androidx.profileinstaller.ProfileInstallReceiver filter 54813ef
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      EXTRA_CHOSEN_COMPONENT:
+        910e682 com.example.step_counting/dev.fluttercommunity.plus.share.SharePlusPendingIntent filter cf9f193
+          Action: "EXTRA_CHOSEN_COMPONENT"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        8b8d5d0 com.example.step_counting/androidx.profileinstaller.ProfileInstallReceiver filter 6b899c9
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        8b8d5d0 com.example.step_counting/androidx.profileinstaller.ProfileInstallReceiver filter 5eae8ce
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        8b8d5d0 com.example.step_counting/androidx.profileinstaller.ProfileInstallReceiver filter f9d7efc
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+
+Service Resolver Table:
+  Non-Data Actions:
+      com.google.android.gms.metadata.MODULE_DEPENDENCIES:
+        5a80985 com.example.step_counting/com.google.android.gms.metadata.ModuleDependencies filter d50c3da
+          Action: "com.google.android.gms.metadata.MODULE_DEPENDENCIES"
+
+Domain verification status:
+
+Permissions:
+  Permission [com.example.step_counting.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (e2a46a6):
+    sourcePackage=com.example.step_counting
+    uid=10402 gids=[] type=0 prot=signature
+    perm=PermissionInfo{3ead8e7 com.example.step_counting.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    flags=0x0
+
+Registered ContentProviders:
+  com.example.step_counting/androidx.startup.InitializationProvider:
+    Provider{2beec94 com.example.step_counting/androidx.startup.InitializationProvider}
+  com.example.step_counting/dev.fluttercommunity.plus.share.ShareFileProvider:
+    Provider{5d8033d com.example.step_counting/dev.fluttercommunity.plus.share.ShareFileProvider}
+  com.example.step_counting/io.flutter.plugins.imagepicker.ImagePickerFileProvider:
+    Provider{c242732 com.example.step_counting/io.flutter.plugins.imagepicker.ImagePickerFileProvider}
+
+ContentProvider Authorities:
+  [com.example.step_counting.flutter.share_provider]:
+    Provider{5d8033d com.example.step_counting/dev.fluttercommunity.plus.share.ShareFileProvider}
+      applicationInfo=ApplicationInfo{2021c83 com.example.step_counting}
+  [com.example.step_counting.androidx-startup]:
+    Provider{2beec94 com.example.step_counting/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{fe83e00 com.example.step_counting}
+  [com.example.step_counting.flutter.image_provider]:
+    Provider{c242732 com.example.step_counting/io.flutter.plugins.imagepicker.ImagePickerFileProvider}
+      applicationInfo=ApplicationInfo{cc69639 com.example.step_counting}
+
+Key Set Manager:
+  [com.example.step_counting]
+      Signing KeySets: 179
+
+Packages:
+  Package [com.example.step_counting] (58d3413):
+    appId=10402
+    pkg=Package{3f2b0f6 com.example.step_counting}
+    codePath=/data/app/~~YuAvV-iKShnLCRFBUfHhng==/com.example.step_counting-sT4GoiAyLDoIx5KgywC8xw==
+    resourcePath=/data/app/~~YuAvV-iKShnLCRFBUfHhng==/com.example.step_counting-sT4GoiAyLDoIx5KgywC8xw==
+    legacyNativeLibraryDir=/data/app/~~YuAvV-iKShnLCRFBUfHhng==/com.example.step_counting-sT4GoiAyLDoIx5KgywC8xw==/lib
+    extractNativeLibs=false
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=1 minSdk=24 targetSdk=36
+    minExtensionVersions=[]
+    versionName=1.0.0
+    hiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    queriesIntents=[Intent { act=android.intent.action.PROCESS_TEXT dat=content://*/... typ=text/plain }, Intent { act=android.intent.action.GET_CONTENT dat=content://*/... typ=*/* }, Intent { act=android.intent.action.OPEN_DOCUMENT dat=content://*/... typ=*/* }, Intent { act=android.intent.action.OPEN_DOCUMENT_TREE }, Intent { act=android.intent.action.CREATE_DOCUMENT dat=content://*/... typ=*/* }]
+    scannedAsStoppedSystemApp=false
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesOptionalLibraries:
+      androidx.window.extensions
+      androidx.window.sidecar
+    usesLibraryFiles:
+      /system_ext/framework/androidx.window.extensions.jar
+      /system_ext/framework/androidx.window.sidecar.jar
+    timeStamp=2026-12-25 21:28:11
+    lastUpdateTime=2026-12-25 21:28:16
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=com.android.shell
+    originatingPackageName=null
+    packageSource=1
+    appMetadataFilePath=null
+    appMetadataSource=0
+    signatures=PackageSignatures{e59e518 version:2, signatures:[31aeb4c4], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.example.step_counting.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.POST_NOTIFICATIONS
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.INTERNET
+      com.example.step_counting.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.USE_FINGERPRINT
+      android.permission.VIBRATE
+      android.permission.USE_BIOMETRIC
+      android.permission.ACTIVITY_RECOGNITION
+    install permissions:
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.INTERNET: granted=true
+      com.example.step_counting.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.USE_FINGERPRINT: granted=true
+      android.permission.VIBRATE: granted=true
+      android.permission.USE_BIOMETRIC: granted=true
+    User 0: ceDataInode=-1 deDataInode=-1 installed=false hidden=false vHidden=1 suspended=false distractionFlags=0 stopped=true vStopped=false notLaunched=true enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=null
+      firstInstallTime=1970-01-01 05:00:00
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/NavigationBarMode3Button/NavigationBarMode3ButtonOverlay.apk
+      legacy overlay paths:
+        /product/overlay/NavigationBarMode3Button/NavigationBarMode3ButtonOverlay.apk
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACTIVITY_RECOGNITION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+    User 10: ceDataInode=0 deDataInode=0 installed=true hidden=false vHidden=1 suspended=false distractionFlags=0 stopped=true vStopped=false notLaunched=true enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/10/com.example.step_counting
+      firstInstallTime=2026-12-23 21:43:08
+      uninstallReason=0
+      gids=[3003]
+      runtime permissions:
+    User 999: ceDataInode=0 deDataInode=0 installed=false hidden=false vHidden=1 suspended=false distractionFlags=0 stopped=true vStopped=false notLaunched=true enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=null
+      firstInstallTime=2026-12-23 21:43:08
+      uninstallReason=0
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACTIVITY_RECOGNITION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.android.settings.intelligence:
+      com.example.step_counting
+    com.google.android.as:
+      com.example.step_counting
+    com.google.android.as.oss:
+      com.example.step_counting
+    com.facebook.katana:
+      com.example.step_counting
+    com.block.juggle:
+      com.example.step_counting
+    com.zhiliaoapp.musically:
+      com.example.step_counting
+    com.whatsapp:
+      com.example.step_counting
+    com.kiloo.subwaysurf:
+      com.example.step_counting
+    com.zong.customercare:
+      com.example.step_counting
+    com.openai.chatgpt:
+      com.example.step_counting
+    com.lemon.lvoverseas:
+      com.example.step_counting
+    com.lianhezhuli.hyfit:
+      com.example.step_counting
+    com.eyecon.global:
+      com.example.step_counting
+    com.intsig.camscanner:
+      com.example.step_counting
+    com.snapchat.android:
+      com.example.step_counting
+    stepcounter.pedometer.stepstracker:
+      com.example.step_counting
+    com.instagram.android:
+      com.example.step_counting
+    com.cleanmaster.security.master:
+      com.example.step_counting
+    com.example.step_counting:
+      com.google.android.documentsui
+      com.google.android.googlequicksearchbox
+      com.google.android.contacts
+      com.google.android.apps.photos
+      com.google.android.photopicker
+      com.google.android.apps.docs
+      com.openai.chatgpt
+      cn.wps.moffice_eng
+  queryable via interaction:
+    User 0:
+      [com.vivo.minscreen,com.vivo.smartmultiwindow,com.vivo.fingerprintvit,com.vivo.vibrator4d,com.android.settings,com.vivo.fuelsummary,com.android.bbklog,com.vivo.audiofx,com.vivo.abe,com.vivo.pem,com.android.keychain,com.vivo.gamecube,com.vivo.pie,com.android.server.telecom,android,com.vivo.faceui,com.android.inputdevices,com.vivo.smartshot,com.vivo.fingerprintui,com.android.providers.settings,com.vivo.sps,com.android.DeviceAsWebcam,com.android.localtransport,com.vivo.doubleinstance,com.android.dynsystem,com.sprd.camta,com.bbk.SuperPowerSave,com.vivo.appfilter,com.vivo.crontab,com.vos.as.vit,com.vivo.networkstate,com.android.location.fused,com.vivo.multinlp,com.vivo.gamewatch,com.vivo.aiengine,com.vivo.daemonService,com.vivo.upslide]:
+        com.example.step_counting
+      com.google.android.inputmethod.latin:
+        com.example.step_counting
+    User 10:
+    User 999:
+  queryable via uses-library:
+
+Dexopt state:
+  [com.example.step_counting]
+    path: /data/app/~~YuAvV-iKShnLCRFBUfHhng==/com.example.step_counting-sT4GoiAyLDoIx5KgywC8xw==/base.apk
+      arm64: [status=verify] [reason=screen-off] [primary-abi]
+        [location is /data/app/~~YuAvV-iKShnLCRFBUfHhng==/com.example.step_counting-sT4GoiAyLDoIx5KgywC8xw==/oat/arm64/base.odex]
+
+Compiler stats:
+  [com.example.step_counting]
+    (No recorded stats)

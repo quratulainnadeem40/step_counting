@@ -1,0 +1,888 @@
+﻿Captured at: 22:09:38.976
+Sensor Device:
+Total 32 h/w sensors, 32 running 0 disabled clients:
+0x00000001) active-count = 1; sampling_period(ms) = {200.0}, selected = 200.00 ms; batching_period(ms) = {2000.0}, selected = 2000.00 ms
+0x00000005) active-count = 1; sampling_period(ms) = {80.0}, selected = 80.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x00000013) active-count = 2; sampling_period(ms) = {60000.0, 60000.0}, selected = 60000.00 ms; batching_period(ms) = {60000.0, 60000.0}, selected = 0.00 ms
+0x00000048) active-count = 1; sampling_period(ms) = {1000.0}, selected = 1000.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x0000006c) active-count = 1; sampling_period(ms) = {20.0}, selected = 20.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x00000075) active-count = 1; sampling_period(ms) = {1.0}, selected = 1.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x000000a5) active-count = 1; sampling_period(ms) = {66.7}, selected = 66.67 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x000000ab) active-count = 1; sampling_period(ms) = {66.7}, selected = 66.67 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x000000ad) active-count = 1; sampling_period(ms) = {20.0}, selected = 20.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+Sensor List:
+0x00000001) acc_mc3419                | memsic          | ver: 1 | type: android.sensor.accelerometer(1) | perm: n/a | flags: 0x00000000
+	continuous | minRate=3.12Hz | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x00000005) light_sip3510             | SI-IN           | ver: 1 | type: android.sensor.light(5) | perm: n/a | flags: 0x00000002
+	on-change | minRate=10.00Hz | maxRate=66.67Hz | no batching | non-wakeUp | 
+0x00000012) Step Detector             | Sprd Group Ltd. | ver: 1 | type: android.sensor.step_detector(18) | perm: android.permission.ACTIVITY_RECOGNITION | flags: 0x00000006
+	special-trigger | maxDelay=0us | minDelay=0us | FIFO (max,reserved) = (100, 0) events | non-wakeUp | 
+0x00000013) Step Counter              | Sprd Group Ltd. | ver: 1 | type: android.sensor.step_counter(19) | perm: android.permission.ACTIVITY_RECOGNITION | flags: 0x00000002
+	on-change | maxDelay=0us | minDelay=0us | FIFO (max,reserved) = (100, 0) events | non-wakeUp | 
+0x0000001b) Device Orientation        | Sprd Group Ltd. | ver: 1 | type: android.sensor.device_orientation(27) | perm: n/a | flags: 0x00000002
+	on-change | maxDelay=0us | minDelay=0us | FIFO (max,reserved) = (100, 0) events | non-wakeUp | 
+0x00000023) acc_mc3419 Uncalibrated   | memsic          | ver: 1 | type: android.sensor.accelerometer_uncalibrated(35) | perm: n/a | flags: 0x00000000
+	continuous | minRate=3.12Hz | maxRate=200.00Hz | no batching | non-wakeUp | 
+0x00000041) light_scene               | vivo            | ver: 1 | type: com.spreadtrum.ambient_light_scene(66544) | perm: n/a | flags: 0x00000002
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000042) AMD                       | vivo            | ver: 1 | type:   com.spreadtrum.amd(33171006) | perm: n/a | flags: 0x00000006
+	special-trigger | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000043) VIVOMOTION_DETECT         | vivo            | ver: 1 | type: android.sensor.vivomotion_detect(66540) | perm: n/a | flags: 0x00000002
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000044) RAISEUP_DETECT            | vivo            | ver: 1 | type: android.sensor.raiseup_detect(66538) | perm: n/a | flags: 0x00000006
+	special-trigger | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000045) PUTDOWN_DETECT            | vivo            | ver: 1 | type: android.sensor.putdown_detect(66539) | perm: n/a | flags: 0x00000006
+	special-trigger | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000046) ANGLE_JUDGE               | vivo            | ver: 1 | type: android.sensor.angle_judge(66542) | perm: n/a | flags: 0x00000002
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000047) WINDOW_ORIENTATION        | vivo            | ver: 1 | type: android.sensor.window_orientation(66537) | perm: n/a | flags: 0x00000002
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000048) LCM_ESDCHECK              | vivo            | ver: 1 | type: android.sensor.lcm_esdcheck(66567) | perm: n/a | flags: 0x00000002
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000049) DROP_DEPTH                | vivo            | ver: 1 | type: android.sensor.drop_depth(66561) | perm: n/a | flags: 0x00000002
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | non-wakeUp | 
+0x00000065) acc_mc3419 (WAKE_UP)      | memsic          | ver: 1 | type: android.sensor.accelerometer(1) | perm: n/a | flags: 0x00000001
+	continuous | minRate=3.12Hz | maxRate=200.00Hz | FIFO (max,reserved) = (200, 0) events | wakeUp | 
+0x00000069) light_sip3510 (WAKE_UP)   | SI-IN           | ver: 1 | type: android.sensor.light(5) | perm: n/a | flags: 0x00000003
+	on-change | minRate=10.00Hz | maxRate=66.67Hz | no batching | wakeUp | 
+0x0000006c) prox_sip3510              | SI-IN           | ver: 1 | type: android.sensor.proximity(8) | perm: n/a | flags: 0x00000003
+	on-change | maxDelay=0us | minDelay=0us | no batching | wakeUp | 
+0x00000075) Significant Motion        | Sprd Group Ltd. | ver: 1 | type: android.sensor.significant_motion(17) | perm: n/a | flags: 0x00000005
+	one-shot | maxDelay=0us | minDelay=-1us | no batching | wakeUp | 
+0x00000076) Step Detector (WAKE_UP)   | Sprd Group Ltd. | ver: 1 | type: android.sensor.step_detector(18) | perm: android.permission.ACTIVITY_RECOGNITION | flags: 0x00000007
+	special-trigger | maxDelay=0us | minDelay=0us | FIFO (max,reserved) = (100, 0) events | wakeUp | 
+0x00000077) Step Counter (WAKE_UP)    | Sprd Group Ltd. | ver: 1 | type: android.sensor.step_counter(19) | perm: android.permission.ACTIVITY_RECOGNITION | flags: 0x00000003
+	on-change | maxDelay=0us | minDelay=0us | FIFO (max,reserved) = (100, 0) events | wakeUp | 
+0x0000007f) Device Orientation (WAKE_UP) | Sprd Group Ltd. | ver: 1 | type: android.sensor.device_orientation(27) | perm: n/a | flags: 0x00000003
+	on-change | maxDelay=0us | minDelay=0us | FIFO (max,reserved) = (100, 0) events | wakeUp | 
+0x00000087) acc_mc3419 Uncalibrated(WAKE_UP) | memsic          | ver: 1 | type: android.sensor.accelerometer_uncalibrated(35) | perm: n/a | flags: 0x00000001
+	continuous | minRate=3.12Hz | maxRate=200.00Hz | FIFO (max,reserved) = (200, 0) events | wakeUp | 
+0x000000a5) light_scene(WAKE UP)      | vivo            | ver: 1 | type: com.spreadtrum.ambient_light_scene(66544) | perm: n/a | flags: 0x00000003
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000a6) AMD(WAKE UP)              | vivo            | ver: 1 | type:   com.spreadtrum.amd(33171006) | perm: n/a | flags: 0x00000007
+	special-trigger | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000a7) VIVOMOTION_DETECT(WAKE UP) | vivo            | ver: 1 | type: android.sensor.vivomotion_detect(66540) | perm: n/a | flags: 0x00000003
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000a8) RAISEUP_DETECT(WAKE UP)   | vivo            | ver: 1 | type: android.sensor.raiseup_detect(66538) | perm: n/a | flags: 0x00000007
+	special-trigger | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000a9) PUTDOWN_DETECT(WAKE UP)   | vivo            | ver: 1 | type: android.sensor.putdown_detect(66539) | perm: n/a | flags: 0x00000007
+	special-trigger | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000aa) ANGLE_JUDGE(WAKE UP)      | vivo            | ver: 1 | type: android.sensor.angle_judge(66542) | perm: n/a | flags: 0x00000003
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000ab) WINDOW_ORIENTATION(WAKE UP) | vivo            | ver: 1 | type: android.sensor.window_orientation(66537) | perm: n/a | flags: 0x00000003
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000ac) LCM_ESDCHECK(WAKE UP)     | vivo            | ver: 1 | type: android.sensor.lcm_esdcheck(66567) | perm: n/a | flags: 0x00000003
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x000000ad) DROP_DEPTH(WAKE UP)       | vivo            | ver: 1 | type: android.sensor.drop_depth(66561) | perm: n/a | flags: 0x00000003
+	on-change | minRate=1.00Hz | minDelay=0us | no batching | wakeUp | 
+0x5f4c5053) Light Policy Sensor       | vivo            | ver: 1 | type:                     (66622) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100000.00Hz | no batching | non-wakeUp | 
+Fusion States:
+9-axis fusion disabled (0 clients), gyro-rate= 200.00Hz, q=< 0, 0, 0, 0 > (0), b=< 0, 0, 0 >
+game fusion(no mag) disabled (0 clients), gyro-rate= 200.00Hz, q=< 0, 0, 0, 0 > (0), b=< 0, 0, 0 >
+geomag fusion (no gyro) disabled (0 clients), gyro-rate= 200.00Hz, q=< 0, 0, 0, 0 > (0), b=< 0, 0, 0 >
+Recent Sensor events:
+WINDOW_ORIENTATION(WAKE UP): last 10 events
+	 1 (ts=68358.865766000, wall=22:04:39.767) 3.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 2 (ts=68359.466352000, wall=22:04:40.384) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 3 (ts=68361.368208000, wall=22:04:42.261) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 4 (ts=68371.518106000, wall=22:04:52.412) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 5 (ts=68528.190949000, wall=22:07:29.087) 3.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 6 (ts=68528.931672000, wall=22:07:29.824) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 7 (ts=68531.374054000, wall=22:07:32.268) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 8 (ts=68534.777386000, wall=22:07:35.672) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 9 (ts=68646.286159000, wall=22:09:27.204) 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	10 (ts=68648.288113000, wall=22:09:29.182) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+prox_sip3510: last 30 events
+	 1 (ts=62932.692562000, wall=20:34:13.566) 0.00, 0.00, 0.00, 
+	 2 (ts=62937.016795000, wall=20:34:17.891) 5.00, 0.00, 0.00, 
+	 3 (ts=63278.269729000, wall=20:39:59.145) 0.00, 0.00, 0.00, 
+	 4 (ts=63278.630080000, wall=20:39:59.502) 5.00, 0.00, 0.00, 
+	 5 (ts=63302.413277000, wall=20:40:23.286) 0.00, 0.00, 0.00, 
+	 6 (ts=63302.653511000, wall=20:40:23.528) 5.00, 0.00, 0.00, 
+	 7 (ts=64006.900586000, wall=20:52:07.774) 0.00, 0.00, 0.00, 
+	 8 (ts=64007.020704000, wall=20:52:07.897) 5.00, 0.00, 0.00, 
+	 9 (ts=64579.499204000, wall=21:01:40.373) 0.00, 0.00, 0.00, 
+	10 (ts=64579.739439000, wall=21:01:40.612) 5.00, 0.00, 0.00, 
+	11 (ts=64705.021663000, wall=21:03:45.898) 0.00, 0.00, 0.00, 
+	12 (ts=64705.141780000, wall=21:03:46.015) 5.00, 0.00, 0.00, 
+	13 (ts=64837.751168000, wall=21:05:58.632) 0.00, 0.00, 0.00, 
+	14 (ts=64838.111519000, wall=21:05:58.984) 5.00, 0.00, 0.00, 
+	15 (ts=66724.071484000, wall=21:37:24.948) 0.00, 0.00, 0.00, 
+	16 (ts=66724.672070000, wall=21:37:25.547) 5.00, 0.00, 0.00, 
+	17 (ts=67114.211641000, wall=21:43:55.086) 0.00, 0.00, 0.00, 
+	18 (ts=67116.253625000, wall=21:43:57.128) 5.00, 0.00, 0.00, 
+	19 (ts=67116.493859000, wall=21:43:57.369) 0.00, 0.00, 0.00, 
+	20 (ts=67117.695031000, wall=21:43:58.570) 5.00, 0.00, 0.00, 
+	21 (ts=67118.655969000, wall=21:43:59.531) 0.00, 0.00, 0.00, 
+	22 (ts=67121.418488000, wall=21:44:02.295) 5.00, 0.00, 0.00, 
+	23 (ts=67121.778839000, wall=21:44:02.654) 0.00, 0.00, 0.00, 
+	24 (ts=67121.898956000, wall=21:44:02.774) 5.00, 0.00, 0.00, 
+	25 (ts=67155.531779000, wall=21:44:36.407) 0.00, 0.00, 0.00, 
+	26 (ts=67237.331588000, wall=21:45:58.206) 5.00, 0.00, 0.00, 
+	27 (ts=67278.291551000, wall=21:46:39.166) 0.00, 0.00, 0.00, 
+	28 (ts=67279.973192000, wall=21:46:40.847) 5.00, 0.00, 0.00, 
+	29 (ts=68539.522014000, wall=22:07:40.396) 0.00, 0.00, 0.00, 
+	30 (ts=68539.762249000, wall=22:07:40.635) 5.00, 0.00, 0.00, 
+light_scene(WAKE UP): last 10 events
+	 1 (ts=66907.149638000, wall=21:40:28.042) 0.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 2 (ts=67130.407252000, wall=21:44:11.301) 0.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 3 (ts=67249.323268000, wall=21:46:10.229) 0.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 4 (ts=67567.253438000, wall=21:51:28.146) 20.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 5 (ts=67585.531291000, wall=21:51:46.426) 2.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 6 (ts=67596.742213000, wall=21:51:57.637) 20.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 7 (ts=68004.680219000, wall=21:58:45.572) 20.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 8 (ts=68360.046919000, wall=22:04:40.943) 20.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 9 (ts=68529.312043000, wall=22:07:30.209) 20.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	10 (ts=68648.848659000, wall=22:09:29.742) 20.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+WINDOW_ORIENTATION: last 10 events
+	 1 (ts=24763.433049000, wall=09:58:04.329) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 2 (ts=24766.015569000, wall=09:58:06.910) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 3 (ts=44166.841002000, wall=15:21:27.735) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 4 (ts=63144.138858000, wall=20:37:45.033) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 5 (ts=63144.439151000, wall=20:37:45.331) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 6 (ts=63146.220889000, wall=20:37:47.113) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 7 (ts=63164.418640000, wall=20:38:05.311) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 8 (ts=63173.547554000, wall=20:38:14.442) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 9 (ts=63179.713581000, wall=20:38:20.608) -1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	10 (ts=63185.319050000, wall=20:38:26.212) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+AMD(WAKE UP): last 10 events
+	 1 (ts=65826.195488000, wall=21:22:27.087) 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 2 (ts=66432.086613000, wall=21:32:33.003) 2.00, 0.00, 0.00, 0.00, 6863429874737360665715208542486528.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 3 (ts=66906.408915000, wall=21:40:27.355) 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 4 (ts=67129.766627000, wall=21:44:10.660) 2.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 5 (ts=67249.022975000, wall=21:46:09.926) 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 6 (ts=67566.132345000, wall=21:51:27.031) 2.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 7 (ts=68004.039594000, wall=21:58:44.933) 2.00, 0.00, 0.00, 0.00, -15069876322304.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 8 (ts=68359.226118000, wall=22:04:40.119) 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 9 (ts=68528.311066000, wall=22:07:29.204) 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	10 (ts=68646.746609000, wall=22:09:27.651) 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+LCM_ESDCHECK: last 10 events
+	 1 (ts=28262.106407000, wall=10:56:22.996) 1.00, 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 2 (ts=28447.225671000, wall=10:59:28.118) 1.00, 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 3 (ts=30145.534918000, wall=11:27:46.425) 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 4 (ts=30338.541690000, wall=11:30:59.432) 1.00, 0.00, 0.00, -nan, 0.00, -nan, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 5 (ts=30339.102237000, wall=11:30:59.992) 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 6 (ts=49541.604666000, wall=16:51:02.496) 1.00, 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 7 (ts=53805.817785000, wall=18:02:06.708) 1.00, 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 8 (ts=62672.899263000, wall=20:29:53.791) 1.00, 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	 9 (ts=62673.359712000, wall=20:29:54.251) 0.00, 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+	10 (ts=65378.799014000, wall=21:14:59.691) 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+Significant Motion: last 5 events
+	 1 (ts=49877.312186000, wall=16:56:38.213) 1.00, 
+	 2 (ts=52670.712131000, wall=17:43:12.389) 1.00, 
+	 3 (ts=62877.979186000, wall=20:33:19.835) 1.00, 
+	 4 (ts=64641.960152000, wall=21:02:43.299) 1.00, 
+	 5 (ts=66500.253110000, wall=21:33:41.652) 1.00, 
+Step Counter: last 50 events
+	 1 (ts=66500.793637000, wall=21:33:42.645) [value masked]
+	 2 (ts=66501.254086000, wall=21:33:42.648) [value masked]
+	 3 (ts=66541.753599000, wall=21:34:22.690) [value masked]
+	 4 (ts=66542.254087000, wall=21:34:23.689) [value masked]
+	 5 (ts=66542.794615000, wall=21:34:23.691) [value masked]
+	 6 (ts=66543.295103000, wall=21:34:24.688) [value masked]
+	 7 (ts=66543.815611000, wall=21:34:25.687) [value masked]
+	 8 (ts=66577.208194000, wall=21:34:58.742) [value masked]
+	 9 (ts=66577.748722000, wall=21:34:58.744) [value masked]
+	10 (ts=66578.249210000, wall=21:34:59.742) [value masked]
+	11 (ts=66579.490424000, wall=21:35:00.745) [value masked]
+	12 (ts=66676.404964000, wall=21:36:37.295) [value masked]
+	13 (ts=66728.075390000, wall=21:37:28.965) [value masked]
+	14 (ts=66831.416217000, wall=21:39:12.306) [value masked]
+	15 (ts=66907.309794000, wall=21:40:28.200) [value masked]
+	16 (ts=66908.210673000, wall=21:40:29.101) [value masked]
+	17 (ts=66909.271708000, wall=21:40:30.162) [value masked]
+	18 (ts=66909.291727000, wall=21:40:30.182) [value masked]
+	19 (ts=66911.273661000, wall=21:40:32.164) [value masked]
+	20 (ts=67001.761936000, wall=21:42:02.652) [value masked]
+	21 (ts=67001.801975000, wall=21:42:02.695) [value masked]
+	22 (ts=67002.622776000, wall=21:42:03.513) [value masked]
+	23 (ts=67004.544651000, wall=21:42:05.435) [value masked]
+	24 (ts=67004.564671000, wall=21:42:05.455) [value masked]
+	25 (ts=67006.326390000, wall=21:42:07.216) [value masked]
+	26 (ts=67016.856649000, wall=21:42:17.747) [value masked]
+	27 (ts=67130.046901000, wall=21:44:10.937) [value masked]
+	28 (ts=67131.748561000, wall=21:44:12.639) [value masked]
+	29 (ts=67138.795436000, wall=21:44:19.686) [value masked]
+	30 (ts=67363.654813000, wall=21:48:04.545) [value masked]
+	31 (ts=67365.296428000, wall=21:48:06.187) [value masked]
+	32 (ts=67377.147984000, wall=21:48:18.039) [value masked]
+	33 (ts=67566.392599000, wall=21:51:27.282) [value masked]
+	34 (ts=67603.188510000, wall=21:52:04.079) [value masked]
+	35 (ts=67603.208530000, wall=21:52:04.098) [value masked]
+	36 (ts=67607.813022000, wall=21:52:08.703) [value masked]
+	37 (ts=67833.393095000, wall=21:55:54.283) [value masked]
+	38 (ts=67845.645059000, wall=21:56:06.535) [value masked]
+	39 (ts=68004.500043000, wall=21:58:45.391) [value masked]
+	40 (ts=68006.141645000, wall=21:58:47.031) [value masked]
+	41 (ts=68007.623090000, wall=21:58:48.513) [value masked]
+	42 (ts=68012.267621000, wall=21:58:53.158) [value masked]
+	43 (ts=68359.446333000, wall=22:04:40.339) [value masked]
+	44 (ts=68367.253950000, wall=22:04:48.144) [value masked]
+	45 (ts=68374.621134000, wall=22:04:55.511) [value masked]
+	46 (ts=68379.185572000, wall=22:05:00.076) [value masked]
+	47 (ts=68528.671418000, wall=22:07:29.561) [value masked]
+	48 (ts=68574.536168000, wall=22:08:15.426) [value masked]
+	49 (ts=68574.556188000, wall=22:08:15.446) [value masked]
+	50 (ts=68578.820348000, wall=22:08:19.711) [value masked]
+light_sip3510: last 50 events
+	 1 (ts=68650.129909000, wall=22:09:31.000) 38.61, 39.00, 0.00, 
+	 2 (ts=68650.290066000, wall=22:09:31.161) 38.99, 39.38, 0.00, 
+	 3 (ts=68650.450222000, wall=22:09:31.321) 39.36, 39.75, 0.00, 
+	 4 (ts=68650.610378000, wall=22:09:31.481) 39.73, 40.12, 0.00, 
+	 5 (ts=68650.770534000, wall=22:09:31.641) 39.36, 39.75, 0.00, 
+	 6 (ts=68650.930691000, wall=22:09:31.801) 39.36, 39.75, 0.00, 
+	 7 (ts=68651.090847000, wall=22:09:31.961) 38.61, 39.00, 0.00, 
+	 8 (ts=68651.251003000, wall=22:09:32.122) 38.24, 38.62, 0.00, 
+	 9 (ts=68651.411159000, wall=22:09:32.282) 38.99, 39.38, 0.00, 
+	10 (ts=68651.571316000, wall=22:09:32.442) 37.87, 38.25, 0.00, 
+	11 (ts=68651.731472000, wall=22:09:32.602) 38.99, 39.38, 0.00, 
+	12 (ts=68651.891628000, wall=22:09:32.762) 39.36, 39.75, 0.00, 
+	13 (ts=68652.051784000, wall=22:09:32.922) 38.61, 39.00, 0.00, 
+	14 (ts=68652.211941000, wall=22:09:33.083) 39.36, 39.75, 0.00, 
+	15 (ts=68652.372097000, wall=22:09:33.243) 38.99, 39.38, 0.00, 
+	16 (ts=68652.532253000, wall=22:09:33.403) 39.36, 39.75, 0.00, 
+	17 (ts=68652.692409000, wall=22:09:33.563) 39.36, 39.75, 0.00, 
+	18 (ts=68652.852566000, wall=22:09:33.723) 39.36, 39.75, 0.00, 
+	19 (ts=68653.012722000, wall=22:09:33.883) 39.36, 39.75, 0.00, 
+	20 (ts=68653.172878000, wall=22:09:34.044) 38.99, 39.38, 0.00, 
+	21 (ts=68653.333034000, wall=22:09:34.204) 39.36, 39.75, 0.00, 
+	22 (ts=68653.493191000, wall=22:09:34.364) 38.99, 39.38, 0.00, 
+	23 (ts=68653.653347000, wall=22:09:34.525) 40.10, 40.50, 0.00, 
+	24 (ts=68653.813503000, wall=22:09:34.684) 39.36, 39.75, 0.00, 
+	25 (ts=68653.973659000, wall=22:09:34.844) 39.36, 39.75, 0.00, 
+	26 (ts=68654.133816000, wall=22:09:35.005) 39.73, 40.12, 0.00, 
+	27 (ts=68654.293972000, wall=22:09:35.165) 39.36, 39.75, 0.00, 
+	28 (ts=68654.454128000, wall=22:09:35.325) 40.10, 40.50, 0.00, 
+	29 (ts=68654.614284000, wall=22:09:35.485) 38.99, 39.38, 0.00, 
+	30 (ts=68654.774441000, wall=22:09:35.645) 38.99, 39.38, 0.00, 
+	31 (ts=68654.934597000, wall=22:09:35.805) 40.47, 40.88, 0.00, 
+	32 (ts=68655.094753000, wall=22:09:35.966) 39.36, 39.75, 0.00, 
+	33 (ts=68655.254901000, wall=22:09:36.126) 39.36, 39.75, 0.00, 
+	34 (ts=68655.415058000, wall=22:09:36.286) 38.99, 39.38, 0.00, 
+	35 (ts=68655.575214000, wall=22:09:36.446) 39.73, 40.12, 0.00, 
+	36 (ts=68655.735370000, wall=22:09:36.606) 40.10, 40.50, 0.00, 
+	37 (ts=68655.895526000, wall=22:09:36.766) 39.36, 39.75, 0.00, 
+	38 (ts=68656.055683000, wall=22:09:36.926) 39.36, 39.75, 0.00, 
+	39 (ts=68656.215839000, wall=22:09:37.087) 39.36, 39.75, 0.00, 
+	40 (ts=68656.375995000, wall=22:09:37.247) 40.47, 40.88, 0.00, 
+	41 (ts=68656.536151000, wall=22:09:37.407) 39.73, 40.12, 0.00, 
+	42 (ts=68656.696308000, wall=22:09:37.567) 40.47, 40.88, 0.00, 
+	43 (ts=68656.856464000, wall=22:09:37.727) 40.47, 40.88, 0.00, 
+	44 (ts=68657.016620000, wall=22:09:37.887) 39.73, 40.12, 0.00, 
+	45 (ts=68657.176776000, wall=22:09:38.047) 40.47, 40.88, 0.00, 
+	46 (ts=68657.336933000, wall=22:09:38.208) 39.36, 39.75, 0.00, 
+	47 (ts=68657.497089000, wall=22:09:38.368) 39.36, 39.75, 0.00, 
+	48 (ts=68657.657245000, wall=22:09:38.529) 40.47, 40.88, 0.00, 
+	49 (ts=68657.817401000, wall=22:09:38.689) 39.36, 39.75, 0.00, 
+	50 (ts=68657.977558000, wall=22:09:38.848) 40.10, 40.50, 0.00, 
+VIVOMOTION_DETECT(WAKE UP): last 1 events
+	 1 (ts=8701.877800000, wall=05:30:22.788) 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 
+acc_mc3419: last 50 events
+	 1 (ts=68650.089870000, wall=22:09:31.000) 1.38, 1.14, 9.63, 
+	 2 (ts=68650.250027000, wall=22:09:31.161) 1.48, 1.14, 9.62, 
+	 3 (ts=68650.410183000, wall=22:09:31.321) 1.30, 1.14, 9.56, 
+	 4 (ts=68650.570339000, wall=22:09:31.481) 1.12, 1.14, 9.63, 
+	 5 (ts=68650.730495000, wall=22:09:31.641) 1.10, 1.12, 9.60, 
+	 6 (ts=68650.890652000, wall=22:09:31.801) 1.04, 1.18, 9.60, 
+	 7 (ts=68651.050808000, wall=22:09:31.961) 0.96, 1.14, 9.73, 
+	 8 (ts=68651.210964000, wall=22:09:32.122) 0.96, 1.04, 9.54, 
+	 9 (ts=68651.371120000, wall=22:09:32.282) 0.87, 1.01, 9.77, 
+	10 (ts=68651.531277000, wall=22:09:32.442) 0.86, 0.97, 9.63, 
+	11 (ts=68651.691433000, wall=22:09:32.602) 0.86, 0.99, 9.63, 
+	12 (ts=68651.851589000, wall=22:09:32.762) 0.79, 1.03, 9.80, 
+	13 (ts=68652.011745000, wall=22:09:32.922) 0.76, 1.02, 9.69, 
+	14 (ts=68652.171902000, wall=22:09:33.083) 0.66, 1.04, 9.76, 
+	15 (ts=68652.332058000, wall=22:09:33.243) 0.64, 1.03, 9.69, 
+	16 (ts=68652.492214000, wall=22:09:33.403) 0.54, 1.04, 9.69, 
+	17 (ts=68652.652370000, wall=22:09:33.563) 0.38, 1.07, 9.74, 
+	18 (ts=68652.812527000, wall=22:09:33.723) 0.36, 1.05, 9.60, 
+	19 (ts=68652.972683000, wall=22:09:33.883) 0.28, 1.12, 9.68, 
+	20 (ts=68653.132839000, wall=22:09:34.044) 0.25, 1.07, 9.69, 
+	21 (ts=68653.292995000, wall=22:09:34.204) 0.22, 1.05, 9.69, 
+	22 (ts=68653.453152000, wall=22:09:34.364) 0.21, 1.06, 9.71, 
+	23 (ts=68653.613308000, wall=22:09:34.524) 0.21, 1.05, 9.69, 
+	24 (ts=68653.773464000, wall=22:09:34.684) 0.19, 1.06, 9.70, 
+	25 (ts=68653.933620000, wall=22:09:34.844) 0.19, 1.06, 9.71, 
+	26 (ts=68654.093777000, wall=22:09:35.005) 0.24, 1.05, 9.70, 
+	27 (ts=68654.253933000, wall=22:09:35.165) 0.23, 1.07, 9.73, 
+	28 (ts=68654.414089000, wall=22:09:35.325) 0.23, 1.06, 9.66, 
+	29 (ts=68654.574245000, wall=22:09:35.485) 0.19, 1.06, 9.71, 
+	30 (ts=68654.734402000, wall=22:09:35.645) 0.15, 1.09, 9.77, 
+	31 (ts=68654.894558000, wall=22:09:35.805) 0.19, 1.06, 9.66, 
+	32 (ts=68655.054714000, wall=22:09:35.966) 0.14, 1.12, 9.74, 
+	33 (ts=68655.214862000, wall=22:09:36.126) 0.05, 1.07, 9.71, 
+	34 (ts=68655.375019000, wall=22:09:36.286) 0.04, 1.06, 9.71, 
+	35 (ts=68655.535175000, wall=22:09:36.439) 0.04, 1.12, 9.71, 
+	36 (ts=68655.695331000, wall=22:09:36.566) 0.16, 1.07, 9.74, 
+	37 (ts=68655.855487000, wall=22:09:36.734) 0.20, 1.05, 9.65, 
+	38 (ts=68656.015644000, wall=22:09:36.886) 0.18, 1.04, 9.70, 
+	39 (ts=68656.175800000, wall=22:09:37.046) 0.22, 0.99, 9.45, 
+	40 (ts=68656.335956000, wall=22:09:37.206) 0.01, 1.14, 9.94, 
+	41 (ts=68656.496112000, wall=22:09:37.366) -0.12, 1.04, 9.72, 
+	42 (ts=68656.656269000, wall=22:09:37.567) -0.15, 1.05, 9.71, 
+	43 (ts=68656.816425000, wall=22:09:37.727) -0.15, 1.05, 9.69, 
+	44 (ts=68656.976581000, wall=22:09:37.887) -0.15, 1.04, 9.69, 
+	45 (ts=68657.136737000, wall=22:09:38.047) -0.16, 1.06, 9.69, 
+	46 (ts=68657.296894000, wall=22:09:38.208) -0.16, 1.06, 9.69, 
+	47 (ts=68657.457050000, wall=22:09:38.368) -0.17, 1.06, 9.71, 
+	48 (ts=68657.617206000, wall=22:09:38.529) -0.20, 1.08, 9.71, 
+	49 (ts=68657.777362000, wall=22:09:38.689) -0.20, 1.05, 9.70, 
+	50 (ts=68657.937519000, wall=22:09:38.848) -0.20, 1.04, 9.72, 
+Active sensors:
+acc_mc3419 (handle=0x00000001, connections=1)
+light_sip3510 (handle=0x00000005, connections=1)
+Step Counter (handle=0x00000013, connections=2)
+LCM_ESDCHECK (handle=0x00000048, connections=1)
+prox_sip3510 (handle=0x0000006c, connections=1)
+Significant Motion (handle=0x00000075, connections=1)
+light_scene(WAKE UP) (handle=0x000000a5, connections=1)
+WINDOW_ORIENTATION(WAKE UP) (handle=0x000000ab, connections=1)
+DROP_DEPTH(WAKE UP) (handle=0x000000ad, connections=1)
+Socket Buffer size = 984 events
+WakeLock Status: not held 
+Mode : NORMAL
+Sensor Privacy: disabled
+10 active connections
+Connection Number: 0 
+	Operating Mode: NORMAL
+	 idhc | WakeLockRefCount 0 | uid 10194 | cache size 0 | max cache size 0
+	 Significant Motion 0x00000075 | status: active | pending flush events 0 
+Connection Number: 1 
+	Operating Mode: NORMAL
+	 com.android.server.power.FaceDownDetector | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 acc_mc3419 0x00000001 | status: active | pending flush events 0 
+Connection Number: 2 
+	Operating Mode: NORMAL
+	 com.google.android.gms.fitness.sensors.local.LocalSensorAdapter$ConvertingListenerKitKat | WakeLockRefCount 0 | uid 10194 | cache size 0 | max cache size 0
+	 Step Counter 0x00000013 | status: active | pending flush events 0 
+Connection Number: 3 
+	Operating Mode: NORMAL
+	 com.android.server.healthconnect.device.tracker.StepSensorEventListener | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 Step Counter 0x00000013 | status: active | pending flush events 0 
+Connection Number: 4 
+	Operating Mode: NORMAL
+	 com.android.server.display.common.utils.LcmSensorManager | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 light_scene(WAKE UP) 0x000000a5 | status: active | pending flush events 0 
+Connection Number: 5 
+	Operating Mode: NORMAL
+	 com.vivo.sensor.brightness.AutomaticBrightnessController | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 light_sip3510 0x00000005 | status: active | pending flush events 0 
+Connection Number: 6 
+	Operating Mode: NORMAL
+	 com.android.server.display.common.utils.LcmSensorManager | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 LCM_ESDCHECK 0x00000048 | status: active | pending flush events 0 
+Connection Number: 7 
+	Operating Mode: NORMAL
+	 com.android.server.wm.WindowOrientationListener | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 WINDOW_ORIENTATION(WAKE UP) 0x000000ab | status: active | pending flush events 0 
+Connection Number: 8 
+	Operating Mode: NORMAL
+	 com.vivo.sensor.SDC.common.RegisterSensor | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 DROP_DEPTH(WAKE UP) 0x000000ad | status: active | pending flush events 0 
+Connection Number: 9 
+	Operating Mode: NORMAL
+	 com.android.server.policy.VivoWMPHook | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 0
+	 prox_sip3510 0x0000006c | status: active | pending flush events 0 
+0 direct connections
+Previous Registrations:
+22:09:37 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+22:09:36 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+22:09:29 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+22:09:29 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+22:09:29 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+22:09:28 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+22:09:28 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+22:09:28 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+22:09:27 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+22:09:27 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+22:09:27 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+22:09:27 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+22:09:27 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+22:09:27 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+22:09:27 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+22:09:27 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+22:09:27 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+22:09:27 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+22:09:27 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+22:09:27 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+22:09:27 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+22:08:44 + 0x00000001 pid=29376 uid=10254 package=p.a1i samplingPeriod=200000us batchingPeriod=0us
+22:08:42 + 0x00000001 pid=29376 uid=10254 package=android.view.OrientationEventListener samplingPeriod=200000us batchingPeriod=0us
+22:08:15 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+22:08:15 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+22:08:15 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+22:08:14 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+22:08:14 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+22:08:14 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+22:08:14 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+22:08:14 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+22:08:14 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+22:07:58 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+22:07:58 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+22:07:30 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+22:07:30 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+22:07:30 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+22:07:30 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+22:07:30 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+22:07:29 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+22:07:29 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+22:07:29 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+22:07:29 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+22:07:29 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+22:07:29 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+22:07:29 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+22:07:29 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+22:07:29 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+22:07:28 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+22:07:28 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+22:07:28 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+22:07:28 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+22:07:28 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+22:05:00 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+22:05:00 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+22:05:00 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+22:05:00 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+22:04:55 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+22:04:55 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+22:04:55 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+22:04:54 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+22:04:54 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+22:04:54 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+22:04:54 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+22:04:54 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+22:04:54 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+22:04:48 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+22:04:48 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+22:04:42 - 0x00000001 pid=26566 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+22:04:42 + 0x00000001 pid=26566 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+22:04:42 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+22:04:41 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+22:04:41 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+22:04:40 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+22:04:40 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+22:04:40 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+22:04:40 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+22:04:40 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+22:04:40 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+22:04:40 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+22:04:39 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+22:04:39 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+22:04:39 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+22:04:39 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+22:04:39 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+22:04:39 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+22:04:39 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+22:04:39 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+22:03:15 + 0x00000001 pid=25196 uid=10254 package=p.a1i samplingPeriod=200000us batchingPeriod=0us
+22:03:14 + 0x00000001 pid=25196 uid=10254 package=android.view.OrientationEventListener samplingPeriod=200000us batchingPeriod=0us
+22:02:05 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+22:02:05 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:59:45 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:59:45 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:58:48 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:58:48 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:58:47 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:58:47 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:58:47 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:58:47 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:58:47 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:58:47 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:58:47 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:58:47 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:58:47 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:58:47 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:58:47 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:58:47 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:58:45 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:58:45 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:58:45 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:58:45 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:58:45 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:58:44 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:58:44 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:58:44 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:58:44 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:58:44 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:58:44 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:58:44 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:58:44 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:58:44 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:58:44 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:58:06 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:58:05 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:55:56 - 0x00000001 pid=21854 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:55:55 + 0x00000001 pid=21854 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:55:35 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:55:35 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:53:36 - 0x00000001 pid=21053 uid=10283 package=com.facebook.ads.redexgen.X.8N
+21:53:35 + 0x00000001 pid=21053 uid=10283 package=com.facebook.ads.redexgen.X.8N samplingPeriod=200000us batchingPeriod=0us
+21:52:04 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:52:04 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:52:04 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:52:03 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:52:03 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:52:03 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:52:03 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:52:03 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:52:03 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:52:00 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:51:59 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:51:31 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:51:30 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:51:28 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:51:28 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:51:28 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:51:28 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:51:27 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:51:27 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:51:27 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:51:27 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:51:26 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:51:26 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:51:26 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:51:26 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:51:26 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:51:26 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:51:26 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:51:26 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:51:26 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:51:26 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:49:39 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:49:39 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:48:37 + 0x00000075 pid=24162 uid=10194 package=idhc samplingPeriod=0us batchingPeriod=0us
+21:48:37 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:48:34 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:48:34 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:48:30 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:48:30 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:48:26 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:48:06 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:48:06 - 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:48:04 + 0x00000013 pid=18412 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:48:04 - 0x00000001 pid=18362 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:48:04 + 0x00000001 pid=18362 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:46:47 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:46:47 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:46:25 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:46:25 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:46:21 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:46:20 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:46:20 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:46:20 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:46:20 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:46:20 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:46:20 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:46:20 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:46:20 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:46:20 - 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe
+21:46:10 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:46:09 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:46:09 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:46:09 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:46:09 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:46:09 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:46:09 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:46:09 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:46:09 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:46:09 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:46:09 + 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:46:09 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:46:08 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:46:08 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:46:08 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:44:38 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:44:38 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:44:37 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:44:37 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:44:37 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:44:37 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:44:36 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:44:36 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:44:36 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:44:14 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:44:13 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:44:11 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:44:11 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:44:11 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:44:11 - 0x00000075 pid= 1607 uid= 1000 package=com.android.server.DeviceIdleController
+21:44:11 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:44:11 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:44:11 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:44:10 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:44:10 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:44:10 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:44:10 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:44:10 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:44:10 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:44:10 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:44:10 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:44:10 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:44:10 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:44:10 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:44:10 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:44:10 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:44:03 + 0x00000075 pid= 1607 uid= 1000 package=com.android.server.DeviceIdleController samplingPeriod=0us batchingPeriod=0us
+21:43:31 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:43:27 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:43:27 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:43:24 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:42:50 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:42:50 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:42:05 + 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:42:05 - 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:42:03 + 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:42:03 - 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:42:02 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:42:02 + 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:42:02 - 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:42:01 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:42:01 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:42:01 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:42:01 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:42:01 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:42:01 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:42:00 - 0x00000001 pid=14084 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:42:00 + 0x00000001 pid=14084 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:41:32 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:41:31 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:41:04 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:41:04 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:40:32 + 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:40:32 - 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:40:30 + 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:40:30 - 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:40:29 + 0x00000013 pid=13389 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:40:28 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:40:28 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:40:28 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:40:28 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:40:28 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:40:27 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:40:27 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:40:27 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:40:27 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:40:27 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:40:27 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:40:27 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:40:27 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:40:27 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:40:27 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:40:27 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:40:27 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:40:27 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:40:27 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:39:07 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:39:07 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:39:07 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:39:07 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:39:06 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:39:06 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:39:06 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:38:28 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:38:25 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:38:25 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:38:21 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:38:12 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:38:11 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:37:45 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:37:44 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:37:41 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:37:41 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:37:19 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:37:18 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:36:59 - 0x00000001 pid=12470 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:36:59 + 0x00000001 pid=12470 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:36:54 - 0x00000005 pid=10161 uid=10309 package=X.02kZ
+21:36:48 - 0x00000001 pid=10161 uid=10309 package=X.07ix
+21:36:48 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:36:47 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:36:38 + 0x00000005 pid=10161 uid=10309 package=X.02kZ samplingPeriod=100000us batchingPeriod=10000000us
+21:36:35 + 0x00000001 pid=10161 uid=10309 package=X.07ix samplingPeriod=66667us batchingPeriod=0us
+21:36:35 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:36:34 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:36:26 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:36:25 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:36:01 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:36:00 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:35:56 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:35:56 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:35:51 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:35:50 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:33:52 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:33:48 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:33:48 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:33:45 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:33:45 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter
+21:33:41 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.collectionlib.SensorScanner$SensorEventListenerAdapter samplingPeriod=20000us batchingPeriod=0us
+21:32:50 + 0x00000013 pid= 9839 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:32:50 - 0x00000013 pid= 9839 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:32:48 + 0x00000013 pid= 9839 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:32:47 - 0x00000001 pid= 9728 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:32:47 + 0x00000001 pid= 9728 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:32:46 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:32:45 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:32:43 - 0x00000001 pid=24162 uid=10194 package=com.google.android.location.quake.SeismicMonitor
+21:32:40 + 0x00000013 pid= 7850 uid=10402 package=com.example.step_counting.MainActivity$configureFlutterEngine$2 samplingPeriod=100000us batchingPeriod=0us
+21:32:34 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:32:34 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:32:34 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:32:34 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:32:33 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:32:33 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:32:33 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:32:33 + 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:32:33 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:32:33 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:32:32 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:32:32 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:32:32 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:32:32 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:32:32 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:32:32 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:32:32 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:32:32 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:32:32 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:30:55 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:30:55 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:30:55 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:30:55 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:30:53 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:30:53 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:26:29 + 0x00000001 pid=24162 uid=10194 package=com.google.android.location.quake.SeismicMonitor samplingPeriod=20000us batchingPeriod=0us
+21:25:54 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:25:54 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:24:58 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:24:58 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:22:59 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:22:59 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:22:58 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:22:58 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:22:58 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:22:58 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:22:58 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:22:58 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:22:58 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:22:27 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:22:27 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:22:27 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:22:27 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:22:27 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:22:27 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:22:27 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:22:26 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:22:26 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:22:26 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:22:26 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:22:26 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:22:26 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:22:26 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:22:26 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:22:26 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:22:26 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:22:26 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:22:26 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:22:09 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:22:09 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:22:07 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:22:07 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:22:07 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:22:06 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:22:06 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:22:06 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:22:06 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:22:06 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:22:06 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:22:06 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:22:05 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:21:34 - 0x00000001 pid= 3816 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:21:33 + 0x00000001 pid= 3816 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:21:01 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:21:00 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:20:57 + 0x00000013 pid= 1518 uid=10402 package=com.example.step_counting.MainActivity$configureFlutterEngine$2 samplingPeriod=100000us batchingPeriod=0us
+21:20:53 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:20:53 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:20:53 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:20:53 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:20:38 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:20:37 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:20:28 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:20:27 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:20:22 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:20:21 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:20:17 - 0x00000001 pid=  318 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:20:17 + 0x00000001 pid=  318 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:19:37 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:19:37 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:19:37 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:19:37 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:19:36 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:19:36 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:19:36 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:19:35 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:19:33 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:19:32 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:19:32 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:19:32 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:19:32 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:19:32 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:19:31 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:19:31 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:19:31 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:19:31 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:19:31 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:19:31 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:19:31 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:19:30 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:19:30 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:19:29 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:19:29 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:19:29 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:19:29 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:19:29 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:19:29 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:19:28 + 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService samplingPeriod=200000us batchingPeriod=0us
+21:19:28 - 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController
+21:19:28 + 0x0000006c pid= 2328 uid= 1000 package=b1.f samplingPeriod=200000us batchingPeriod=0us
+21:19:26 - 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp
+21:19:26 + 0x00000001 pid= 2220 uid=10288 package=com.facebook.ads.redexgen.X.lp samplingPeriod=200000us batchingPeriod=0us
+21:19:24 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:19:22 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:19:21 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:19:21 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:19:19 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:19:19 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:19:05 - 0x00000001 pid=30285 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:19:05 + 0x00000001 pid=30285 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:18:40 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:18:40 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:18:38 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:18:38 - 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:18:36 + 0x00000013 pid=28911 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:18:35 - 0x00000001 pid=28670 uid=10293 package=com.facebook.ads.redexgen.X.Tn
+21:18:33 + 0x00000001 pid=28670 uid=10293 package=com.facebook.ads.redexgen.X.Tn samplingPeriod=200000us batchingPeriod=0us
+21:18:23 - 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2
+21:18:23 - 0x00000001 pid= 2765 uid= 1000 package=p.b
+21:18:23 - 0x0000006c pid= 2765 uid= 1000 package=p.b
+21:18:23 - 0x00000005 pid= 1607 uid= 1000 package=com.android.server.biometrics.log.ALSProbe
+21:18:21 - 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor
+21:18:21 - 0x000000a6 pid= 2765 uid= 1000 package=d1.b
+21:18:20 - 0x0000006c pid= 1607 uid= 1000 package=com.vivo.services.capacitykey.CapacityKeyService
+21:18:20 + 0x000000a6 pid= 2765 uid= 1000 package=d1.b samplingPeriod=200000us batchingPeriod=0us
+21:18:20 - 0x0000006c pid= 2328 uid= 1000 package=b1.f
+21:18:20 + 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector samplingPeriod=200000us batchingPeriod=2000000us
+21:18:20 + 0x00000001 pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:18:20 + 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=66667us batchingPeriod=0us
+21:18:20 + 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager samplingPeriod=1000000us batchingPeriod=0us
+21:18:20 + 0x0000006c pid= 2765 uid= 1000 package=p.b samplingPeriod=200000us batchingPeriod=0us
+21:18:20 + 0x00000005 pid=    0 uid=10091 package=com.android.server.biometrics.log.ALSProbe samplingPeriod=100000us batchingPeriod=0us
+21:18:20 + 0x0000006c pid= 2265 uid=10091 package=com.android.keyguard.vivo.VivoFaceUnlockHelper$2 samplingPeriod=20000us batchingPeriod=0us
+21:18:20 + 0x00000005 pid= 1607 uid= 1000 package=com.vivo.sensor.brightness.AutomaticBrightnessController samplingPeriod=80000us batchingPeriod=0us
+21:18:20 + 0x00000001 pid= 1607 uid= 1000 package=com.vivo.sensor.SDC.common.RegisterSensor samplingPeriod=200000us batchingPeriod=0us
+21:18:20 + 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener samplingPeriod=66667us batchingPeriod=0us
+21:18:15 - 0x000000ab pid= 1607 uid= 1000 package=com.android.server.wm.WindowOrientationListener
+21:18:15 + 0x00000013 pid=22323 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService samplingPeriod=0us batchingPeriod=0us
+21:18:15 - 0x00000013 pid=22323 uid=10293 package=stepcounter.pedometer.stepstracker.service.CounterStepService
+21:18:14 - 0x00000001 pid= 1607 uid= 1000 package=com.android.server.power.FaceDownDetector
+21:18:14 - 0x00000048 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager
+21:18:14 - 0x000000a5 pid= 1607 uid= 1000 package=com.android.server.display.common.utils.LcmSensorManager

@@ -30,13 +30,24 @@ class NotificationService {
   Future<bool> requestPermission() async {
     await initialize();
     final status = await Permission.notification.request();
-    return status.isGranted;
+    if (!status.isGranted) return false;
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final exactAllowed = await android?.canScheduleExactNotifications();
+    if (exactAllowed == false) {
+      await android?.requestExactAlarmsPermission();
+    }
+    final exactAllowedNow = await android?.canScheduleExactNotifications();
+    return exactAllowedNow ?? true;
   }
 
   Future<bool> apply(SettingsSnapshot settings) async {
     await initialize();
     final permitted = await Permission.notification.isGranted;
-    if (!permitted) {
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final exactAllowed = await android?.canScheduleExactNotifications();
+    if (!permitted || exactAllowed == false) {
       await cancelAll();
       return false;
     }
@@ -153,7 +164,7 @@ class NotificationService {
           priority: Priority.defaultPriority,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       title: title,
       body: body,
       matchDateTimeComponents: weekday == null
