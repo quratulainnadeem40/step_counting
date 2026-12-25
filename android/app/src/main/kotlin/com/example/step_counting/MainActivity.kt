@@ -1,10 +1,12 @@
 package com.example.step_counting
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -12,8 +14,21 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private var sensorManager: SensorManager? = null
-    private var sensorListener: SensorEventListener? = null
-    private var activeSensor: Sensor? = null
+    private var stepEventSink: EventChannel.EventSink? = null
+    private var stepReceiverRegistered = false
+
+    private val stepReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != StepTrackingForegroundService.ACTION_STEP_EVENT) return
+            val payload = mapOf(
+                "value" to (intent.getLongExtra(StepTrackingForegroundService.EXTRA_VALUE, 0)),
+                "source" to (intent.getStringExtra(StepTrackingForegroundService.EXTRA_SOURCE) ?: "none"),
+                "timestamp" to (intent.getLongExtra(StepTrackingForegroundService.EXTRA_TIMESTAMP, 0)),
+                "reset" to (intent.getBooleanExtra(StepTrackingForegroundService.EXTRA_RESET, false))
+            )
+            stepEventSink?.success(payload)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -31,6 +46,15 @@ class MainActivity : FlutterFragmentActivity() {
                         sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null ||
                             sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
                     )
+                "startStepTracking" -> {
+                    startStepService()
+                    result.success(true)
+                }
+                "stopStepTracking" -> {
+                    stopService(Intent(this, StepTrackingForegroundService::class.java))
+                    result.success(true)
+                }
+                "sensorDiagnostics" -> result.success(sensorDiagnostics())
                 else -> result.notImplemented()
             }
         }
@@ -40,42 +64,70 @@ class MainActivity : FlutterFragmentActivity() {
             "step_counting/sensor_events"
         ).setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-                if (events == null) return
-                val counter = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-                val detector = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
-                activeSensor = counter ?: detector
-                if (activeSensor == null) {
-                    events.error("sensor_unavailable", "No Android step sensor is available", null)
-                    return
-                }
-
-                var detectorCount = 0
-                sensorListener = object : SensorEventListener {
-                    override fun onSensorChanged(event: SensorEvent?) {
-                        val value = event?.values?.firstOrNull() ?: return
-                        if (activeSensor?.type == Sensor.TYPE_STEP_COUNTER) {
-                            events.success(value.toLong())
-                        } else {
-                            detectorCount++
-                            events.success(detectorCount.toLong())
-                        }
-                    }
-
-                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-                }
-                if (counter == null) events.success(0L)
-                sensorManager?.registerListener(
-                    sensorListener,
-                    activeSensor,
-                    100_000
-                )
+                stepEventSink = events
+                registerStepReceiver()
+                startStepService()
             }
 
             override fun onCancel(arguments: Any?) {
-                sensorManager?.unregisterListener(sensorListener)
-                sensorListener = null
-                activeSensor = null
+                stepEventSink = null
+                unregisterStepReceiver()
             }
         })
     }
+
+    private fun startStepService() {
+        val intent = Intent(this, StepTrackingForegroundService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
+    }
+
+    private fun registerStepReceiver() {
+        if (stepReceiverRegistered) return
+        val filter = IntentFilter(StepTrackingForegroundService.ACTION_STEP_EVENT)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(stepReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(stepReceiver, filter)
+        }
+        stepReceiverRegistered = true
+    }
+
+    private fun unregisterStepReceiver() {
+        if (!stepReceiverRegistered) return
+        unregisterReceiver(stepReceiver)
+        stepReceiverRegistered = false
+    }
+
+    private fun sensorDiagnostics(): Map<String, Any?> {
+        val manager = sensorManager ?: return emptyMap()
+        val counter = manager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        val detector = manager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        val accelerometer = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        return mapOf(
+            "manufacturer" to android.os.Build.MANUFACTURER,
+            "model" to android.os.Build.MODEL,
+            "androidVersion" to android.os.Build.VERSION.RELEASE,
+            "apiLevel" to android.os.Build.VERSION.SDK_INT,
+            "counter" to sensorDetails(counter),
+            "detector" to sensorDetails(detector),
+            "accelerometer" to sensorDetails(accelerometer)
+        )
+    }
+
+    private fun sensorDetails(sensor: Sensor?): Map<String, Any?>? =
+        sensor?.let {
+            mapOf(
+                "name" to it.name,
+                "vendor" to it.vendor,
+                "version" to it.version,
+                "reportingMode" to it.reportingMode,
+                "maximumRange" to it.maximumRange,
+                "minDelayUs" to it.minDelay,
+                "isWakeUpSensor" to it.isWakeUpSensor
+            )
+        }
 }

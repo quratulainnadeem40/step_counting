@@ -365,6 +365,12 @@ class StepTrackingService {
 
   static Stream<int> _androidStepCountStream() {
     const channel = EventChannel('step_counting/sensor_events');
-    return channel.receiveBroadcastStream().map((event) => (event as num).toInt());
+    return channel.receiveBroadcastStream().map((event) {
+      if (event is Map) {
+        final value = event['value'];
+        if (value is num) return value.toInt();
+      }
+      return (event as num).toInt();
+    });
   }
 }
