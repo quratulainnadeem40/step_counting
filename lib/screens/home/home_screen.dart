@@ -60,7 +60,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _preferences = PreferencesService();
-  final _tracking = StepTrackingService();
+  final _tracking = StepTrackingService.instance;
   final _activityRepository = ActivityRepository();
   final _sessionRepository = SessionRepository();
   final _analytics = ActivityAnalytics();
@@ -287,7 +287,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_trackingSubscription?.cancel());
-    unawaited(_tracking.dispose());
     _sessionTimer?.cancel();
     super.dispose();
   }

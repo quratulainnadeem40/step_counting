@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/models/activity_record.dart';
@@ -33,6 +32,8 @@ class StepTrackingState {
 }
 
 class StepTrackingService {
+  static final StepTrackingService instance = StepTrackingService();
+
   StepTrackingService({
     Future<PermissionStatus> Function()? permissionStatus,
     Future<PermissionStatus> Function()? requestPermission,
@@ -45,10 +46,8 @@ class StepTrackingService {
        _requestPermission =
            requestPermission ??
            (() => Permission.activityRecognition.request()),
-       _hasStepCounter = hasStepCounter ?? StepTrackingService.hasStepCounter,
-       _stepCountStream =
-           stepCountStream ??
-           (() => Pedometer.stepCountStream.map((event) => event.steps)),
+       _hasStepCounter = hasStepCounter ?? StepTrackingService.hasStepSensor,
+       _stepCountStream = stepCountStream ?? _androidStepCountStream,
        _sensorTimeoutDuration = sensorTimeout;
 
   final _controller = StreamController<StepTrackingState>.broadcast();
@@ -76,12 +75,9 @@ class StepTrackingService {
   Stream<StepTrackingState> get stream => _controller.stream;
 
   Future<void> start() async {
-    if (_disposed || _startInProgress) return;
+    if (_disposed || _startInProgress || _subscription != null) return;
     _startInProgress = true;
-    _sensorTimeout?.cancel();
     _retryTimer?.cancel();
-    await _subscription?.cancel();
-    _subscription = null;
     await _eventQueue;
     _hasReceivedSensorEvent = false;
     _controller.add(
@@ -151,6 +147,8 @@ class StepTrackingService {
 
       await _subscription?.cancel();
       _sensorTimeout = Timer(_sensorTimeoutDuration, () {
+        unawaited(_subscription?.cancel());
+        _subscription = null;
         _emitSensorUnavailable(
           'No step sensor event was received. Check sensor access and retry.',
         );
@@ -215,11 +213,11 @@ class StepTrackingService {
   void _onStepCount(int event) {
     // Stream callbacks are serialized so rapid sensor events cannot race
     // persistence or overwrite a newer cumulative reading with an older one.
-    _eventQueue = _eventQueue.then((_) => _processStepCount(event)).catchError(
-      (Object error) {
-        _emitTrackingError('Step data could not be processed: $error');
-      },
-    );
+    _eventQueue = _eventQueue.then((_) => _processStepCount(event)).catchError((
+      Object error,
+    ) {
+      _emitTrackingError('Step data could not be processed: $error');
+    });
   }
 
   Future<void> _processStepCount(int event) async {
@@ -243,7 +241,7 @@ class StepTrackingService {
           _baseline = event;
           _todaySteps = 0;
         }
-      } else if (previousRaw < 0 || _baseline < 0) {
+      } else if (previousRaw < 0) {
         _baseline = event - _todaySteps;
         _todaySteps = (event - _baseline).clamp(0, 999999999);
         delta = _todaySteps;
@@ -315,10 +313,14 @@ class StepTrackingService {
   }
 
   void _onError(Object error) {
+    unawaited(_subscription?.cancel());
+    _subscription = null;
     _emitTrackingError('Android step sensor stream failed: $error');
   }
 
   void _onDone() {
+    unawaited(_subscription?.cancel());
+    _subscription = null;
     _emitTrackingError('The Android step sensor stream ended unexpectedly.');
   }
 
@@ -353,5 +355,16 @@ class StepTrackingService {
     const channel = MethodChannel('step_counting/sensors');
     final available = await channel.invokeMethod<bool>('hasStepCounter');
     return available ?? false;
+  }
+
+  static Future<bool> hasStepSensor() async {
+    const channel = MethodChannel('step_counting/sensors');
+    final available = await channel.invokeMethod<bool>('hasStepSensor');
+    return available ?? false;
+  }
+
+  static Stream<int> _androidStepCountStream() {
+    const channel = EventChannel('step_counting/sensor_events');
+    return channel.receiveBroadcastStream().map((event) => (event as num).toInt());
   }
 }

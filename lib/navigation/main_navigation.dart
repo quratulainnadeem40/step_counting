@@ -7,6 +7,7 @@ import 'package:step_counting/screens/reports/reports_screen.dart';
 import 'package:step_counting/screens/settings/settings_screen.dart';
 import 'package:step_counting/navigation/tutorial_overlay.dart';
 import 'package:step_counting/services/settings_store.dart';
+import 'package:step_counting/services/step_tracking_service.dart';
 import 'package:step_counting/theme/app_colors.dart';
 import 'package:step_counting/widgets/step_track_logo.dart';
 
@@ -53,6 +54,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   void initState() {
     super.initState();
+    unawaited(StepTrackingService.instance.start());
     _store.notifier.addListener(_onSettingsChanged);
     _checkTutorial();
   }
