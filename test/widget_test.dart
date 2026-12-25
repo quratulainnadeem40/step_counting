@@ -77,10 +77,30 @@ void main() {
     expect(find.text('StepTrack'), findsOneWidget);
     expect(find.text('Every Step Counts'), findsOneWidget);
 
+    await tester.enterText(find.byKey(const Key('full_name')), 'Ada Lovelace');
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tell Us About Yourself'), findsOneWidget);
+  });
+
+  testWidgets('welcome rejects a single-character name', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await SettingsStore.instance.reload();
+    await tester.pumpWidget(const StepTrackApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('full_name')), 'A');
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Please enter your full name, not a single character.'),
+      findsOneWidget,
+    );
+    expect(find.text('Tell Us About Yourself'), findsNothing);
   });
 
   testWidgets('welcome name field accepts a first and last name', (

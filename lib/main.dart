@@ -514,7 +514,7 @@ class OnboardingHeader extends StatelessWidget {
   }
 }
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({
     super.key,
     required this.onStart,
@@ -522,6 +522,30 @@ class WelcomeScreen extends StatelessWidget {
   });
   final VoidCallback onStart;
   final ValueChanged<String> onNameChanged;
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  String _name = '';
+  String? _error;
+
+  void _submit() {
+    final name = _name.trim();
+    if (name.isEmpty) {
+      setState(() => _error = 'Please enter your full name.');
+      return;
+    }
+    if (name.length < 2) {
+      setState(() => _error = 'Please enter your full name, not a single character.');
+      return;
+    }
+    setState(() => _error = null);
+    widget.onNameChanged(name);
+    widget.onStart();
+  }
+
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
@@ -554,12 +578,22 @@ class WelcomeScreen extends StatelessWidget {
           const SizedBox(height: 22),
           TextField(
             key: const Key('full_name'),
-            onChanged: onNameChanged,
+            onChanged: (value) {
+              _name = value;
+              widget.onNameChanged(value);
+              if (_error != null) {
+                setState(() => _error = null);
+              }
+            },
+            onSubmitted: (_) => _submit(),
             keyboardType: TextInputType.name,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              hintText: 'Your full name',
+              hintText: AppStrings.translate(context, 'Your full name'),
+              errorText: _error == null
+                  ? null
+                  : AppStrings.translate(context, _error!),
               prefixIcon: Icon(
                 Icons.person_outline_rounded,
                 color: AppColors.primaryOf(context),
@@ -593,7 +627,7 @@ class WelcomeScreen extends StatelessWidget {
           const Spacer(),
           ElevatedButton(
             key: const Key('get_started'),
-            onPressed: onStart,
+            onPressed: _submit,
             child: LocalizedText('Get Started'),
           ),
         ],
