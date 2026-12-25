@@ -127,7 +127,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             val success = sensorManager.registerListener(
                 this,
                 activeSensor,
-                SensorManager.SENSOR_DELAY_NORMAL
+                SensorManager.SENSOR_DELAY_FASTEST
             )
             listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
@@ -149,7 +149,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             val success = sensorManager.registerListener(
                 this,
                 activeSensor,
-                SensorManager.SENSOR_DELAY_NORMAL
+                SensorManager.SENSOR_DELAY_FASTEST
             )
             listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")

@@ -171,7 +171,7 @@ void main() {
     sensorController.add(100);
     sensorController.add(101);
     sensorController.add(104);
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
 
     expect(
       states
@@ -219,7 +219,7 @@ void main() {
       sensorController.add(5); // Counter restarted after a reboot.
       await Future<void>.delayed(const Duration(milliseconds: 5));
       sensorController.add(8);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
 
       expect(
         states
@@ -261,7 +261,7 @@ void main() {
     sensorController.add(251);
     sensorController.add(251); // Same cumulative value is not a new step.
     sensorController.add(252);
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
 
     final connected = states
         .where((state) => state.status == StepTrackingStatus.connected)
@@ -297,7 +297,7 @@ void main() {
 
     await service.start();
     sensorController.add(901);
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
 
     final connected = states
         .where((state) => state.status == StepTrackingStatus.connected)

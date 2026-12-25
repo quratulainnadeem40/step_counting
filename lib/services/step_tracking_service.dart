@@ -60,6 +60,7 @@ class StepTrackingService {
   StreamSubscription<int>? _subscription;
   Timer? _sensorTimeout;
   Timer? _retryTimer;
+  Timer? _persistenceTimer;
   SharedPreferences? _prefs;
   final _activityRepository = ActivityRepository();
   int _storedRaw = -1;
@@ -271,8 +272,7 @@ class StepTrackingService {
       // reading after each subscription so the UI can leave initializing.
       if (delta == 0 && !isFirstEvent) return;
 
-      await _saveStoredData();
-      await _saveActivityRecord();
+      _schedulePersistence();
       _controller.add(
         StepTrackingState(
           steps: _todaySteps,
@@ -318,6 +318,14 @@ class StepTrackingService {
     );
   }
 
+  void _schedulePersistence() {
+    _persistenceTimer?.cancel();
+    _persistenceTimer = Timer(const Duration(milliseconds: 250), () {
+      unawaited(_saveStoredData());
+      unawaited(_saveActivityRecord());
+    });
+  }
+
   void _onError(Object error) {
     unawaited(_subscription?.cancel());
     _subscription = null;
@@ -353,6 +361,7 @@ class StepTrackingService {
     _disposed = true;
     _sensorTimeout?.cancel();
     _retryTimer?.cancel();
+    _persistenceTimer?.cancel();
     await _subscription?.cancel();
     await _controller.close();
   }
