@@ -493,15 +493,20 @@ void main() {
     );
     await tester.pump();
 
-    expect(
+    final femaleImage = tester.widget<Image>(
       find.byWidgetPredicate(
         (widget) =>
-            widget is CustomPaint &&
-            widget.painter.toString().contains('_FemaleWalkingPainter'),
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/walking_person_female.png',
       ),
-      findsOneWidget,
     );
-    expect(find.byType(Image), findsNothing);
+    expect(femaleImage.fit, BoxFit.contain);
+    expect(femaleImage.alignment, Alignment.center);
+    expect(femaleImage.filterQuality, FilterQuality.high);
+    expect(femaleImage.width, isNull);
+    expect(femaleImage.height, isNull);
     expect(tester.takeException(), isNull);
   });
 }

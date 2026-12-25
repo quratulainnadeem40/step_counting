@@ -949,34 +949,29 @@ class _StepCounterCard extends StatelessWidget {
                       height: 178,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(28),
-                        child: gender == 'Female'
-                            ? CustomPaint(
-                                size: const Size(230, 178),
-                                painter: _FemaleWalkingPainter(
-                                  accentColor: cardAccent,
+                        child: Transform.scale(
+                          scale: 0.85,
+                          child: Image.asset(
+                            gender == 'Female'
+                                ? 'assets/images/walking_person_female.png'
+                                : 'assets/images/walking_person.png',
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            filterQuality: FilterQuality.high,
+                            errorBuilder: (context, error, stackTrace) {
+                              return ColoredBox(
+                                color: AppColors.secondaryOf(context),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.directions_walk_rounded,
+                                    color: AppColors.primaryOf(context),
+                                    size: 56,
+                                  ),
                                 ),
-                              )
-                            : Transform.scale(
-                                scale: 1.65,
-                                child: Image.asset(
-                                  'assets/images/walking_person.png',
-                                  fit: BoxFit.contain,
-                                  alignment: Alignment.center,
-                                  filterQuality: FilterQuality.high,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return ColoredBox(
-                                      color: AppColors.secondaryOf(context),
-                                      child: Center(
-                                        child: Icon(
-                                          Icons.directions_walk_rounded,
-                                          color: AppColors.primaryOf(context),
-                                          size: 56,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
+                              );
+                            },
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1079,245 +1074,6 @@ class _StepCounterCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _FemaleWalkingPainter extends CustomPainter {
-  const _FemaleWalkingPainter({required this.accentColor});
-
-  final Color accentColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 230;
-    canvas
-      ..save()
-      ..scale(scale);
-
-    final skin = const Color(0xFFD7A27D);
-    final hair = const Color(0xFF25343A);
-    final pants = const Color(0xFF20383E);
-    final shirtHighlight = Color.lerp(accentColor, Colors.white, 0.25)!;
-    final shirtShadow = Color.lerp(accentColor, const Color(0xFF006B5C), 0.48)!;
-
-    void drawLimb(
-      List<Offset> points,
-      Color color,
-      double width, {
-      Color? highlight,
-    }) {
-      final path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (var i = 1; i < points.length; i++) {
-        path.lineTo(points[i].dx, points[i].dy);
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      );
-      if (highlight != null) {
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = highlight.withValues(alpha: 0.55)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = width * 0.22
-            ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round,
-        );
-      }
-    }
-
-    final backLeg = Path()
-      ..moveTo(109, 105)
-      ..lineTo(124, 109)
-      ..lineTo(105, 139)
-      ..lineTo(82, 157)
-      ..lineTo(73, 150)
-      ..lineTo(91, 128)
-      ..close();
-    canvas.drawPath(backLeg, Paint()..color = pants);
-    canvas.drawPath(
-      backLeg,
-      Paint()
-        ..color = const Color(0xFF527078).withValues(alpha: 0.72)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(114, 118)
-        ..lineTo(102, 138)
-        ..lineTo(82, 153),
-      Paint()
-        ..color = const Color(0xFF527078)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeCap = StrokeCap.round,
-    );
-    drawLimb(
-      const [Offset(120, 107), Offset(134, 133), Offset(151, 155)],
-      pants,
-      13,
-      highlight: const Color(0xFF527078),
-    );
-
-    final backShoe = Path()
-      ..moveTo(78, 148)
-      ..lineTo(86, 154)
-      ..lineTo(78, 163)
-      ..quadraticBezierTo(69, 164, 64, 158)
-      ..lineTo(72, 150)
-      ..close();
-    canvas.drawPath(backShoe, Paint()..color = const Color(0xFFF2F7F5));
-    canvas.drawPath(
-      backShoe,
-      Paint()
-        ..color = const Color(0xFFB7D2CC)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-    final frontShoe = Path()
-      ..moveTo(146, 151)
-      ..lineTo(155, 153)
-      ..quadraticBezierTo(169, 155, 172, 161)
-      ..quadraticBezierTo(170, 166, 157, 165)
-      ..lineTo(145, 162)
-      ..lineTo(140, 157)
-      ..close();
-    canvas.drawPath(frontShoe, Paint()..color = const Color(0xFFF2F7F5));
-    canvas.drawPath(
-      frontShoe,
-      Paint()
-        ..color = const Color(0xFFB7D2CC)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-    canvas.drawLine(
-      const Offset(148, 159),
-      const Offset(163, 161),
-      Paint()
-        ..color = accentColor
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round,
-    );
-
-    drawLimb(
-      const [Offset(99, 54), Offset(88, 77), Offset(80, 99)],
-      skin,
-      8.5,
-      highlight: const Color(0xFFF0BE9B),
-    );
-    drawLimb(
-      const [Offset(128, 56), Offset(140, 75), Offset(153, 85)],
-      skin,
-      8.5,
-      highlight: const Color(0xFFF0BE9B),
-    );
-    canvas.drawCircle(const Offset(79, 101), 4.5, Paint()..color = skin);
-    canvas.drawCircle(const Offset(154, 87), 4.5, Paint()..color = skin);
-
-    final torso = Path()
-      ..moveTo(101, 48)
-      ..quadraticBezierTo(113, 42, 128, 48)
-      ..quadraticBezierTo(134, 53, 134, 65)
-      ..lineTo(139, 99)
-      ..quadraticBezierTo(119, 109, 97, 99)
-      ..lineTo(96, 65)
-      ..quadraticBezierTo(95, 55, 101, 48)
-      ..close();
-    canvas.drawPath(
-      torso,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [shirtHighlight, accentColor, shirtShadow],
-        ).createShader(const Rect.fromLTWH(94, 42, 48, 69)),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(101, 51)
-        ..quadraticBezierTo(98, 72, 102, 96),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.28)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.7
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawLine(
-      const Offset(132, 58),
-      const Offset(136, 89),
-      Paint()
-        ..color = shirtShadow.withValues(alpha: 0.75)
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawLine(
-      const Offset(101, 99),
-      const Offset(137, 99),
-      Paint()
-        ..color = shirtShadow
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round,
-    );
-
-    canvas.drawRect(
-      const Rect.fromLTWH(109, 39, 12, 14),
-      Paint()..color = skin,
-    );
-    canvas.drawOval(
-      const Rect.fromLTWH(101, 13, 30, 34),
-      Paint()..color = skin,
-    );
-    final profile = Path()
-      ..moveTo(126, 28)
-      ..lineTo(135, 32)
-      ..lineTo(130, 36)
-      ..lineTo(135, 39)
-      ..lineTo(129, 42)
-      ..quadraticBezierTo(125, 48, 117, 47)
-      ..lineTo(111, 42)
-      ..close();
-    canvas.drawPath(profile, Paint()..color = skin);
-    canvas.drawOval(
-      const Rect.fromLTWH(125, 28, 4, 17),
-      Paint()..color = const Color(0xFFC78966),
-    );
-    final hairShape = Path()
-      ..moveTo(102, 34)
-      ..quadraticBezierTo(98, 19, 109, 13)
-      ..quadraticBezierTo(122, 6, 132, 18)
-      ..quadraticBezierTo(138, 23, 134, 33)
-      ..lineTo(128, 31)
-      ..quadraticBezierTo(123, 23, 114, 25)
-      ..quadraticBezierTo(107, 26, 105, 39)
-      ..close();
-    canvas.drawPath(hairShape, Paint()..color = hair);
-    canvas.drawOval(const Rect.fromLTWH(95, 24, 15, 8), Paint()..color = hair);
-    canvas.drawCircle(const Offset(134, 25), 6, Paint()..color = hair);
-    canvas.drawCircle(
-      const Offset(131, 34),
-      1.1,
-      Paint()..color = const Color(0xFF26343A),
-    );
-    canvas.drawLine(
-      const Offset(135, 39),
-      const Offset(132, 40),
-      Paint()
-        ..color = const Color(0xFF8A5845)
-        ..strokeWidth = 1.2
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _FemaleWalkingPainter oldDelegate) =>
-      oldDelegate.accentColor != accentColor;
 }
 
 class _WalkingCardBackdropPainter extends CustomPainter {

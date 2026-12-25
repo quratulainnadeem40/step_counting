@@ -3,3 +3,6 @@ Original: flutter_gallery_assets-1.0.2/lib/customized/bg_runner.png
 Package: https://pub.dev/packages/flutter_gallery_assets
 Repository: https://github.com/flutter/flutter_gallery_assets
 License: BSD-3-Clause (see flutter_gallery_assets_LICENSE.txt)
+
+Asset: walking_person_female.png
+Source: User-provided assets/Woman Walking in Athletic Wear.png, normalized to match the male asset canvas and subject alignment.
