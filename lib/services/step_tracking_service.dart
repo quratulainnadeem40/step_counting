@@ -78,16 +78,32 @@ class StepTrackingService {
   bool _hasReceivedSensorEvent = false;
   Future<void> _eventQueue = Future<void>.value();
   bool _disposed = false;
+  StepTrackingState _currentState = const StepTrackingState(
+    steps: 0,
+    status: StepTrackingStatus.initializing,
+  );
 
   Stream<StepTrackingState> get stream => _controller.stream;
+  StepTrackingState get currentState => _currentState;
+
+  void _emit(StepTrackingState state) {
+    _currentState = state;
+    if (!_controller.isClosed) {
+      _controller.add(state);
+    }
+  }
 
   Future<void> start() async {
-    if (_disposed || _startInProgress || _subscription != null) return;
+    if (_disposed || _startInProgress) return;
+    if (_subscription != null) {
+      _emit(_currentState);
+      return;
+    }
     _startInProgress = true;
     _retryTimer?.cancel();
     await _eventQueue;
     _hasReceivedSensorEvent = false;
-    _controller.add(
+    _emit(
       StepTrackingState(
         steps: _todaySteps,
         status: StepTrackingStatus.initializing,
@@ -104,7 +120,7 @@ class StepTrackingService {
 
       final permission = await _permissionStatus();
       if (permission.isPermanentlyDenied || permission.isRestricted) {
-        _controller.add(
+        _emit(
           StepTrackingState(
             steps: _todaySteps,
             status: StepTrackingStatus.permissionDenied,
@@ -117,7 +133,7 @@ class StepTrackingService {
       if (!permission.isGranted &&
           !permission.isPermanentlyDenied &&
           !permission.isRestricted) {
-        _controller.add(
+        _emit(
           StepTrackingState(
             steps: _todaySteps,
             status: StepTrackingStatus.permissionRequired,
@@ -126,7 +142,7 @@ class StepTrackingService {
         );
         final requested = await _requestPermission();
         if (!requested.isGranted) {
-          _controller.add(
+          _emit(
             StepTrackingState(
               steps: _todaySteps,
               status: StepTrackingStatus.permissionDenied,
@@ -147,7 +163,7 @@ class StepTrackingService {
         );
         return;
       }
-      _controller.add(
+      _emit(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.initializing,
@@ -164,11 +180,12 @@ class StepTrackingService {
       // TYPE_STEP_COUNTER may not emit while the device is stationary.
       // Stream registration is sufficient to leave initializing; hardware
       // events will replace this state as soon as they arrive.
-      _controller.add(
+      _emit(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.connected,
           message: 'Sensor registered. Waiting for the first hardware event.',
+          hourlySteps: Map.unmodifiable(_hourlySteps),
         ),
       );
       _sensorTimeout = Timer(_sensorTimeoutDuration, () {
@@ -179,7 +196,7 @@ class StepTrackingService {
       });
     } on Object catch (error) {
       _sensorTimeout?.cancel();
-      _controller.add(
+      _emit(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.error,
@@ -193,7 +210,7 @@ class StepTrackingService {
 
   void _emitSensorUnavailable(String message) {
     _sensorTimeout?.cancel();
-    _controller.add(
+    _emit(
       StepTrackingState(
         steps: _todaySteps,
         status: StepTrackingStatus.sensorUnavailable,
@@ -315,7 +332,7 @@ class StepTrackingService {
           ..addAll(nativeHourly);
       }
       _schedulePersistence();
-      _controller.add(
+      _emit(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.connected,
@@ -366,7 +383,7 @@ class StepTrackingService {
       if (delta == 0 && !isFirstEvent) return;
 
       _schedulePersistence();
-      _controller.add(
+      _emit(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.connected,
@@ -456,7 +473,7 @@ class StepTrackingService {
       if (delta == 0 && !isFirstEvent) return;
 
       _schedulePersistence();
-      _controller.add(
+      _emit(
         StepTrackingState(
           steps: _todaySteps,
           status: StepTrackingStatus.connected,
@@ -470,7 +487,7 @@ class StepTrackingService {
 
   void _emitTrackingError(String message) {
     _sensorTimeout?.cancel();
-    _controller.add(
+    _emit(
       StepTrackingState(
         steps: _todaySteps,
         status: StepTrackingStatus.error,

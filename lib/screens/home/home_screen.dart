@@ -109,6 +109,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _waterEntries = water;
     });
     _trackingSubscription = _tracking.stream.listen(_onTrackingState);
+    _onTrackingState(_tracking.currentState);
     final waterCompletion = _handleWaterCompletion();
     await _tracking.start();
     await waterCompletion;
