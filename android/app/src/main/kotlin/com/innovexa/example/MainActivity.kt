@@ -63,6 +63,19 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "sensorDiagnostics" -> result.success(sensorDiagnostics())
                 "getStepSnapshot" -> result.success(StepTrackingForegroundService.readSnapshot(this))
+                "isIgnoringBatteryOptimizations" -> {
+                    val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                    val ignoring = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        pm.isIgnoringBatteryOptimizations(packageName)
+                    } else {
+                        true
+                    }
+                    result.success(ignoring)
+                }
+                "openBatteryOptimizationSettings" -> {
+                    val opened = openBatteryOptimizationSettings()
+                    result.success(opened)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -112,6 +125,32 @@ class MainActivity : FlutterFragmentActivity() {
         if (!stepReceiverRegistered) return
         unregisterReceiver(stepReceiver)
         stepReceiverRegistered = false
+    }
+
+    private fun openBatteryOptimizationSettings(): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            } else {
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = android.net.Uri.fromParts("package", packageName, null)
+                }
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            try {
+                val fallback = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = android.net.Uri.fromParts("package", packageName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(fallback)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
     }
 
     private fun sensorDiagnostics(): Map<String, Any?> {

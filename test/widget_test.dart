@@ -360,7 +360,16 @@ void main() {
 
     expect(find.byIcon(Icons.person_outline_rounded), findsNothing);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.scrollUntilVisible(
+      find.text('Walking Session'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pump(const Duration(milliseconds: 120));
 
     expect(find.text('Walking Session'), findsOneWidget);

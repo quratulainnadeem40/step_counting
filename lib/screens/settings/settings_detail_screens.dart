@@ -345,20 +345,38 @@ class TrackingSettingsPage extends StatefulWidget {
   State<TrackingSettingsPage> createState() => _TrackingSettingsPageState();
 }
 
-class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
+class _TrackingSettingsPageState extends State<TrackingSettingsPage>
+    with WidgetsBindingObserver {
   PermissionStatus _activity = PermissionStatus.denied;
   PermissionStatus _notification = PermissionStatus.denied;
   bool? _sensorAvailable;
+  bool? _batteryUnrestricted;
   String? _sensorError;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _load();
+    }
   }
 
   Future<void> _load() async {
     final activity = await Permission.activityRecognition.status;
     final notification = await Permission.notification.status;
+    final batteryUnrestricted =
+        await StepTrackingService.isIgnoringBatteryOptimizations();
     bool? sensorAvailable;
     String? sensorError;
     try {
@@ -370,6 +388,7 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
       setState(() {
         _activity = activity;
         _notification = notification;
+        _batteryUnrestricted = batteryUnrestricted;
         _sensorAvailable = sensorAvailable;
         _sensorError = sensorError;
       });
@@ -396,9 +415,14 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                   label: 'Notification Permission',
                   granted: _notification.isGranted,
                 ),
+                const SizedBox(height: 12),
+                _StatusRow(
+                  label: 'Background Battery Unrestricted',
+                  granted: _batteryUnrestricted ?? false,
+                ),
                 const SizedBox(height: 16),
                 LocalizedText(
-                  'StepTrack reads the Android step sensor only while the app is active or supported by the system. No fake step counts are shown.',
+                  'StepTrack reads the Android step sensor only while the app is active or supported by the system. Allowing unrestricted background battery keeps tracking alive when the app is closed.',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
                     height: 1.45,
@@ -409,6 +433,17 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> {
                   onPressed: openAppSettings,
                   child: LocalizedText('Open Android App Settings'),
                 ),
+                if (_batteryUnrestricted == false) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed:
+                          StepTrackingService.openBatteryOptimizationSettings,
+                      child: LocalizedText('Allow Background Battery'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1333,22 +1368,40 @@ class PrivacyPolicyPage extends StatefulWidget {
 }
 
 class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
-  late final WebViewController _controller;
+  WebViewController? _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.transparent)
-      ..loadFlutterAsset('assets/privacy_policy.html');
+    if (WebViewPlatform.instance != null) {
+      _controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(Colors.transparent)
+        ..loadFlutterAsset('assets/privacy_policy.html');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return SettingsPageScaffold(
       title: 'Privacy Policy',
-      child: WebViewWidget(controller: _controller),
+      child: controller != null
+          ? WebViewWidget(controller: controller)
+          : ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                _SettingsCard(
+                  child: LocalizedText(
+                    'StepTrack stores profile details, daily step totals, and preferences locally on your device. No cloud account or remote tracking is required.',
+                    style: TextStyle(
+                      color: AppColors.secondaryTextOf(context),
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

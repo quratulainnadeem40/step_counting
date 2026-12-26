@@ -96,6 +96,23 @@ class StepTrackingService {
   Future<void> start() async {
     if (_disposed || _startInProgress) return;
     if (_subscription != null) {
+      final today = _dateKey(DateTime.now());
+      if (_prefs != null && _storedDate.isNotEmpty && _storedDate != today) {
+        _storedDate = today;
+        _baseline = _storedRaw >= 0 ? _storedRaw : -1;
+        _todaySteps = 0;
+        _hourlySteps.clear();
+        await _saveStoredData();
+        _emit(
+          StepTrackingState(
+            steps: 0,
+            status: _currentState.status,
+            message: _currentState.message,
+            hourlySteps: const {},
+          ),
+        );
+        return;
+      }
       _emit(_currentState);
       return;
     }
@@ -584,6 +601,30 @@ class StepTrackingService {
     const channel = MethodChannel('step_counting/sensors');
     final available = await channel.invokeMethod<bool>('hasAccelerometer');
     return available ?? false;
+  }
+
+  static Future<bool> isIgnoringBatteryOptimizations() async {
+    try {
+      const channel = MethodChannel('step_counting/sensors');
+      final ignoring =
+          await channel.invokeMethod<bool>('isIgnoringBatteryOptimizations');
+      return ignoring ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<void> openBatteryOptimizationSettings() async {
+    try {
+      const channel = MethodChannel('step_counting/sensors');
+      await channel.invokeMethod<bool>('openBatteryOptimizationSettings');
+    } on PlatformException {
+      await openAppSettings();
+    } on MissingPluginException {
+      await openAppSettings();
+    }
   }
 
   static Stream<dynamic> _androidStepCountStream() {

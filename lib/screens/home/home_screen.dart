@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:step_counting/l10n/app_strings.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:step_counting/services/preferences_service.dart';
@@ -81,7 +82,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _sessionElapsedSeconds = 0;
   int _sessionBaseline = 0;
   int _pausedSessionSteps = 0;
+  int _sessionAccumulatedSeconds = 0;
   DateTime? _sessionStartedAt;
+  DateTime? _sessionResumedAt;
   @override
   void initState() {
     super.initState();
@@ -102,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final goal = await _preferences.getDailyGoal(widget.initialGoal);
     final water = await _preferences.getWaterEntries();
     await _refreshActivityData();
+    await _restoreActiveSession();
     if (!mounted) return;
     setState(() {
       _goal = goal;
@@ -348,16 +352,100 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return 'Good Evening';
   }
 
+  Future<void> _persistActiveSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_sessionPhase == WalkingSessionPhase.idle || _sessionStartedAt == null) {
+      await prefs.remove('active_session_phase');
+      await prefs.remove('active_session_baseline');
+      await prefs.remove('active_session_paused_steps');
+      await prefs.remove('active_session_started_at_ms');
+      await prefs.remove('active_session_resumed_at_ms');
+      await prefs.remove('active_session_accumulated_s');
+      return;
+    }
+    await prefs.setString('active_session_phase', _sessionPhase.name);
+    await prefs.setInt('active_session_baseline', _sessionBaseline);
+    await prefs.setInt('active_session_paused_steps', _pausedSessionSteps);
+    await prefs.setInt(
+      'active_session_started_at_ms',
+      _sessionStartedAt!.millisecondsSinceEpoch,
+    );
+    await prefs.setInt(
+      'active_session_resumed_at_ms',
+      (_sessionResumedAt ?? _sessionStartedAt!).millisecondsSinceEpoch,
+    );
+    await prefs.setInt(
+      'active_session_accumulated_s',
+      _sessionAccumulatedSeconds,
+    );
+  }
+
+  Future<void> _restoreActiveSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    final phaseName = prefs.getString('active_session_phase');
+    if (phaseName == null) return;
+    final startedAtMs = prefs.getInt('active_session_started_at_ms');
+    if (startedAtMs == null) return;
+    final startedAt = DateTime.fromMillisecondsSinceEpoch(startedAtMs);
+    if (ActivityRecord.dateKey(startedAt) !=
+        ActivityRecord.dateKey(DateTime.now())) {
+      await prefs.remove('active_session_phase');
+      return;
+    }
+    final baseline = prefs.getInt('active_session_baseline') ?? 0;
+    final pausedSteps = prefs.getInt('active_session_paused_steps') ?? 0;
+    final accumulated = prefs.getInt('active_session_accumulated_s') ?? 0;
+    final resumedAtMs = prefs.getInt('active_session_resumed_at_ms');
+    final resumedAt = resumedAtMs != null
+        ? DateTime.fromMillisecondsSinceEpoch(resumedAtMs)
+        : startedAt;
+    if (!mounted) return;
+    if (phaseName == WalkingSessionPhase.running.name) {
+      final elapsed = accumulated +
+          DateTime.now().difference(resumedAt).inSeconds.clamp(0, 86400);
+      setState(() {
+        _sessionPhase = WalkingSessionPhase.running;
+        _sessionBaseline = baseline;
+        _pausedSessionSteps = pausedSteps;
+        _sessionAccumulatedSeconds = accumulated;
+        _sessionStartedAt = startedAt;
+        _sessionResumedAt = resumedAt;
+        _sessionElapsedSeconds = elapsed;
+        _sessionSteps = (_steps - baseline).clamp(0, 999999);
+      });
+      _sessionTimer?.cancel();
+      _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        setState(() => _sessionElapsedSeconds++);
+      });
+    } else if (phaseName == WalkingSessionPhase.paused.name) {
+      setState(() {
+        _sessionPhase = WalkingSessionPhase.paused;
+        _sessionBaseline = baseline;
+        _pausedSessionSteps = pausedSteps;
+        _sessionAccumulatedSeconds = accumulated;
+        _sessionStartedAt = startedAt;
+        _sessionResumedAt = resumedAt;
+        _sessionElapsedSeconds = accumulated;
+        _sessionSteps = pausedSteps;
+      });
+    }
+  }
+
   void _startSession() {
     _sessionTimer?.cancel();
+    final now = DateTime.now();
     setState(() {
       _sessionPhase = WalkingSessionPhase.running;
       _sessionBaseline = _steps;
       _sessionSteps = 0;
       _sessionElapsedSeconds = 0;
       _pausedSessionSteps = 0;
-      _sessionStartedAt = DateTime.now();
+      _sessionAccumulatedSeconds = 0;
+      _sessionStartedAt = now;
+      _sessionResumedAt = now;
     });
+    unawaited(_persistActiveSession());
     _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _sessionElapsedSeconds++);
@@ -366,18 +454,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _pauseSession() {
     _sessionTimer?.cancel();
+    final now = DateTime.now();
+    final segmentSeconds = _sessionResumedAt != null
+        ? now.difference(_sessionResumedAt!).inSeconds.clamp(0, 86400)
+        : 0;
     setState(() {
       _pausedSessionSteps = _sessionSteps;
+      _sessionAccumulatedSeconds += segmentSeconds;
+      _sessionElapsedSeconds = _sessionAccumulatedSeconds;
       _sessionPhase = WalkingSessionPhase.paused;
     });
+    unawaited(_persistActiveSession());
   }
 
   void _resumeSession() {
     _sessionTimer?.cancel();
+    final now = DateTime.now();
     setState(() {
       _sessionBaseline = _steps - _pausedSessionSteps;
+      _sessionResumedAt = now;
       _sessionPhase = WalkingSessionPhase.running;
     });
+    unawaited(_persistActiveSession());
     _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _sessionElapsedSeconds++);
@@ -408,9 +506,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _sessionPhase = WalkingSessionPhase.idle;
       _sessionSteps = 0;
       _sessionElapsedSeconds = 0;
+      _sessionAccumulatedSeconds = 0;
       _sessionStartedAt = null;
+      _sessionResumedAt = null;
       _pausedSessionSteps = 0;
     });
+    await _persistActiveSession();
   }
 
   @override
