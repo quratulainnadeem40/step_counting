@@ -57,6 +57,7 @@ class StepTrackingService {
   final Future<PermissionStatus> Function() _permissionStatus;
   final Future<PermissionStatus> Function() _requestPermission;
   final Future<bool> Function() _hasStepCounter;
+  // ignore: unused_field
   final Future<bool> Function() _hasAccelerometer;
   final Stream<dynamic> Function() _stepCountStream;
   final Duration _sensorTimeoutDuration;
@@ -110,7 +111,7 @@ class StepTrackingService {
             message: 'Physical activity permission is required to read your Android step sensor.',
           ),
         );
-        if (!await _hasAccelerometer()) return;
+        return;
       }
 
       if (!permission.isGranted &&
@@ -134,7 +135,7 @@ class StepTrackingService {
                   : 'Physical activity permission is required to read your Android step sensor.',
             ),
           );
-          if (!await _hasAccelerometer()) return;
+          return;
         }
       }
 
@@ -245,18 +246,144 @@ class StepTrackingService {
       return;
     }
     if (event is Map) {
+      if (event['isSnapshot'] == true) {
+        await _applyNativeSnapshot(event);
+        return;
+      }
       final value = event['value'];
       final source = event['source'];
+      final delta = event['delta'];
+      final nativeToday = event['todaySteps'];
+      final hourlyJson = event['hourlyJson'];
+      final resolvedSource = source is String ? source : 'counter';
+
+      if ((resolvedSource == 'detector' || resolvedSource == 'accelerometer') &&
+          delta is num &&
+          delta.toInt() >= 0) {
+        await _processDeltaEvent(
+          delta: delta.toInt(),
+          rawValue: value is num ? value.toInt() : 0,
+          source: resolvedSource,
+          nativeToday: nativeToday is num ? nativeToday.toInt() : null,
+          hourlyJson: hourlyJson is String ? hourlyJson : null,
+        );
+        return;
+      }
+
       if (value is num) {
         await _processStepCount(
           value.toInt(),
-          source is String ? source : 'counter',
+          resolvedSource,
+          nativeToday: nativeToday is num ? nativeToday.toInt() : null,
+          hourlyJson: hourlyJson is String ? hourlyJson : null,
         );
       }
     }
   }
 
-  Future<void> _processStepCount(int event, String source) async {
+  Map<int, int>? _decodeHourlyJson(String? rawHourly) {
+    if (rawHourly == null || rawHourly.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(rawHourly) as Map<String, Object?>;
+      return {
+        for (final entry in decoded.entries)
+          int.parse(entry.key): (entry.value as num).toInt(),
+      };
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _applyNativeSnapshot(Map<dynamic, dynamic> event) async {
+    final now = DateTime.now();
+    final today = _dateKey(now);
+    final snapshotDate = event['date'] as String?;
+    if (snapshotDate != null && snapshotDate != today) return;
+
+    final nativeToday = (event['todaySteps'] as num?)?.toInt() ?? 0;
+    final nativeHourly = _decodeHourlyJson(event['hourlyJson'] as String?);
+    if (_storedDate != today) {
+      _storedDate = today;
+      _todaySteps = 0;
+      _hourlySteps.clear();
+    }
+    if (nativeToday > _todaySteps) {
+      _todaySteps = nativeToday;
+      if (nativeHourly != null && nativeHourly.isNotEmpty) {
+        _hourlySteps
+          ..clear()
+          ..addAll(nativeHourly);
+      }
+      _schedulePersistence();
+      _controller.add(
+        StepTrackingState(
+          steps: _todaySteps,
+          status: StepTrackingStatus.connected,
+          hourlySteps: Map.unmodifiable(_hourlySteps),
+        ),
+      );
+    }
+  }
+
+  Future<void> _processDeltaEvent({
+    required int delta,
+    required int rawValue,
+    required String source,
+    int? nativeToday,
+    String? hourlyJson,
+  }) async {
+    try {
+      _sensorTimeout?.cancel();
+      final now = DateTime.now();
+      final today = _dateKey(now);
+      if (_storedDate != today) {
+        _storedDate = today;
+        _hourlySteps.clear();
+        _todaySteps = 0;
+      }
+
+      if (nativeToday != null && nativeToday > _todaySteps + delta) {
+        _todaySteps = nativeToday.clamp(0, 999999999);
+        final nativeHourly = _decodeHourlyJson(hourlyJson);
+        if (nativeHourly != null && nativeHourly.isNotEmpty) {
+          _hourlySteps
+            ..clear()
+            ..addAll(nativeHourly);
+        }
+      } else {
+        _todaySteps = (_todaySteps + delta).clamp(0, 999999999);
+        if (delta > 0) {
+          _hourlySteps[now.hour] = (_hourlySteps[now.hour] ?? 0) + delta;
+        }
+      }
+
+      _baseline = 0;
+      _storedRaw = rawValue;
+      _storedSource = source;
+
+      final isFirstEvent = !_hasReceivedSensorEvent;
+      _hasReceivedSensorEvent = true;
+      if (delta == 0 && !isFirstEvent) return;
+
+      _schedulePersistence();
+      _controller.add(
+        StepTrackingState(
+          steps: _todaySteps,
+          status: StepTrackingStatus.connected,
+          hourlySteps: Map.unmodifiable(_hourlySteps),
+        ),
+      );
+    } on Object catch (error) {
+      _emitTrackingError('Step data could not be saved: $error');
+    }
+  }
+
+  Future<void> _processStepCount(
+    int event,
+    String source, {
+    int? nativeToday,
+    String? hourlyJson,
+  }) async {
     try {
       _sensorTimeout?.cancel();
       final now = DateTime.now();
@@ -287,9 +414,9 @@ class StepTrackingService {
           _todaySteps = 0;
         }
       } else if (source == 'detector' || source == 'accelerometer') {
-        if (_storedSource != source || previousRaw < 0) {
+        if (_storedSource != source || previousRaw < 0 || event < previousRaw) {
           delta = event;
-        } else if (event >= previousRaw) {
+        } else {
           delta = event - previousRaw;
         }
         _todaySteps = (_todaySteps + delta).clamp(0, 999999999);
@@ -311,6 +438,15 @@ class StepTrackingService {
       _storedSource = source;
       if (delta > 0) {
         _hourlySteps[now.hour] = (_hourlySteps[now.hour] ?? 0) + delta;
+      }
+      if (nativeToday != null && nativeToday > _todaySteps) {
+        _todaySteps = nativeToday.clamp(0, 999999999);
+        final nativeHourly = _decodeHourlyJson(hourlyJson);
+        if (nativeHourly != null && nativeHourly.isNotEmpty) {
+          _hourlySteps
+            ..clear()
+            ..addAll(nativeHourly);
+        }
       }
 
       final isFirstEvent = !_hasReceivedSensorEvent;

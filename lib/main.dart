@@ -565,81 +565,86 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     return OnboardingPage(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+      useIntrinsicHeight: false,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Spacer(),
-          const StepTrackLogo(),
-          const SizedBox(height: 16),
-          LocalizedText(
-            'StepTrack',
-            style: TextStyle(
-              color: AppColors.textOf(context),
-              fontSize: 38,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -1,
-            ),
-          ),
-          const SizedBox(height: 4),
-          LocalizedText(
-            'Every Step Counts',
-            style: TextStyle(
-              color: AppColors.primaryOf(context),
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 30),
-          const WalkingIllustration(),
-          const SizedBox(height: 22),
-          TextField(
-            key: const Key('full_name'),
-            onChanged: (value) {
-              _name = value;
-              widget.onNameChanged(value);
-              if (_error != null) {
-                setState(() => _error = null);
-              }
-            },
-            onSubmitted: (_) => _submit(),
-            keyboardType: TextInputType.name,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              hintText: AppStrings.translate(context, 'Your full name'),
-              errorText: _error == null
-                  ? null
-                  : AppStrings.translate(context, _error!),
-              prefixIcon: Icon(
-                Icons.person_outline_rounded,
-                color: AppColors.primaryOf(context),
+          const SizedBox.shrink(),
+          Column(
+            children: [
+              const StepTrackLogo(),
+              const SizedBox(height: 16),
+              LocalizedText(
+                'StepTrack',
+                style: TextStyle(
+                  color: AppColors.textOf(context),
+                  fontSize: 38,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1,
+                ),
               ),
-              filled: true,
-              fillColor: AppColors.cardOf(context),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.secondaryOf(context)),
+              const SizedBox(height: 4),
+              LocalizedText(
+                'Every Step Counts',
+                style: TextStyle(
+                  color: AppColors.primaryOf(context),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.secondaryOf(context)),
+              const SizedBox(height: 30),
+              const WalkingIllustration(),
+              const SizedBox(height: 22),
+              TextField(
+                key: const Key('full_name'),
+                onChanged: (value) {
+                  _name = value;
+                  widget.onNameChanged(value);
+                  if (_error != null) {
+                    setState(() => _error = null);
+                  }
+                },
+                onSubmitted: (_) => _submit(),
+                keyboardType: TextInputType.name,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  hintText: AppStrings.translate(context, 'Your full name'),
+                  errorText: _error == null
+                      ? null
+                      : AppStrings.translate(context, _error!),
+                  prefixIcon: Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primaryOf(context),
+                  ),
+                  filled: true,
+                  fillColor: AppColors.cardOf(context),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: AppColors.secondaryOf(context)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: AppColors.secondaryOf(context)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: AppColors.primaryOf(context)),
+                  ),
+                ),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.primaryOf(context)),
+              const SizedBox(height: 18),
+              LocalizedText(
+                'A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.secondaryTextOf(context),
+                  fontSize: 15,
+                  height: 1.55,
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 18),
-          LocalizedText(
-            'A simpler way to move more,\nbuild healthy habits, and celebrate every step.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.secondaryTextOf(context),
-              fontSize: 15,
-              height: 1.55,
-            ),
-          ),
-          const Spacer(),
           ElevatedButton(
             key: const Key('get_started'),
             onPressed: _submit,
@@ -1610,20 +1615,26 @@ class ReadyScreen extends StatelessWidget {
 }
 
 class OnboardingPage extends StatelessWidget {
-  const OnboardingPage({super.key, required this.child, required this.padding});
+  const OnboardingPage({
+    super.key,
+    required this.child,
+    required this.padding,
+    this.useIntrinsicHeight = true,
+  });
   final Widget child;
   final EdgeInsets padding;
+  final bool useIntrinsicHeight;
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final minHeight = (constraints.maxHeight - padding.vertical)
+            .clamp(0.0, double.infinity);
         return SingleChildScrollView(
           padding: padding,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: constraints.maxHeight - padding.vertical,
-            ),
-            child: IntrinsicHeight(child: child),
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: useIntrinsicHeight ? IntrinsicHeight(child: child) : child,
           ),
         );
       },

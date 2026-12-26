@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
@@ -13,35 +14,76 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.max
 import kotlin.math.sqrt
 
 class StepTrackingForegroundService : Service(), SensorEventListener {
     companion object {
         const val ACTION_STEP_EVENT = "com.innovexa.example.STEP_EVENT"
         const val EXTRA_VALUE = "value"
+        const val EXTRA_DELTA = "delta"
+        const val EXTRA_TODAY_STEPS = "todaySteps"
+        const val EXTRA_HOURLY_JSON = "hourlyJson"
+        const val EXTRA_IS_SNAPSHOT = "isSnapshot"
         const val EXTRA_SOURCE = "source"
         const val EXTRA_TIMESTAMP = "timestamp"
         const val EXTRA_RESET = "reset"
+
+        const val NATIVE_PREFS_NAME = "StepTrackingNativeState"
+        const val KEY_DATE = "native_step_date"
+        const val KEY_TODAY_STEPS = "native_step_today"
+        const val KEY_LAST_RAW = "native_step_raw"
+        const val KEY_BASELINE = "native_step_baseline"
+        const val KEY_SOURCE = "native_step_source"
+        const val KEY_HOURLY = "native_step_hourly"
+
         private const val CHANNEL_ID = "step_tracking"
         private const val NOTIFICATION_ID = 4101
         private const val TAG = "StepSensor"
+
+        fun todayDateKey(): String =
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+        fun readSnapshot(context: Context): Map<String, Any> {
+            val prefs = context.getSharedPreferences(NATIVE_PREFS_NAME, Context.MODE_PRIVATE)
+            val today = todayDateKey()
+            val storedDate = prefs.getString(KEY_DATE, "") ?: ""
+            if (storedDate != today) {
+                return mapOf(
+                    "date" to today,
+                    "todaySteps" to 0,
+                    "hourlyJson" to "{}",
+                    "source" to (prefs.getString(KEY_SOURCE, "none") ?: "none"),
+                    "isSnapshot" to true
+                )
+            }
+            return mapOf(
+                "date" to storedDate,
+                "todaySteps" to prefs.getInt(KEY_TODAY_STEPS, 0),
+                "hourlyJson" to (prefs.getString(KEY_HOURLY, "{}") ?: "{}"),
+                "source" to (prefs.getString(KEY_SOURCE, "none") ?: "none"),
+                "isSnapshot" to true
+            )
+        }
     }
 
     private lateinit var sensorManager: SensorManager
-    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var nativePrefs: SharedPreferences
     private var activeSensor: Sensor? = null
     private var source = "none"
     private var detectorCount = 0L
     private var fallbackCount = 0L
     private var lastRaw = -1L
     private var lastEventElapsedNs = 0L
-    private var eventCount = 0L
     private var gravityX = 0f
     private var gravityY = 0f
     private var gravityZ = 9.81f
@@ -52,21 +94,25 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     private var lastCandidateAt = 0L
     private var pendingSteps = 0
     private var rhythmConfirmed = false
-    private var lastCandidateInterval = 0L
     private var listenerRegistered = false
-    private var lastCounterAdvanceAtMs = 0L
-    private var lastCounterValue = -1L
     private var lowerThreshold = 1.5f
     private var upperThreshold = 15f
     private var minimumIntervalMs = 300L
     private var maximumIntervalMs = 1200L
-    private var confirmationThreshold = 5
+    private var confirmationThreshold = 3
 
-    private val deliveryCheck = Runnable { verifyCounterDelivery() }
+    // Persisted native daily state
+    private var storedDate = ""
+    private var todaySteps = 0
+    private var baseline = -1L
+    private val hourlySteps = mutableMapOf<Int, Int>()
 
     override fun onCreate() {
         super.onCreate()
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        nativePrefs = getSharedPreferences(NATIVE_PREFS_NAME, Context.MODE_PRIVATE)
+        loadNativeState()
+
         val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         lowerThreshold = prefs.getFloat("flutter.step_accel_lower_threshold", 1.5f)
         upperThreshold = prefs.getFloat("flutter.step_accel_upper_threshold", 15f)
@@ -75,7 +121,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         maximumIntervalMs =
             prefs.getInt("flutter.step_accel_max_interval_ms", 1200).toLong()
         confirmationThreshold =
-            prefs.getInt("flutter.step_accel_confirmation_steps", 5).coerceIn(2, 10)
+            prefs.getInt("flutter.step_accel_confirmation_steps", 3).coerceIn(2, 10)
         createNotificationChannel()
     }
 
@@ -86,13 +132,67 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(deliveryCheck)
         sensorManager.unregisterListener(this)
         listenerRegistered = false
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun loadNativeState() {
+        val today = todayDateKey()
+        storedDate = nativePrefs.getString(KEY_DATE, "") ?: ""
+        lastRaw = nativePrefs.getLong(KEY_LAST_RAW, -1L)
+        baseline = nativePrefs.getLong(KEY_BASELINE, -1L)
+        todaySteps = nativePrefs.getInt(KEY_TODAY_STEPS, 0)
+        hourlySteps.clear()
+        val rawHourly = nativePrefs.getString(KEY_HOURLY, null)
+        if (!rawHourly.isNullOrEmpty()) {
+            try {
+                val json = JSONObject(rawHourly)
+                val keys = json.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    hourlySteps[key.toInt()] = json.getInt(key)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to parse native hourly steps: ${e.message}")
+            }
+        }
+        if (storedDate != today) {
+            storedDate = today
+            baseline = if (lastRaw >= 0L) lastRaw else -1L
+            todaySteps = 0
+            hourlySteps.clear()
+            saveNativeState()
+        }
+    }
+
+    private fun saveNativeState() {
+        val hourlyJson = JSONObject()
+        for ((hour, count) in hourlySteps) {
+            hourlyJson.put(hour.toString(), count)
+        }
+        nativePrefs.edit()
+            .putString(KEY_DATE, storedDate)
+            .putInt(KEY_TODAY_STEPS, todaySteps)
+            .putLong(KEY_LAST_RAW, lastRaw)
+            .putLong(KEY_BASELINE, baseline)
+            .putString(KEY_SOURCE, source)
+            .putString(KEY_HOURLY, hourlyJson.toString())
+            .apply()
+    }
+
+    private fun hourlyJsonString(): String {
+        val hourlyJson = JSONObject()
+        for ((hour, count) in hourlySteps) {
+            hourlyJson.put(hour.toString(), count)
+        }
+        return hourlyJson.toString()
+    }
+
+    private fun currentHour(): Int =
+        java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
 
     private fun startAsForeground() {
         val notification = buildNotification()
@@ -124,10 +224,16 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.mipmap.sym_def_app_icon)
             .setContentTitle("StepTrack")
-            .setContentText("Daily step tracking is active")
+            .setContentText("Daily step tracking is active ($todaySteps steps today)")
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
+
+    private fun updateNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager?.notify(NOTIFICATION_ID, buildNotification())
+    }
 
     private fun selectAndRegisterSensor() {
         if (listenerRegistered) return
@@ -135,94 +241,57 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         val detector = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
         val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val linearAcceleration = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
-        Log.i(TAG, "[SENSOR] Available sensors counter=${counter != null} detector=${detector != null} accelerometer=${accelerometer != null} linearAcceleration=${linearAcceleration != null}")
+        Log.i(
+            TAG,
+            "[SENSOR] Available sensors counter=${counter != null} detector=${detector != null} " +
+                "accelerometer=${accelerometer != null} linearAcceleration=${linearAcceleration != null}"
+        )
+
         if (Build.VERSION.SDK_INT >= 29 &&
             ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACTIVITY_RECOGNITION)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            Log.w(TAG, "STEP_SENSOR_PERMISSION_DENIED using_accelerometer_fallback")
-            registerAccelerometerFallback()
+            Log.w(TAG, "STEP_SENSOR_PERMISSION_DENIED waiting_for_permission")
             return
         }
 
-        activeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-        source = if (activeSensor != null) "counter" else ""
-
-        if (activeSensor != null) {
-            Log.i(TAG, "[SENSOR] Selected sensor=TYPE_STEP_COUNTER")
-            Log.i(TAG, "[SENSOR] Active counting engine=hardware_step_counter")
-            eventCount = 0
+        // Priority 1: Hardware cumulative TYPE_STEP_COUNTER.
+        // Do NOT fall back just because the user is stationary (TYPE_STEP_COUNTER
+        // only emits when steps occur).
+        if (counter != null) {
+            activeSensor = counter
+            source = "counter"
             val success = sensorManager.registerListener(
                 this,
                 activeSensor,
-                SensorManager.SENSOR_DELAY_FASTEST
+                SensorManager.SENSOR_DELAY_NORMAL
             )
             listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
-            if (success) handler.postDelayed(deliveryCheck, 8000)
-            else registerDetector()
-            return
+            if (success) return
         }
+
         registerDetector()
     }
 
     private fun registerDetector() {
         sensorManager.unregisterListener(this)
         listenerRegistered = false
-        activeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
-        source = if (activeSensor != null) "detector" else ""
-        eventCount = 0
-        if (activeSensor != null) {
-            Log.i(TAG, "[SENSOR] Selected sensor=TYPE_STEP_DETECTOR")
-            Log.i(TAG, "[SENSOR] Active counting engine=hardware_step_detector")
+        val detector = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        if (detector != null) {
+            activeSensor = detector
+            source = "detector"
             detectorCount = 0
             val success = sensorManager.registerListener(
                 this,
                 activeSensor,
-                SensorManager.SENSOR_DELAY_FASTEST
+                SensorManager.SENSOR_DELAY_NORMAL
             )
             listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
-            if (success) handler.postDelayed(deliveryCheck, 8000)
-            else registerAccelerometerFallback()
-            return
+            if (success) return
         }
         registerAccelerometerFallback()
-    }
-
-    private fun verifyCounterDelivery() {
-        if (source == "counter") {
-            // A valid counter does not emit while stationary. If it emitted its
-            // initial value but never advances while the app is active, some
-            // Android devices expose a broken/non-updating counter. Fall back
-            // rather than leaving tracking permanently stuck.
-            if (eventCount == 0L) {
-                Log.w(TAG, "STEP_COUNTER_UNRESPONSIVE source=$source eventCount=$eventCount")
-                listenerRegistered = false
-                registerDetector()
-            } else if (
-                lastCounterAdvanceAtMs > 0L &&
-                android.os.SystemClock.elapsedRealtime() - lastCounterAdvanceAtMs > 20_000L
-            ) {
-                Log.w(
-                    TAG,
-                    "STEP_COUNTER_NOT_ADVANCING source=$source " +
-                        "lastAdvanceMs=${android.os.SystemClock.elapsedRealtime() - lastCounterAdvanceAtMs}"
-                )
-                listenerRegistered = false
-                registerDetector()
-            } else {
-                handler.postDelayed(deliveryCheck, 8000)
-            }
-        } else if (eventCount == 0L) {
-            Log.w(TAG, "STEP_SENSOR_EVENT_NOT_RECEIVED source=$source")
-            when (source) {
-                "detector" -> {
-                    listenerRegistered = false
-                    registerAccelerometerFallback()
-                }
-            }
-        }
     }
 
     private fun registerAccelerometerFallback() {
@@ -233,13 +302,10 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         source = "accelerometer"
         fallbackCount = 0
         if (activeSensor == null) {
-            Log.i(TAG, "[SENSOR] Accelerometer fallback: INACTIVE")
             Log.e(TAG, "STEP_SENSOR_UNAVAILABLE")
             return
         }
         Log.i(TAG, "[SENSOR] Accelerometer fallback: ACTIVE sensor=${activeSensor?.name}")
-        Log.i(TAG, "[SENSOR] Selected sensor=${activeSensor?.name}")
-        Log.i(TAG, "[SENSOR] Active counting engine=accelerometer_fallback")
         val success = sensorManager.registerListener(
             this,
             activeSensor,
@@ -252,36 +318,79 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         val timestampNs = event.timestamp
         if (timestampNs <= 0L) return
-        if (lastEventElapsedNs != 0L) {
-            val intervalMs = (timestampNs - lastEventElapsedNs) / 1_000_000L
-            if (intervalMs > 2000) Log.w(TAG, "STEP_SENSOR_EVENT_DELAYED source=$source intervalMs=$intervalMs")
-        }
         lastEventElapsedNs = timestampNs
 
         when (source) {
             "counter" -> {
                 val raw = event.values.firstOrNull()?.toLong() ?: return
-                val reset = lastRaw >= 0 && raw < lastRaw
-                if (reset) Log.i(TAG, "STEP_SENSOR_BASELINE_RESET")
-                if (raw != lastCounterValue) {
-                    lastCounterValue = raw
-                    lastCounterAdvanceAtMs = android.os.SystemClock.elapsedRealtime()
-                }
-                lastRaw = raw
-                eventCount++
-                handler.removeCallbacks(deliveryCheck)
-                handler.postDelayed(deliveryCheck, 8000)
-                broadcast(raw, reset)
+                handleCounterEvent(raw)
             }
             "detector" -> {
                 detectorCount++
-                eventCount++
-                handler.removeCallbacks(deliveryCheck)
-                handler.postDelayed(deliveryCheck, 8000)
-                broadcast(detectorCount, false)
+                handleDeltaEvent(1, detectorCount)
             }
             "accelerometer" -> detectAccelerometerStep(event)
         }
+    }
+
+    private fun handleCounterEvent(raw: Long) {
+        val today = todayDateKey()
+        val previousRaw = lastRaw
+        var delta = 0
+        val reset = previousRaw >= 0L && raw < previousRaw
+
+        if (storedDate != today) {
+            storedDate = today
+            hourlySteps.clear()
+            if (previousRaw >= 0L && raw >= previousRaw) {
+                baseline = previousRaw
+                delta = (raw - previousRaw).toInt().coerceAtLeast(0)
+                todaySteps = delta
+            } else {
+                baseline = raw
+                todaySteps = 0
+            }
+        } else if (previousRaw < 0L) {
+            baseline = raw - todaySteps
+            todaySteps = (raw - baseline).toInt().coerceIn(0, 999_999_999)
+            delta = todaySteps
+        } else if (reset) {
+            Log.i(TAG, "STEP_SENSOR_BASELINE_RESET")
+            baseline = raw - todaySteps
+        } else {
+            delta = (raw - previousRaw).toInt().coerceAtLeast(0)
+            todaySteps = (raw - baseline).toInt().coerceIn(0, 999_999_999)
+        }
+
+        lastRaw = raw
+        if (delta > 0) {
+            val hour = currentHour()
+            hourlySteps[hour] = (hourlySteps[hour] ?: 0) + delta
+        }
+        saveNativeState()
+        if (delta > 0) {
+            updateNotification()
+        }
+        broadcast(value = raw, delta = delta, reset = reset)
+    }
+
+    private fun handleDeltaEvent(delta: Int, rawCounterValue: Long) {
+        val today = todayDateKey()
+        if (storedDate != today) {
+            storedDate = today
+            hourlySteps.clear()
+            todaySteps = 0
+        }
+        if (delta > 0) {
+            todaySteps = (todaySteps + delta).coerceIn(0, 999_999_999)
+            val hour = currentHour()
+            hourlySteps[hour] = (hourlySteps[hour] ?: 0) + delta
+        }
+        saveNativeState()
+        if (delta > 0) {
+            updateNotification()
+        }
+        broadcast(value = rawCounterValue, delta = delta, reset = false)
     }
 
     private fun detectAccelerometerStep(event: SensorEvent) {
@@ -301,17 +410,13 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             sqrt((linearX * linearX + linearY * linearY + linearZ * linearZ).toDouble()).toFloat()
         }
         filteredMagnitude = 0.25f * magnitude + 0.75f * filteredMagnitude
-        Log.v(TAG, "[STEP] Raw sensor event magnitude=$magnitude filtered=$filteredMagnitude")
-        val now = SystemClockElapsedRealtimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (lastCandidateAt != 0L && now - lastCandidateAt > maximumIntervalMs) {
-            Log.i(TAG, "[STEP] Pending sequence discarded reason=timeout")
             pendingSteps = 0
             rhythmConfirmed = false
             lastCandidateAt = 0L
-            lastCandidateInterval = 0L
         }
         if (filteredMagnitude > upperThreshold) {
-            Log.i(TAG, "[STEP] Rejected movement reason=upper_threshold magnitude=$filteredMagnitude")
             resetPeak()
             return
         }
@@ -320,22 +425,19 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             peakDetected = true
             peakValue = filteredMagnitude
             peakAt = now
-            Log.v(TAG, "[STEP] Detected peak=$peakValue")
             return
         }
         if (peakDetected) {
-            peakValue = kotlin.math.max(peakValue, filteredMagnitude)
+            peakValue = max(peakValue, filteredMagnitude)
             if (filteredMagnitude < 0.6f) {
                 val peakToValley = peakValue - filteredMagnitude
                 if (peakToValley < 1.0f) {
-                    Log.i(TAG, "[STEP] Rejected movement reason=peak_valley peakToValley=$peakToValley")
                     resetPeak()
                     return
                 }
                 validateCandidate(now)
                 resetPeak()
             } else if (now - peakAt > maximumIntervalMs) {
-                Log.i(TAG, "[STEP] Rejected movement reason=peak_timeout")
                 resetPeak()
             }
         }
@@ -352,45 +454,36 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         if (lastCandidateAt != 0L &&
             (interval < minimumIntervalMs || interval > maximumIntervalMs)
         ) {
-            Log.i(TAG, "[STEP] Rejected movement reason=timing intervalMs=$interval")
             pendingSteps = 0
             rhythmConfirmed = false
             lastCandidateAt = 0L
-            lastCandidateInterval = 0L
             return
         }
-        if (lastCandidateAt != 0L) lastCandidateInterval = interval
         lastCandidateAt = now
-        Log.i(TAG, "[STEP] Candidate step intervalMs=$interval")
 
         if (rhythmConfirmed) {
             fallbackCount++
-            broadcast(fallbackCount, false)
-            Log.i(TAG, "[STEP] Confirmed step source=accelerometer count=$fallbackCount")
+            handleDeltaEvent(1, fallbackCount)
             return
         }
 
         pendingSteps++
-        Log.i(TAG, "[STEP] Pending steps=$pendingSteps")
         if (pendingSteps >= confirmationThreshold) {
-            fallbackCount += pendingSteps
+            val confirmed = pendingSteps
+            fallbackCount += confirmed
             pendingSteps = 0
             rhythmConfirmed = true
-            broadcast(fallbackCount, false)
-            Log.i(
-                TAG,
-                "[STEP] Confirmed step source=accelerometer count=$fallbackCount pendingBuffered=$confirmationThreshold"
-            )
+            handleDeltaEvent(confirmed, fallbackCount)
         }
     }
 
-    private fun SystemClockElapsedRealtimeMillis(): Long =
-        android.os.SystemClock.elapsedRealtime()
-
-    private fun broadcast(value: Long, reset: Boolean) {
-        Log.i(TAG, "STEP_SENSOR_EVENT_RECEIVED source=$source value=$value timestamp=${System.nanoTime()} reset=$reset")
+    private fun broadcast(value: Long, delta: Int, reset: Boolean) {
         val intent = Intent(ACTION_STEP_EVENT).setPackage(packageName)
         intent.putExtra(EXTRA_VALUE, value)
+        intent.putExtra(EXTRA_DELTA, delta)
+        intent.putExtra(EXTRA_TODAY_STEPS, todaySteps)
+        intent.putExtra(EXTRA_HOURLY_JSON, hourlyJsonString())
+        intent.putExtra(EXTRA_IS_SNAPSHOT, false)
         intent.putExtra(EXTRA_SOURCE, source)
         intent.putExtra(EXTRA_TIMESTAMP, System.nanoTime())
         intent.putExtra(EXTRA_RESET, reset)

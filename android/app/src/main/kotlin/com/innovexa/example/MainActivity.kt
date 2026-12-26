@@ -22,6 +22,10 @@ class MainActivity : FlutterFragmentActivity() {
             if (intent?.action != StepTrackingForegroundService.ACTION_STEP_EVENT) return
             val payload = mapOf(
                 "value" to (intent.getLongExtra(StepTrackingForegroundService.EXTRA_VALUE, 0)),
+                "delta" to (intent.getIntExtra(StepTrackingForegroundService.EXTRA_DELTA, -1)),
+                "todaySteps" to (intent.getIntExtra(StepTrackingForegroundService.EXTRA_TODAY_STEPS, -1)),
+                "hourlyJson" to (intent.getStringExtra(StepTrackingForegroundService.EXTRA_HOURLY_JSON) ?: "{}"),
+                "isSnapshot" to (intent.getBooleanExtra(StepTrackingForegroundService.EXTRA_IS_SNAPSHOT, false)),
                 "source" to (intent.getStringExtra(StepTrackingForegroundService.EXTRA_SOURCE) ?: "none"),
                 "timestamp" to (intent.getLongExtra(StepTrackingForegroundService.EXTRA_TIMESTAMP, 0)),
                 "reset" to (intent.getBooleanExtra(StepTrackingForegroundService.EXTRA_RESET, false))
@@ -58,6 +62,7 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(true)
                 }
                 "sensorDiagnostics" -> result.success(sensorDiagnostics())
+                "getStepSnapshot" -> result.success(StepTrackingForegroundService.readSnapshot(this))
                 else -> result.notImplemented()
             }
         }
@@ -70,6 +75,10 @@ class MainActivity : FlutterFragmentActivity() {
                 stepEventSink = events
                 registerStepReceiver()
                 startStepService()
+                val snapshot = StepTrackingForegroundService.readSnapshot(this@MainActivity)
+                if ((snapshot["todaySteps"] as? Int ?: 0) > 0) {
+                    events?.success(snapshot)
+                }
             }
 
             override fun onCancel(arguments: Any?) {

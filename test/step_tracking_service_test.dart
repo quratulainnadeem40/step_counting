@@ -323,4 +323,73 @@ void main() {
     await sensorController.close();
   });
 
+  test('permission denial stops even if accelerometer exists', () async {
+    SharedPreferences.setMockInitialValues({});
+    final service = StepTrackingService(
+      permissionStatus: () async => PermissionStatus.permanentlyDenied,
+      hasStepCounter: () async => true,
+      hasAccelerometer: () async => true,
+      stepCountStream: () => const Stream<int>.empty(),
+    );
+    final states = <StepTrackingState>[];
+    final subscription = service.stream.listen(states.add);
+
+    await service.start();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(states.last.status, StepTrackingStatus.permissionDenied);
+
+    await subscription.cancel();
+    await service.dispose();
+  });
+
+  test('native snapshot and delta events sync background steps accurately', () async {
+    final today = DateTime.now();
+    final dateKey =
+        '${today.year.toString().padLeft(4, '0')}-'
+        '${today.month.toString().padLeft(2, '0')}-'
+        '${today.day.toString().padLeft(2, '0')}';
+    SharedPreferences.setMockInitialValues({
+      'step_tracking_date': dateKey,
+      'step_tracking_today': 10,
+    });
+    final sensorController = StreamController<Map<String, Object?>>();
+    final service = StepTrackingService(
+      permissionStatus: () async => PermissionStatus.granted,
+      hasStepCounter: () async => true,
+      stepCountStream: () => sensorController.stream,
+    );
+    final states = <StepTrackingState>[];
+    final subscription = service.stream.listen(states.add);
+
+    await service.start();
+    sensorController.add({
+      'isSnapshot': true,
+      'date': dateKey,
+      'todaySteps': 35,
+      'hourlyJson': jsonEncode({'${today.hour}': 35}),
+    });
+    sensorController.add({
+      'value': 1,
+      'delta': 1,
+      'source': 'detector',
+      'todaySteps': 36,
+      'hourlyJson': jsonEncode({'${today.hour}': 36}),
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
+    final connected = states
+        .where(
+          (state) =>
+              state.status == StepTrackingStatus.connected &&
+              state.message == null,
+        )
+        .toList();
+    expect(connected.map((s) => s.steps), [35, 36]);
+
+    await subscription.cancel();
+    await service.dispose();
+    await sensorController.close();
+  });
+
 }
