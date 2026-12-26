@@ -79,7 +79,10 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     private lateinit var sensorManager: SensorManager
     private lateinit var nativePrefs: SharedPreferences
     private var activeSensor: Sensor? = null
+    private var detectorSensor: Sensor? = null
     private var source = "none"
+    private var counterHasEmitted = false
+    private var bridgedStepsSinceCounter = 0
     private var detectorCount = 0L
     private var fallbackCount = 0L
     private var lastRaw = -1L
@@ -261,19 +264,35 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         }
 
         // Priority 1: Hardware cumulative TYPE_STEP_COUNTER.
-        // Do NOT fall back just because the user is stationary (TYPE_STEP_COUNTER
-        // only emits when steps occur).
+        // Also register TYPE_STEP_DETECTOR (if available) as an instant bridge
+        // until TYPE_STEP_COUNTER emits its first event (some MTK/OEM hubs
+        // buffer the first ~8-12 steps before flushing TYPE_STEP_COUNTER).
         if (counter != null) {
             activeSensor = counter
             source = "counter"
+            counterHasEmitted = false
+            bridgedStepsSinceCounter = 0
             val success = sensorManager.registerListener(
                 this,
                 activeSensor,
-                SensorManager.SENSOR_DELAY_NORMAL
+                SensorManager.SENSOR_DELAY_FASTEST,
+                0
             )
             listenerRegistered = success
             Log.i(TAG, "STEP_SENSOR_REGISTERED source=$source success=$success")
-            if (success) return
+            if (success) {
+                if (detector != null) {
+                    detectorSensor = detector
+                    sensorManager.registerListener(
+                        this,
+                        detector,
+                        SensorManager.SENSOR_DELAY_FASTEST,
+                        0
+                    )
+                    Log.i(TAG, "STEP_SENSOR_BRIDGE_REGISTERED source=detector")
+                }
+                return
+            }
         }
 
         registerDetector()
@@ -325,16 +344,29 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         if (timestampNs <= 0L) return
         lastEventElapsedNs = timestampNs
 
-        when (source) {
-            "counter" -> {
+        when (event.sensor.type) {
+            Sensor.TYPE_STEP_COUNTER -> {
+                if (!counterHasEmitted) {
+                    counterHasEmitted = true
+                    detectorSensor?.let {
+                        sensorManager.unregisterListener(this, it)
+                        detectorSensor = null
+                        Log.i(TAG, "STEP_SENSOR_BRIDGE_UNREGISTERED counter_active")
+                    }
+                }
                 val raw = event.values.firstOrNull()?.toLong() ?: return
                 handleCounterEvent(raw)
             }
-            "detector" -> {
+            Sensor.TYPE_STEP_DETECTOR -> {
+                if (source == "counter" && counterHasEmitted) return
                 detectorCount++
-                handleDeltaEvent(1, detectorCount)
+                if (source == "counter") {
+                    bridgedStepsSinceCounter++
+                }
+                handleDeltaEvent(1, detectorCount, eventSource = "detector")
             }
-            "accelerometer" -> detectAccelerometerStep(event)
+            Sensor.TYPE_LINEAR_ACCELERATION,
+            Sensor.TYPE_ACCELEROMETER -> detectAccelerometerStep(event)
         }
     }
 
@@ -358,13 +390,24 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         } else if (previousRaw < 0L) {
             baseline = raw - todaySteps
             todaySteps = (raw - baseline).toInt().coerceIn(0, 999_999_999)
-            delta = todaySteps
+            // Keep any steps already bridged by TYPE_STEP_DETECTOR before the
+            // first counter event without double-counting them.
+            delta = 0
+            bridgedStepsSinceCounter = 0
         } else if (reset) {
             Log.i(TAG, "STEP_SENSOR_BASELINE_RESET")
             baseline = raw - todaySteps
+            bridgedStepsSinceCounter = 0
         } else {
-            delta = (raw - previousRaw).toInt().coerceAtLeast(0)
-            todaySteps = (raw - baseline).toInt().coerceIn(0, 999_999_999)
+            val rawDelta = (raw - previousRaw).toInt().coerceAtLeast(0)
+            delta = (rawDelta - bridgedStepsSinceCounter).coerceAtLeast(0)
+            bridgedStepsSinceCounter = 0
+            val counterToday = (raw - baseline).toInt().coerceIn(0, 999_999_999)
+            if (counterToday >= todaySteps) {
+                todaySteps = counterToday
+            } else {
+                baseline = raw - todaySteps
+            }
         }
 
         lastRaw = raw
@@ -376,10 +419,14 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         if (delta > 0) {
             updateNotification()
         }
-        broadcast(value = raw, delta = delta, reset = reset)
+        broadcast(value = raw, delta = delta, reset = reset, eventSource = "counter")
     }
 
-    private fun handleDeltaEvent(delta: Int, rawCounterValue: Long) {
+    private fun handleDeltaEvent(
+        delta: Int,
+        rawCounterValue: Long,
+        eventSource: String = source,
+    ) {
         val today = todayDateKey()
         if (storedDate != today) {
             storedDate = today
@@ -395,7 +442,12 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         if (delta > 0) {
             updateNotification()
         }
-        broadcast(value = rawCounterValue, delta = delta, reset = false)
+        broadcast(
+            value = rawCounterValue,
+            delta = delta,
+            reset = false,
+            eventSource = eventSource,
+        )
     }
 
     private fun detectAccelerometerStep(event: SensorEvent) {
@@ -482,14 +534,19 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         }
     }
 
-    private fun broadcast(value: Long, delta: Int, reset: Boolean) {
+    private fun broadcast(
+        value: Long,
+        delta: Int,
+        reset: Boolean,
+        eventSource: String = source,
+    ) {
         val intent = Intent(ACTION_STEP_EVENT).setPackage(packageName)
         intent.putExtra(EXTRA_VALUE, value)
         intent.putExtra(EXTRA_DELTA, delta)
         intent.putExtra(EXTRA_TODAY_STEPS, todaySteps)
         intent.putExtra(EXTRA_HOURLY_JSON, hourlyJsonString())
         intent.putExtra(EXTRA_IS_SNAPSHOT, false)
-        intent.putExtra(EXTRA_SOURCE, source)
+        intent.putExtra(EXTRA_SOURCE, eventSource)
         intent.putExtra(EXTRA_TIMESTAMP, System.nanoTime())
         intent.putExtra(EXTRA_RESET, reset)
         sendBroadcast(intent)

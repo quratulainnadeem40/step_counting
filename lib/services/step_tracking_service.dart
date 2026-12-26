@@ -438,10 +438,11 @@ class StepTrackingService {
         }
         _todaySteps = (_todaySteps + delta).clamp(0, 999999999);
         _baseline = 0;
-      } else if (previousRaw < 0) {
+      } else if (previousRaw < 0 ||
+          (_storedSource.isNotEmpty && _storedSource != source)) {
         _baseline = event - _todaySteps;
         _todaySteps = (event - _baseline).clamp(0, 999999999);
-        delta = _todaySteps;
+        delta = nativeToday != null ? 0 : _todaySteps;
       } else if (event < previousRaw) {
         // TYPE_STEP_COUNTER resets after a device reboot. Preserve the
         // persisted daily total and continue from the new hardware baseline.
