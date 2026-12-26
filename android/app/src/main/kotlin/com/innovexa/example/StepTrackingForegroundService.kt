@@ -192,10 +192,23 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
 
     private fun verifyCounterDelivery() {
         if (source == "counter") {
-            // A valid counter does not emit while stationary. Only an absence of
-            // the first event proves that this source is unusable.
+            // A valid counter does not emit while stationary. If it emitted its
+            // initial value but never advances while the app is active, some
+            // Android devices expose a broken/non-updating counter. Fall back
+            // rather than leaving tracking permanently stuck.
             if (eventCount == 0L) {
                 Log.w(TAG, "STEP_COUNTER_UNRESPONSIVE source=$source eventCount=$eventCount")
+                listenerRegistered = false
+                registerDetector()
+            } else if (
+                lastCounterAdvanceAtMs > 0L &&
+                android.os.SystemClock.elapsedRealtime() - lastCounterAdvanceAtMs > 20_000L
+            ) {
+                Log.w(
+                    TAG,
+                    "STEP_COUNTER_NOT_ADVANCING source=$source " +
+                        "lastAdvanceMs=${android.os.SystemClock.elapsedRealtime() - lastCounterAdvanceAtMs}"
+                )
                 listenerRegistered = false
                 registerDetector()
             } else {
