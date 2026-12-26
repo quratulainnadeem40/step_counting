@@ -302,7 +302,7 @@ class _LongestStreakCard extends StatelessWidget {
               ],
             ),
           ),
-          Text(
+          LocalizedText(
             _milestoneLabel(streak.longestStreak),
             style: TextStyle(
               color: AppColors.primaryOf(context),
@@ -383,7 +383,7 @@ class _CalendarCard extends StatelessWidget {
                   onPressed: onPrevious,
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
-                Text(
+                LocalizedText(
                   _monthLabel(month),
                   style: TextStyle(
                     color: AppColors.textOf(context),
@@ -526,7 +526,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextOf(context),
@@ -645,7 +645,7 @@ class _Milestones extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       streak.currentStreak >= milestone ? 'Unlocked' : 'Locked',
                       style: TextStyle(
                         color: streak.currentStreak >= milestone
@@ -804,7 +804,7 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, textAlign: TextAlign.center),
+            LocalizedText(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             ElevatedButton(onPressed: onRetry, child: LocalizedText('Retry')),
           ],

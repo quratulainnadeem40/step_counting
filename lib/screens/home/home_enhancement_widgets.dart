@@ -217,7 +217,7 @@ class _ActivityGridCardState extends State<ActivityGridCard> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
+              LocalizedText(
                 _weekday(day.date).substring(0, 3),
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
@@ -226,7 +226,7 @@ class _ActivityGridCardState extends State<ActivityGridCard> {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              LocalizedText(
                 day.hasRecord ? _compactNumber(day.steps) : '0',
                 maxLines: 1,
                 overflow: TextOverflow.clip,
@@ -594,7 +594,7 @@ class SevenDayChartCard extends StatelessWidget {
               const Spacer(),
               Column(
                 children: [
-                  Text(
+                  LocalizedText(
                     _number(total),
                     style: TextStyle(
                       color: AppColors.textOf(context),
@@ -748,7 +748,7 @@ class _MetricCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primaryOf(context)),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             value,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -779,7 +779,7 @@ class _SessionMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
+        LocalizedText(
           value,
           style: TextStyle(
             color: AppColors.textOf(context),

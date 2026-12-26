@@ -85,14 +85,14 @@ class _AchievementDetail extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   title,
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   value,
                   style: TextStyle(
                     color: AppColors.primaryOf(context),
@@ -100,7 +100,7 @@ class _AchievementDetail extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                LocalizedText(
                   description,
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),

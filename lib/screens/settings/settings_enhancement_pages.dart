@@ -338,7 +338,7 @@ class _AppLockPageState extends State<AppLockPage> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 14),
-            Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+            LocalizedText(_error!, style: const TextStyle(color: Colors.redAccent)),
           ],
           const SizedBox(height: 18),
           Container(

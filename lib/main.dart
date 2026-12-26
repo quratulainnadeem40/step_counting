@@ -932,7 +932,7 @@ class DateDropdown extends StatelessWidget {
                   .map(
                     (item) => DropdownMenuItem(
                       value: item,
-                      child: Text(
+                      child: LocalizedText(
                         item.toString().padLeft(2, '0'),
                         style: TextStyle(
                           color: AppColors.textOf(context),
@@ -990,7 +990,7 @@ class AgeCard extends StatelessWidget {
                     fontSize: 13,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   '$age ${AppStrings.translate(context, 'years')}',
                   style: TextStyle(
                     color: AppColors.textOf(context),
@@ -1047,7 +1047,7 @@ class HeightScreen extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                Text(
+                LocalizedText(
                   displayHeight,
                   style: TextStyle(
                     color: AppColors.textOf(context),
@@ -1058,7 +1058,7 @@ class HeightScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   displayUnit,
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
@@ -1140,7 +1140,7 @@ class WeightScreen extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                Text(
+                LocalizedText(
                   displayWeight.toStringAsFixed(1),
                   style: TextStyle(
                     color: AppColors.textOf(context),
@@ -1151,7 +1151,7 @@ class WeightScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   inKg ? 'KG' : 'LB',
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
@@ -1570,7 +1570,7 @@ class ReadyScreen extends StatelessWidget {
                           fontSize: 13,
                         ),
                       ),
-                      Text(
+                      LocalizedText(
                         dailyGoal,
                         style: TextStyle(
                           color: AppColors.textOf(context),
@@ -1586,7 +1586,7 @@ class ReadyScreen extends StatelessWidget {
           ),
           const Spacer(),
           if (errorText != null) ...[
-            Text(
+            LocalizedText(
               errorText!,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textOf(context), fontSize: 13),

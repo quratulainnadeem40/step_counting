@@ -202,7 +202,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
-            Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+            LocalizedText(_error!, style: const TextStyle(color: Colors.redAccent)),
           ],
           const SizedBox(height: 24),
           ElevatedButton(
@@ -785,7 +785,7 @@ class _WaterPreferencesPageState extends State<WaterPreferencesPage> {
                     }
                   },
                 ),
-                Text(
+                LocalizedText(
                   _waterLabel(_value.waterGoal, _value.waterUnit),
                   style: TextStyle(
                     color: AppColors.primaryOf(context),
@@ -1533,7 +1533,12 @@ class RateSharePage extends StatelessWidget {
             title: 'Share StepTrack',
             subtitle: 'Share the app through Android',
             onTap: () => SharePlus.instance.share(
-              ShareParams(text: 'Try StepTrack - Every Step Counts'),
+              ShareParams(
+                text: AppStrings.translate(
+                  context,
+                  'Try StepTrack - Every Step Counts',
+                ),
+              ),
             ),
           ),
         ],
@@ -1863,7 +1868,7 @@ class _ThemeChoice extends StatelessWidget {
             Icon(icon, color: AppColors.primaryOf(context)),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 title,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),

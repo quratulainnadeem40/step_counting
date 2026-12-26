@@ -695,7 +695,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              LocalizedText(
                 firstName,
                 style: TextStyle(
                   color: AppColors.textOf(context),
@@ -877,7 +877,7 @@ class _CompletionMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
+        LocalizedText(
           value,
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -1003,7 +1003,7 @@ class _StepCounterCard extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        LocalizedText(
                           steps.toString().replaceAllMapped(
                             RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
                             (match) => '${match[1]},',
@@ -1241,7 +1241,7 @@ class _CounterMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
+        LocalizedText(
           value,
           style: TextStyle(
             color: foreground ?? AppColors.textOf(context),
@@ -1339,7 +1339,7 @@ class _StatCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primaryOf(context), size: 22),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             value,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1941,7 +1941,7 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Center(
-            child: Text(
+            child: LocalizedText(
               firstName,
               style: TextStyle(
                 color: AppColors.textOf(context),

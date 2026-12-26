@@ -767,7 +767,7 @@ class _SummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             _number(summary.steps),
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1148,7 +1148,7 @@ class _DetailChip extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LocalizedText(
           value,
           style: TextStyle(
             color: AppColors.primaryOf(context),
@@ -1364,7 +1364,7 @@ class _ComparisonRow extends StatelessWidget {
           label,
           style: TextStyle(color: AppColors.secondaryTextOf(context)),
         ),
-        Text(
+        LocalizedText(
           value,
           style: TextStyle(
             color: AppColors.textOf(context),
@@ -1466,7 +1466,7 @@ class _StatCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primaryOf(context), size: 22),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             value,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1523,7 +1523,7 @@ class _BestDayCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LocalizedText(
                         _dateLabel(best.date),
                         style: TextStyle(
                           color: AppColors.textOf(context),
@@ -1605,7 +1605,7 @@ class _HistorySection extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              LocalizedText(
                                 _dateLabel(record.date),
                                 style: TextStyle(
                                   color: AppColors.textOf(context),
@@ -1820,7 +1820,7 @@ class _StreakSummaryCard extends StatelessWidget {
                         : AppColors.secondaryOf(context),
                     shape: BoxShape.circle,
                   ),
-                  child: Text(
+                  child: LocalizedText(
                     const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][date.weekday - 1],
                     style: TextStyle(
                       color: completed
@@ -1951,7 +1951,7 @@ class _HistoryDetailSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LocalizedText(
               _dateLabel(record.date),
               style: TextStyle(
                 color: AppColors.textOf(context),
@@ -1996,7 +1996,7 @@ class _DetailRow extends StatelessWidget {
             label,
             style: TextStyle(color: AppColors.secondaryTextOf(context)),
           ),
-          Text(
+          LocalizedText(
             value,
             style: TextStyle(
               color: AppColors.textOf(context),

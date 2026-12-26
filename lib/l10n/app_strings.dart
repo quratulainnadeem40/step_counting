@@ -412,6 +412,16 @@ abstract final class AppStrings {
     'Enabled': 'فعال',
     'Enable Notifications': 'اطلاعات فعال کریں',
     'StepTrack reminders': 'StepTrack یاد دہانییں',
+    'Rate StepTrack': 'StepTrack کو ریٹ کریں',
+    'Open the Android Play Store listing': 'Android Play Store کی لسٹنگ کھولیں',
+    'Share StepTrack': 'StepTrack شیئر کریں',
+    'Share the app through Android': 'Android کے ذریعے ایپ شیئر کریں',
+    'Try StepTrack - Every Step Counts': 'StepTrack آزمائیں - ہر قدم اہم ہے',
+    'Previous month has no recorded activity.': 'گزشتہ مہینہ میں کوئی سرگرمی ریکارڈ نہیں۔',
+    'Activity is steady compared with the previous month.':
+        'گزشتہ مہینہ کے مقابلے سرگرمی مستحکم ہے۔',
+    'No reliable walking duration available':
+        'قابل اعتماد چہل قدمی کی مدت دستیاب نہیں',
   };
 
   static String translate(BuildContext context, String source) {

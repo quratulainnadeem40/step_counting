@@ -167,7 +167,7 @@ class MonthlyComparisonCard extends StatelessWidget {
               color: AppColors.secondaryOf(context),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(
+            child: LocalizedText(
               previousMonth == 0
                   ? 'Previous month has no recorded activity.'
                   : difference >= 0
@@ -221,7 +221,7 @@ class WalkingSessionsHistoryCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LocalizedText(
                               _dateLabel(session.startedAt),
                               style: TextStyle(
                                 color: AppColors.textOf(context),
@@ -272,7 +272,7 @@ class AverageDurationCard extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
+            child: LocalizedText(
               averageMinutes == 0
                   ? 'No reliable walking duration available.'
                   : '$averageMinutes minutes per recorded day',
@@ -311,7 +311,7 @@ class ActivityInsightsCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     message,
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
@@ -346,14 +346,14 @@ class _RecordMetric extends StatelessWidget {
       children: [
         Icon(icon, color: AppColors.primaryOf(context)),
         const SizedBox(height: 10),
-        Text(
+        LocalizedText(
           value,
           style: TextStyle(
             color: AppColors.textOf(context),
             fontWeight: FontWeight.w800,
           ),
         ),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextOf(context),
@@ -376,11 +376,11 @@ class _ComparisonRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(color: AppColors.secondaryTextOf(context)),
         ),
-        Text(
+        LocalizedText(
           value,
           style: TextStyle(
             color: AppColors.textOf(context),
@@ -411,7 +411,7 @@ class _Legend extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextOf(context),
@@ -440,7 +440,7 @@ class _ReportCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: TextStyle(
               color: AppColors.textOf(context),

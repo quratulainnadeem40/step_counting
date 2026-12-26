@@ -254,7 +254,7 @@ class _GoalCompletionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   '${_date(completion.date)} · '
                   '${_number(completion.progress)} / '
                   '${_number(completion.goal)} $unit',
@@ -398,7 +398,7 @@ class _CategorySectionState extends State<_CategorySection> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       _categoryTitle(widget.category),
                       style: TextStyle(
                         color: AppColors.textOf(context),
@@ -504,7 +504,7 @@ class _AchievementBadge extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            LocalizedText(
               achievement.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -515,7 +515,7 @@ class _AchievementBadge extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            LocalizedText(
               achievement.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -538,7 +538,7 @@ class _AchievementBadge extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 5),
-            Text(
+            LocalizedText(
               unlocked ? 'Unlocked' : 'In progress',
               style: TextStyle(
                 color: unlocked
@@ -610,7 +610,7 @@ class _AchievementDetails extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              LocalizedText(
                 achievement.title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -620,7 +620,7 @@ class _AchievementDetails extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              LocalizedText(
                 achievement.description,
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -698,7 +698,7 @@ class _DetailRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -706,7 +706,7 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          LocalizedText(
             value,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -776,7 +776,7 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, textAlign: TextAlign.center),
+            LocalizedText(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             ElevatedButton(onPressed: onRetry, child: LocalizedText('Retry')),
           ],
