@@ -1648,7 +1648,7 @@ class _ActivityMetric extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              LocalizedText(
                 value,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -1657,7 +1657,7 @@ class _ActivityMetric extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
+              LocalizedText(
                 label,
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
@@ -1980,14 +1980,14 @@ class _DetailTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
+            child: LocalizedText(
               label,
               style: TextStyle(color: AppColors.secondaryTextOf(context)),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: LocalizedText(
               value,
               textAlign: TextAlign.right,
               style: TextStyle(
@@ -2051,7 +2051,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              LocalizedText(
                 _status.isGranted ? 'Notifications are enabled.' : 'Enable optional reminders to keep your walking habit going.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.secondaryTextOf(context)),
@@ -2059,7 +2059,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               const SizedBox(height: 18),
               ElevatedButton(
                 onPressed: _status.isGranted ? null : _request,
-                child: Text(
+                child: LocalizedText(
                   _status.isGranted ? 'Enabled' : 'Enable Notifications',
                 ),
               ),
@@ -2154,14 +2154,14 @@ class _WidgetPreview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   title,
                   style: TextStyle(
                     color: AppColors.textOf(context),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   subtitle,
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
@@ -2171,7 +2171,7 @@ class _WidgetPreview extends StatelessWidget {
               ],
             ),
           ),
-          Text(
+          LocalizedText(
             value,
             style: TextStyle(
               color: AppColors.primaryOf(context),

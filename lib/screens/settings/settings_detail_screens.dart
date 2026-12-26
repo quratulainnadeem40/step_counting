@@ -1418,13 +1418,13 @@ class HelpSupportPage extends StatelessWidget {
             .map(
               (item) => ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: Text(
+                title: LocalizedText(
                   item.$1,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 childrenPadding: const EdgeInsets.only(bottom: 14),
                 children: [
-                  Text(
+                  LocalizedText(
                     item.$2,
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
@@ -1589,7 +1589,10 @@ class _MeasurementSlider extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+              LocalizedText(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               LocalizedText(
                 valueLabel ?? '${value.toStringAsFixed(1)} $unit',
                 style: TextStyle(
@@ -1627,8 +1630,11 @@ class _InfoTile extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
+          LocalizedText(label),
+          LocalizedText(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
         ],
       ),
     );
@@ -1685,7 +1691,7 @@ class _ChoiceTile extends StatelessWidget {
             Icon(icon, color: AppColors.primaryOf(context)),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 title,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -1719,7 +1725,7 @@ class _UnitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1730,7 +1736,8 @@ class _UnitSection extends StatelessWidget {
           SegmentedButton<String>(
             segments: options
                 .map(
-                  (option) => ButtonSegment(value: option, label: Text(option)),
+                  (option) =>
+                      ButtonSegment(value: option, label: LocalizedText(option)),
                 )
                 .toList(),
             selected: {selected},
@@ -1756,12 +1763,12 @@ class _StatusRow extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: LocalizedText(
             label,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
-        Text(
+        LocalizedText(
           granted ? 'Granted' : 'Denied',
           style: TextStyle(
             color: granted ? AppColors.primaryOf(context) : Colors.redAccent,
@@ -1797,7 +1804,7 @@ class _SwitchTile extends StatelessWidget {
       child: Column(
         children: [
           SwitchListTile(
-            title: Text(
+            title: LocalizedText(
               title,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -1904,7 +1911,7 @@ class _ActionTile extends StatelessWidget {
                 ? Colors.redAccent
                 : AppColors.primaryOf(context),
           ),
-          title: Text(
+          title: LocalizedText(
             title,
             style: TextStyle(
               color: destructive ? Colors.redAccent : AppColors.textOf(context),
@@ -1913,7 +1920,7 @@ class _ActionTile extends StatelessWidget {
           ),
           subtitle: subtitle == null
               ? null
-              : Text(
+              : LocalizedText(
                   subtitle!,
                   style: TextStyle(color: AppColors.secondaryTextOf(context)),
                 ),
@@ -1955,11 +1962,11 @@ class _WidgetPreview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   title,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                Text(
+                LocalizedText(
                   value,
                   style: TextStyle(
                     color: AppColors.secondaryTextOf(context),
@@ -1986,7 +1993,7 @@ class _InfoBanner extends StatelessWidget {
         color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
+      child: LocalizedText(
         text,
         style: TextStyle(color: AppColors.textOf(context), height: 1.45),
       ),
@@ -2003,8 +2010,8 @@ Future<bool> showConfirm(
   final result = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      title: Text(title),
-      content: Text(description),
+      title: LocalizedText(title),
+      content: LocalizedText(description),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
@@ -2013,7 +2020,7 @@ Future<bool> showConfirm(
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
           onPressed: () => Navigator.pop(context, true),
-          child: Text(confirm),
+          child: LocalizedText(confirm),
         ),
       ],
     ),

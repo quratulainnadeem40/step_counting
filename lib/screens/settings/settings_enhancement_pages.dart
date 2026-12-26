@@ -173,7 +173,7 @@ class _ReminderSchedulePageState extends State<ReminderSchedulePage> {
                 final day = index + 1;
                 final selected = _value.reminderDays.contains(day);
                 return FilterChip(
-                  label: Text(_weekday(day)),
+                  label: LocalizedText(_weekday(day)),
                   selected: selected,
                   selectedColor: AppColors.secondaryOf(context),
                   checkmarkColor: AppColors.primaryOf(context),

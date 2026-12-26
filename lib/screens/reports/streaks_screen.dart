@@ -354,7 +354,7 @@ class _CalendarCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   weekly ? 'Weekly Streak' : 'Monthly Streak',
                   style: TextStyle(
                     color: AppColors.textOf(context),

@@ -92,12 +92,18 @@ class _StepTrackAppState extends State<StepTrackApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(settings.accessibilityTextScale),
-        ),
-        child: child!,
-      ),
+      builder: (context, child) {
+        final isRtl = settings.localeCode == 'ur';
+        return Directionality(
+          textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(settings.accessibilityTextScale),
+            ),
+            child: child!,
+          ),
+        );
+      },
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : _initializationError != null
@@ -142,11 +148,11 @@ class StartupErrorScreen extends StatelessWidget {
             children: [
               const Icon(Icons.error_outline_rounded, size: 48),
               const SizedBox(height: 16),
-              Text(message, textAlign: TextAlign.center),
+              LocalizedText(message, textAlign: TextAlign.center),
               const SizedBox(height: 18),
               ElevatedButton(
                 onPressed: () async => onRetry(),
-                child: const Text('Retry'),
+                child: const LocalizedText('Retry'),
               ),
             ],
           ),
@@ -1263,7 +1269,7 @@ class UnitButton extends StatelessWidget {
               : null,
         ),
         alignment: Alignment.center,
-        child: Text(
+        child: LocalizedText(
           label,
           style: TextStyle(
             color: selected
@@ -1346,9 +1352,9 @@ class DailyGoalScreen extends StatelessWidget {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            hintText: 'e.g. 7,500',
-            suffixText: 'steps',
+          decoration: InputDecoration(
+            hintText: AppStrings.translate(context, 'e.g. 7,500'),
+            suffixText: AppStrings.translate(context, 'steps'),
           ),
         ),
         actions: [

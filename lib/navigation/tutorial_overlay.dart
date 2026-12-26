@@ -246,7 +246,7 @@ class _TutorialCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LocalizedText(
                         step.title,
                         style: const TextStyle(
                           fontSize: 18,
@@ -269,7 +269,7 @@ class _TutorialCard extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onClose,
-                  tooltip: 'Close tutorial',
+                  tooltip: AppStrings.translate(context, 'Close tutorial'),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.secondaryOf(context),
                     foregroundColor: AppColors.primaryOf(context),
@@ -279,7 +279,7 @@ class _TutorialCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
+            LocalizedText(
               step.description,
               style: TextStyle(
                 color: AppColors.textOf(context),
@@ -309,7 +309,7 @@ class _TutorialCard extends StatelessWidget {
                     minimumSize: const Size(88, 56),
                   ),
                   onPressed: isLast ? onGetStarted : onNext,
-                  child: Text(
+                  child: LocalizedText(
                     isLast ? 'Finish' : 'Next',
                     style: const TextStyle(decoration: TextDecoration.none),
                   ),

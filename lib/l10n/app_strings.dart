@@ -119,7 +119,6 @@ abstract final class AppStrings {
     "Let's Track Your Steps": 'آئیے قدم گننا شروع کریں',
     'A couple of permissions help StepTrack work smoothly.':
         'چند اجازتیں StepTrack کو درست کام کرنے میں مدد دیتی ہیں۔',
-    'Physical Activity': 'جسمانی سرگرمی',
     'Personal Information': 'ذاتی معلومات',
     'Profile, birthday, height and weight':
         'پروفائل، تاریخِ پیدائش، قد اور وزن',
@@ -312,6 +311,107 @@ abstract final class AppStrings {
     'Compatible step counter unavailable':
         'موافق قدم گننے والا سینسر دستیاب نہیں',
     'Checking sensor availability...': 'سینسر کی دستیابی چیک کی جا رہی ہے...',
+    'Require Device Authentication': 'ڈیوائس کی تصدیق لازم کریں',
+    'Use Android biometric or device credential when opening the app':
+        'ایپ کھولتے وقت Android بایومٹرک یا ڈیوائس اسناد استعمال کریں',
+    'App lock is optional and uses Android device authentication. StepTrack does not store your biometric data.':
+        'ایپ لاک اختیاری ہے اور Android ڈیوائس کی تصدیق استعمال کرتا ہے۔ StepTrack آپ کا بایومٹرک ڈیٹا محفوظ نہیں کرتا۔',
+    'Selected days are used by enabled walking, summary, motivation and water reminders.':
+        'منتخب دن فعال چہل قدمی، خلاصہ، حوصلہ افزائی اور پانی کی یاد دہانیوں کے لیے استعمال ہوتے ہیں۔',
+    'StepTrack currently stores activity, profile and preferences locally. No advertising or analytics SDK is included.':
+        'StepTrack فی الحال سرگرمی، پروفائل اور ترجیحات مقامی طور پر محفوظ کرتا ہے۔ اشتہاری یا تجزیاتی SDK شامل نہیں ہے۔',
+    'The selected preview preference is saved. Android native widgets must still be added from the Home Screen widget menu.':
+        'منتخب پیش نظارہ کی ترجیح محفوظ ہوگئی ہے۔ Android کے مقامی ویجٹس اب بھی ہوم اسکرین کے ویجٹ مینو سے شامل کرنے ہوں گے۔',
+    'Share feedback through Android. StepTrack does not send feedback automatically.':
+        'Android کے ذریعے رائے شیئر کریں۔ StepTrack خود بخود رائے نہیں بھیجتا۔',
+    'No verified walking sessions have been saved.':
+        'کوئی تصدیق شدہ چہل قدمی کا دور محفوظ نہیں کیا گیا۔',
+    'Reminder days': 'یاد دہانی کے دن',
+    'Week': 'ہفتہ',
+    'M': 'پ',
+    'T': 'م',
+    'W': 'ب',
+    'F': 'ج',
+    'S': 'ہ',
+    'Achievement details': 'کامیابی کی تفصیلات',
+    'Unable to restore saved app data.': 'محفوظ ایپ ڈیٹا بحال نہیں ہو سکا۔',
+    'Daily Walking Reminder': 'روزانہ چہل قدمی کی یاد دہانی',
+    'Goal Completion Notification': 'ہدف مکمل ہونے کی اطلاع',
+    'Daily Activity Summary': 'روزانہ سرگرمی کا خلاصہ',
+    'Walking Motivation Reminder': 'چہل قدمی کی حوصلہ افزائی کی یاد دہانی',
+    'Granted': 'اجازت دی گئی',
+    'Denied': 'انکار کردیا گیا',
+    'Physical Activity Permission': 'جسمانی سرگرمی کی اجازت',
+    'Notification Permission': 'اطلاعات کی اجازت',
+    'Sensor Availability': 'سینسر کی دستیابی',
+    'Daily Water Goal': 'روزانہ پانی کا ہدف',
+    'Water Unit': 'پانی کی اکائی',
+    'Milliliters': 'ملی لیٹر',
+    'Fluid Ounces': 'فلوئڈ اونس',
+    'Reminder Interval': 'یاد دہانی کا وقفہ',
+    'Personal Details': 'ذاتی معلومات',
+    'Birthday': 'تاریخ پیدائش',
+    'Height': 'قد',
+    'Weight': 'وزن',
+    'Gender': 'صنف',
+    'Age': 'عمر',
+    'Why is permission required?': 'اجازت کیوں درکار ہے؟',
+    'Physical activity permission allows Android to provide sensor data.':
+        'جسمانی سرگرمی کی اجازت Android کو سینسر ڈیٹا فراہم کرنے دیتی ہے۔',
+    'How do I add widgets?': 'میں ویجٹس کیسے شامل کروں؟',
+    'Long press your Android Home Screen, choose Widgets, then select StepTrack.':
+        'Android ہوم اسکرین کو دیر تک دبائیں، ویجٹس منتخب کریں، پھر StepTrack چنیں۔',
+    'What if the sensor is unavailable?': 'اگر سینسر دستیاب نہ ہو تو کیا کریں؟',
+    'Check Android permission, sensor support and restart the app.':
+        'Android کی اجازت، سینسر کی سپورٹ اور ایپ دوبارہ شروع کرنے کی جانچ کریں۔',
+    'StepTrack is a local-first walking and activity companion. The app does not display advertisements or subscriptions.':
+        'StepTrack مقامی طور پر محفوظ رہنے والا چہل قدمی اور سرگرمی کا ساتھی ہے۔ ایپ اشتہارات یا سبسکرپشن نہیں دکھاتی۔',
+    'Developer information: StepTrack application. Terms and conditions are provided with the app release.':
+        'ڈویلپر کی معلومات: StepTrack ایپلیکیشن۔ شرائط و ضوابط ایپ ریلیز کے ساتھ فراہم کیے گئے ہیں۔',
+    'Mon': 'پیر',
+    'Tue': 'منگل',
+    'Wed': 'بدھ',
+    'Thu': 'جمعرات',
+    'Fri': 'جمعہ',
+    'Sat': 'ہفتہ',
+    'Sun': 'اتوار',
+    'Weekly Streak': 'ہفتہ وار تسلسل',
+    'Monthly Streak': 'ماہانہ تسلسل',
+    'Welcome to Home': 'ہوم میں خوش آمدید',
+    'Home Step Counter': 'ہوم قدم شمار',
+    'Your Home dashboard brings today’s walking and wellness information together.':
+        'آپ کا ہوم ڈیش بورڈ آج کی چہل قدمی اور تندرستی کی معلومات ایک جگہ دکھاتا ہے۔',
+    'Track your daily steps automatically and monitor your walking progress.':
+        'اپنے روزانہ قدم خودکار طور پر شمار کریں اور چہل قدمی کی پیش رفت دیکھیں۔',
+    'Set your daily walking goal and see how much remains.':
+        'اپنا روزانہ چہل قدمی کا ہدف مقرر کریں اور باقی مقدار دیکھیں۔',
+    'Add water entries and monitor your daily hydration progress.':
+        'پانی کے اندراجات شامل کریں اور روزانہ پانی پینے کی پیش رفت دیکھیں۔',
+    'Explore daily, weekly and monthly activity reports.':
+        'روزانہ، ہفتہ وار اور ماہانہ سرگرمی کی رپورٹس دیکھیں۔',
+    'Review verified goal achievements and personal records.':
+        'تصدیق شدہ ہدف کی کامیابیاں اور ذاتی ریکارڈ دیکھیں۔',
+    'Keep your verified walking streak growing one completed day at a time.':
+        'اپنا تصدیق شدہ چہل قدمی کا تسلسل ہر مکمل دن کے ساتھ بڑھاتے رہیں۔',
+    'Manage personal information, goals, notifications and preferences.':
+        'ذاتی معلومات، اہداف، اطلاعات اور ترجیحات کا انتظام کریں۔',
+    'Close tutorial': 'ٹیوٹوریل بند کریں',
+    'Daily Walking': 'روزانہ چہل قدمی',
+    'Improve Daily Activity': 'روزانہ سرگرمی بہتر کریں',
+    'Build a Walking Habit': 'چہل قدمی کی عادت بنائیں',
+    'General Fitness': 'عمومی تندرستی',
+    'Physical Activity': 'جسمانی سرگرمی',
+    'Count your steps throughout the day and keep your progress up to date.':
+        'دن بھر اپنے قدم شمار کریں اور پیش رفت تازہ رکھیں۔',
+    'Get gentle reminders to move. This permission is optional.':
+        'حرکت کی ہلکی یاد دہانی حاصل کریں۔ یہ اجازت اختیاری ہے۔',
+    'e.g. 7,500': 'مثلاً 7,500',
+    'Notifications are enabled.': 'اطلاعات فعال ہیں۔',
+    'Enable optional reminders to keep your walking habit going.':
+        'اپنی چہل قدمی کی عادت جاری رکھنے کے لیے اختیاری یاد دہانییں فعال کریں۔',
+    'Enabled': 'فعال',
+    'Enable Notifications': 'اطلاعات فعال کریں',
+    'StepTrack reminders': 'StepTrack یاد دہانییں',
   };
 
   static String translate(BuildContext context, String source) {
@@ -322,6 +422,11 @@ abstract final class AppStrings {
     if (locale == null || locale.localeName != 'ur') return source;
     if (_urdu.containsKey(source)) return _urdu[source]!;
     var translated = source
+        .replaceAll('Birthday:', 'تاریخ پیدائش:')
+        .replaceAll('Reminder time:', 'یاد دہانی کا وقت:')
+        .replaceAll('Data operation failed:', 'ڈیٹا کارروائی ناکام ہوگئی:')
+        .replaceAll('PDF export failed.', 'PDF برآمد کرنے میں ناکامی ہوئی۔')
+        .replaceAll('CSV export failed.', 'CSV برآمد کرنے میں ناکامی ہوئی۔')
         .replaceAll('PDF export failed.', 'PDF برآمد کرنے میں ناکامی ہوئی۔')
         .replaceAll('CSV export failed.', 'CSV برآمد کرنے میں ناکامی ہوئی۔')
         .replaceAll('Data operation failed:', 'ڈیٹا کارروائی ناکام ہوگئی:')

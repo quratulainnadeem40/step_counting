@@ -1105,7 +1105,7 @@ class _SelectedBarDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             periodLabel(point),
             style: TextStyle(
               color: AppColors.textOf(context),
