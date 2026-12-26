@@ -176,7 +176,11 @@ void main() {
 
     expect(
       states
-          .where((state) => state.status == StepTrackingStatus.connected)
+          .where(
+            (state) =>
+                state.status == StepTrackingStatus.connected &&
+                state.message == null,
+          )
           .map((state) => state.steps),
       [20, 21, 24],
     );
@@ -224,7 +228,11 @@ void main() {
 
       expect(
         states
-            .where((state) => state.status == StepTrackingStatus.connected)
+            .where(
+              (state) =>
+                  state.status == StepTrackingStatus.connected &&
+                  state.message == null,
+            )
             .map((state) => state.steps),
         [20, 23],
       );
@@ -265,7 +273,11 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
     final connected = states
-        .where((state) => state.status == StepTrackingStatus.connected)
+        .where(
+          (state) =>
+              state.status == StepTrackingStatus.connected &&
+              state.message == null,
+        )
         .toList();
     expect(connected.map((state) => state.steps), [51, 52]);
     expect(connected.last.hourlySteps.values.fold(0, (a, b) => a + b), 2);

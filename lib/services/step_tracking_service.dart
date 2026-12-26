@@ -154,24 +154,28 @@ class StepTrackingService {
       );
 
       await _subscription?.cancel();
-      _sensorTimeout = Timer(_sensorTimeoutDuration, () {
-        debugPrint(
-          'Step sensor registered; no hardware event received within '
-          '${_sensorTimeoutDuration.inMilliseconds}ms.',
-        );
-        _controller.add(
-          StepTrackingState(
-            steps: _todaySteps,
-            status: StepTrackingStatus.connected,
-            message: 'Sensor registered. Waiting for the first hardware event.',
-          ),
-        );
-      });
+      _sensorTimeout?.cancel();
       _subscription = _stepCountStream().listen(
         _onStepCount,
         onError: _onError,
         onDone: _onDone,
       );
+      // TYPE_STEP_COUNTER may not emit while the device is stationary.
+      // Stream registration is sufficient to leave initializing; hardware
+      // events will replace this state as soon as they arrive.
+      _controller.add(
+        StepTrackingState(
+          steps: _todaySteps,
+          status: StepTrackingStatus.connected,
+          message: 'Sensor registered. Waiting for the first hardware event.',
+        ),
+      );
+      _sensorTimeout = Timer(_sensorTimeoutDuration, () {
+        debugPrint(
+          'Step sensor registered; no hardware event received within '
+          '${_sensorTimeoutDuration.inMilliseconds}ms.',
+        );
+      });
     } on Object catch (error) {
       _sensorTimeout?.cancel();
       _controller.add(
