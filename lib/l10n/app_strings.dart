@@ -5,6 +5,34 @@ abstract final class AppStrings {
   static const Map<String, String> _urdu = {
     'Home': 'گھر',
     'Reports': 'رپورٹس',
+    'Activity Reports': 'سرگرمی کی رپورٹس',
+    'Track your walking progress': 'اپنی چہل قدمی کی پیش رفت دیکھیں',
+    'Activity Graph': 'سرگرمی کا گراف',
+    'Tap a point for details': 'تفصیل کے لیے کسی نقطے پر دبائیں',
+    'No activity available for this period.': 'اس مدت کے لیے کوئی سرگرمی دستیاب نہیں۔',
+    'Total Steps': 'کل قدم',
+    'Not completed': 'مکمل نہیں',
+    'Active days': 'فعال دن',
+    'This Week': 'اس ہفتے',
+    'Last Week': 'گزشتہ ہفتے',
+    'Activity Statistics': 'سرگرمی کے اعداد و شمار',
+    'Est. Calories': 'تخمینی کیلوری',
+    'No recorded day in this period.': 'اس مدت میں کوئی ریکارڈ شدہ دن نہیں۔',
+    'Goal completed': 'ہدف مکمل ہوگیا',
+    'Goal in progress': 'ہدف جاری ہے',
+    'No historical activity recorded for this period.':
+        'اس مدت کے لیے کوئی تاریخی سرگرمی ریکارڈ نہیں کی گئی۔',
+    'Achievements': 'کامیابیاں',
+    'Create a PDF report and share it':
+        'PDF رپورٹ بنائیں اور اسے شیئر کریں',
+    'Estimated calories': 'تخمینی کیلوری',
+    'No activity recorded for this period':
+        'اس مدت کے لیے کوئی سرگرمی ریکارڈ نہیں کی گئی',
+    'average steps per recorded day': 'فی ریکارڈ شدہ دن اوسط قدم',
+    'goals completed': 'ہدف مکمل ہوئے',
+    'Activity is steady compared with last week':
+        'گزشتہ ہفتے کے مقابلے سرگرمی برقرار ہے',
+    'Activity improved by': 'سرگرمی میں بہتری ہوئی',
     'Settings': 'ترتیبات',
     'Continue': 'جاری رکھیں',
     'Back': 'پیچھے',
@@ -26,9 +54,16 @@ abstract final class AppStrings {
     'Urdu': 'اردو',
     'Save': 'محفوظ کریں',
     'Cancel': 'منسوخ کریں',
+    'Set Goal': 'ہدف مقرر کریں',
+    'Unlock': 'غیر مقفل کریں',
+    'Add': 'شامل کریں',
     'Retry': 'دوبارہ کوشش کریں',
     'Close': 'بند کریں',
     'Profile': 'پروفائل',
+    'Save Profile': 'پروفائل محفوظ کریں',
+    'Custom Step Goal': 'حسبِ ضرورت قدموں کا ہدف',
+    'Open Android App Settings': 'Android ایپ کی ترتیبات کھولیں',
+    'Manage Android Permissions': 'Android اجازتوں کا انتظام کریں',
     'Notifications': 'اطلاعات',
     'Privacy': 'رازداری',
     'About': 'کے بارے میں',
@@ -145,6 +180,60 @@ abstract final class AppStrings {
     'Export report': 'رپورٹ برآمد کریں',
     'Could not load activity records.': 'سرگرمی کے ریکارڈ لوڈ نہیں ہو سکے۔',
     'Today': 'آج',
+    'Daily Activity': 'روزانہ سرگرمی',
+    'Tap a square for details': 'تفصیل کے لیے خانے پر دبائیں',
+    'No saved record': 'کوئی محفوظ ریکارڈ نہیں',
+    'No record': 'کوئی ریکارڈ نہیں',
+    'Walking Session': 'چہل قدمی کا دور',
+    'Session in progress': 'دور جاری ہے',
+    'Session paused': 'دور موقوف ہے',
+    'Start a verified sensor session': 'تصدیق شدہ سینسر دور شروع کریں',
+    'Active time': 'فعال وقت',
+    'Session': 'دور',
+    'TODAY\'S STEPS': 'آج کے قدم',
+    'INITIALIZING SENSOR...': 'سینسر شروع کیا جا رہا ہے...',
+    'In progress': 'جاری ہے',
+    "Today's Activity": 'آج کی سرگرمی',
+    'Duration': 'مدت',
+    'Water Goal Completed!': 'پانی کا ہدف مکمل ہوگیا!',
+    'Step Goal Completed!': 'قدموں کا ہدف مکمل ہوگیا!',
+    'Every step counts. Ready to set your next goal?':
+        'ہر قدم اہم ہے۔ کیا آپ اگلا ہدف مقرر کرنا چاہتے ہیں؟',
+    'Great progress. Would you like to review your next daily water goal?':
+        'بہت اچھی پیش رفت۔ کیا آپ اپنے اگلے روزانہ پانی کے ہدف کا جائزہ لینا چاہیں گے؟',
+    'Review Next Goal': 'اگلا ہدف دیکھیں',
+    'Review Water Goal': 'پانی کا ہدف دیکھیں',
+    'Not now': 'ابھی نہیں',
+    'Choose your daily goal': 'اپنا روزانہ ہدف منتخب کریں',
+    'Custom Goal': 'حسبِ ضرورت ہدف',
+    'Add water': 'پانی شامل کریں',
+    'Custom Amount': 'حسبِ ضرورت مقدار',
+    'Every Step Makes a Difference': 'ہر قدم فرق پیدا کرتا ہے',
+    'Keep moving. You are making progress.':
+        'حرکت جاری رکھیں۔ آپ پیش رفت کر رہے ہیں۔',
+    'Daily goal completed. You made every step count!':
+        'روزانہ ہدف مکمل ہوگیا۔ آپ نے ہر قدم کو اہم بنایا!',
+    'You are halfway there. Keep your momentum going.':
+        'آپ آدھا راستہ طے کر چکے ہیں۔ رفتار برقرار رکھیں۔',
+    'Every step makes a difference. Keep moving forward.':
+        'ہر قدم فرق پیدا کرتا ہے۔ آگے بڑھتے رہیں۔',
+    'No saved activity is available for the last seven days.':
+        'آخری سات دنوں کی کوئی محفوظ سرگرمی دستیاب نہیں۔',
+    'Hourly activity appears when the Android sensor provides reliable hourly data.':
+        'جب Android سینسر قابل اعتماد گھنٹہ وار ڈیٹا فراہم کرتا ہے تو گھنٹہ وار سرگرمی دکھائی دیتی ہے۔',
+    'Avg.': 'اوسط',
+    'Jan': 'جنوری',
+    'Feb': 'فروری',
+    'Mar': 'مارچ',
+    'Apr': 'اپریل',
+    'May': 'مئی',
+    'Jun': 'جون',
+    'Jul': 'جولائی',
+    'Aug': 'اگست',
+    'Sep': 'ستمبر',
+    'Oct': 'اکتوبر',
+    'Nov': 'نومبر',
+    'Dec': 'دسمبر',
     'Daily': 'روزانہ',
     'Weekly': 'ہفتہ وار',
     'Monthly': 'ماہانہ',
@@ -174,6 +263,28 @@ abstract final class AppStrings {
     'Preview and Android widget instructions':
         'پیش نظارہ اور Android ویجٹ کی ہدایات',
     'Interface sounds and vibration': 'انٹرفیس کی آواز اور تھرتھراہٹ',
+    'Interface Sounds': 'انٹرفیس کی آوازیں',
+    'Play a subtle sound for supported actions': 'معاون کارروائیوں کے لیے ہلکی آواز چلائیں',
+    'Haptic Feedback': 'تھرتھراہٹ کی प्रतिक्रिया',
+    'Use device vibration for key actions': 'اہم کارروائیوں کے لیے ڈیوائس کی تھرتھراہٹ استعمال کریں',
+    'Every day': 'ہر روز',
+    'Weekdays': 'ہفتہ کے دن',
+    'Custom': 'حسبِ ضرورت',
+    'Widget size': 'ویجٹ کا حجم',
+    'Primary metric': 'بنیادی پیمائش',
+    'Text size': 'متن کا حجم',
+    'Share Feedback': 'رائے شیئر کریں',
+    'Refresh activity': 'سرگرمی تازہ کریں',
+    '1 hr': '1 گھنٹا',
+    '2 hr': '2 گھنٹے',
+    '3 hr': '3 گھنٹے',
+    'Water Reminder': 'پانی کی یاد دہانی',
+    "Reset Today's Water Log": 'آج کے پانی کا ریکارڈ دوبارہ ترتیب دیں',
+    "Today's water log was reset.": 'آج کے پانی کا ریکارڈ دوبارہ ترتیب دے دیا گیا۔',
+    'Backup restored successfully.': 'بیک اپ کامیابی سے بحال ہوگیا۔',
+    'No activity history to export.': 'برآمد کرنے کے لیے سرگرمی کی کوئی تاریخ نہیں۔',
+    'PDF export failed.': 'PDF برآمد کرنے میں ناکامی ہوئی۔',
+    'CSV export failed.': 'CSV برآمد کرنے میں ناکامی ہوئی۔',
     'Text size, contrast and motion': 'متن کا حجم، رنگین تضاد اور حرکت',
     'Backup, restore, export and reset':
         'بیک اپ، بحالی، برآمد اور دوبارہ ترتیب',
@@ -210,12 +321,45 @@ abstract final class AppStrings {
     );
     if (locale == null || locale.localeName != 'ur') return source;
     if (_urdu.containsKey(source)) return _urdu[source]!;
-    return source
-        .replaceAll(' steps', ' قدم')
+    var translated = source
+        .replaceAll('PDF export failed.', 'PDF برآمد کرنے میں ناکامی ہوئی۔')
+        .replaceAll('CSV export failed.', 'CSV برآمد کرنے میں ناکامی ہوئی۔')
+        .replaceAll('Data operation failed:', 'ڈیٹا کارروائی ناکام ہوگئی:')
         .replaceAll(' daily goal', ' روزانہ ہدف')
+        .replaceAll(' average steps per recorded day', ' فی ریکارڈ شدہ دن اوسط قدم')
+        .replaceAll(' goals completed', ' ہدف مکمل ہوئے')
+        .replaceAll(' steps/day', ' قدم/دن')
+        .replaceAll(' steps', ' قدم')
+        .replaceAll(' Steps', ' قدم')
+        .replaceAll(' Activity improved by ', ' سرگرمی میں بہتری ہوئی ')
+        .replaceAll(' compared with last week', ' گزشتہ ہفتے کے مقابلے')
+        .replaceAll('Average:', 'اوسط:')
+        .replaceAll('Current Streak:', 'موجودہ تسلسل:')
+        .replaceAll('Longest Streak:', 'طویل ترین تسلسل:')
+        .replaceAll(' Days', ' دن')
+        .replaceAll('Achievements Unlocked', 'کامیابیاں حاصل ہوگئیں')
+        .replaceAll('overall progress', 'مجموعی پیش رفت')
         .replaceAll(' years', ' سال')
         .replaceAll(' minutes', ' منٹ')
-        .replaceAll(' hours', ' گھنٹے');
+        .replaceAll(' hours', ' گھنٹے')
+        .replaceAll(' steps', ' قدم')
+        .replaceAll(' days', ' دن')
+        .replaceAll(' day', ' دن')
+        .replaceAll(' active ', ' فعال ')
+        .replaceAll(' · estimate', ' · اندازہ')
+        .replaceAll('Jan', 'جنوری')
+        .replaceAll('Feb', 'فروری')
+        .replaceAll('Mar', 'مارچ')
+        .replaceAll('Apr', 'اپریل')
+        .replaceAll('May', 'مئی')
+        .replaceAll('Jun', 'جون')
+        .replaceAll('Jul', 'جولائی')
+        .replaceAll('Aug', 'اگست')
+        .replaceAll('Sep', 'ستمبر')
+        .replaceAll('Oct', 'اکتوبر')
+        .replaceAll('Nov', 'نومبر')
+        .replaceAll('Dec', 'دسمبر');
+    return translated;
   }
 }
 

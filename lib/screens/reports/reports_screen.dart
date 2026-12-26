@@ -621,7 +621,7 @@ class _ReportsHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
+              LocalizedText(
                 dateLabel,
                 style: TextStyle(
                   color: AppColors.primaryOf(context),
@@ -679,7 +679,7 @@ class _PeriodSelector extends StatelessWidget {
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
+                child: LocalizedText(
                   label,
                   style: TextStyle(
                     color: active
@@ -718,7 +718,7 @@ class _PeriodNavigation extends StatelessWidget {
           color: AppColors.primaryOf(context),
         ),
         Expanded(
-          child: Text(
+          child: LocalizedText(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -777,15 +777,21 @@ class _SummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            summary.records.isEmpty
-                ? 'No activity recorded for this period'
-                : '${summary.averageSteps} average steps per recorded day',
-            style: TextStyle(
-              color: AppColors.secondaryTextOf(context),
-              fontSize: 12,
-            ),
-          ),
+          summary.records.isEmpty
+              ? LocalizedText(
+                  'No activity recorded for this period',
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
+                    fontSize: 12,
+                  ),
+                )
+              : LocalizedText(
+                  '${summary.averageSteps} average steps per recorded day',
+                  style: TextStyle(
+                    color: AppColors.secondaryTextOf(context),
+                    fontSize: 12,
+                  ),
+                ),
           const SizedBox(height: 18),
           if (summary.records.isNotEmpty)
             LocalizedText(
@@ -1149,7 +1155,7 @@ class _DetailChip extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextOf(context),
@@ -1232,7 +1238,7 @@ class _ProgressMetric extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(color: AppColors.secondaryTextOf(context)),
         ),
@@ -1301,7 +1307,7 @@ class _WeeklyComparison extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     neutral
                         ? 'Activity is steady compared with last week'
                         : difference > 0
@@ -1354,7 +1360,7 @@ class _ComparisonRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(color: AppColors.secondaryTextOf(context)),
         ),
@@ -1469,7 +1475,7 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          LocalizedText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -1532,7 +1538,7 @@ class _BestDayCard extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
-                      Text(
+                      LocalizedText(
                         best.completed ? 'Goal completed' : 'Goal in progress',
                         style: TextStyle(
                           color: AppColors.primaryOf(context),
@@ -1627,7 +1633,7 @@ class _HistorySection extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            Text(
+                            LocalizedText(
                               record.completed ? 'Completed' : 'In progress',
                               style: TextStyle(
                                 color: AppColors.secondaryTextOf(context),
@@ -1898,7 +1904,7 @@ class _ReportCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: TextStyle(
               color: AppColors.textOf(context),
@@ -1986,7 +1992,7 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          LocalizedText(
             label,
             style: TextStyle(color: AppColors.secondaryTextOf(context)),
           ),
@@ -2098,7 +2104,7 @@ class _EmptyInline extends StatelessWidget {
         color: AppColors.secondaryOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
+      child: LocalizedText(
         message,
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.secondaryTextOf(context)),
@@ -2125,7 +2131,7 @@ class _ErrorState extends StatelessWidget {
               size: 42,
             ),
             const SizedBox(height: 14),
-            Text(
+            LocalizedText(
               message,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextOf(context)),

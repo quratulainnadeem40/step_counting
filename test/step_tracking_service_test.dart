@@ -64,6 +64,7 @@ void main() {
       permissionStatus: () async => PermissionStatus.denied,
       requestPermission: () async => PermissionStatus.denied,
       hasStepCounter: () async => true,
+      hasAccelerometer: () async => false,
       stepCountStream: () => const Stream<int>.empty(),
     );
     final states = <StepTrackingState>[];

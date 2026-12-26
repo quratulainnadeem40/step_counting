@@ -372,7 +372,7 @@ class WalkingSessionCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       active
                           ? phase == WalkingSessionPhase.running
                                 ? 'Session in progress'
@@ -424,7 +424,7 @@ class WalkingSessionCard extends StatelessWidget {
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                     ),
-                    label: Text(
+                    label: LocalizedText(
                       phase == WalkingSessionPhase.running ? 'Pause' : 'Resume',
                     ),
                   ),
@@ -569,7 +569,7 @@ class SevenDayChartCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    LocalizedText(
                       '$activeDays active ${activeDays == 1 ? 'day' : 'days'}',
                       style: TextStyle(
                         color: AppColors.primaryOf(context),
@@ -604,7 +604,7 @@ class SevenDayChartCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  LocalizedText(
                     'Steps',
                     style: TextStyle(
                       color: AppColors.secondaryTextOf(context),
@@ -633,7 +633,7 @@ class SevenDayChartCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        LocalizedText(
                           'Avg.',
                           style: TextStyle(
                             color: AppColors.textOf(context),
@@ -641,7 +641,7 @@ class SevenDayChartCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        Text(
+                        LocalizedText(
                           '$averageLabel steps/day',
                           style: TextStyle(
                             color: AppColors.secondaryTextOf(context),
@@ -709,7 +709,7 @@ class DailyMotivationCard extends StatelessWidget {
           Icon(Icons.auto_awesome_rounded, color: AppColors.primaryOf(context)),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
+            child: LocalizedText(
               message,
               style: TextStyle(
                 color: AppColors.textOf(context),
@@ -756,7 +756,7 @@ class _MetricCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          LocalizedText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
@@ -787,7 +787,7 @@ class _SessionMetric extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextOf(context),
@@ -816,7 +816,7 @@ class _Card extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: TextStyle(
               color: AppColors.textOf(context),

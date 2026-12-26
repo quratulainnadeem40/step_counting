@@ -38,7 +38,8 @@ class StepTrackingService {
     Future<PermissionStatus> Function()? permissionStatus,
     Future<PermissionStatus> Function()? requestPermission,
     Future<bool> Function()? hasStepCounter,
-    Stream<int> Function()? stepCountStream,
+    Future<bool> Function()? hasAccelerometer,
+    Stream<dynamic> Function()? stepCountStream,
     Duration sensorTimeout = const Duration(seconds: 8),
     this.isWeb = kIsWeb,
   }) : _permissionStatus =
@@ -47,6 +48,8 @@ class StepTrackingService {
            requestPermission ??
            (() => Permission.activityRecognition.request()),
        _hasStepCounter = hasStepCounter ?? StepTrackingService.hasStepSensor,
+       _hasAccelerometer =
+           hasAccelerometer ?? StepTrackingService.hasAccelerometer,
        _stepCountStream = stepCountStream ?? _androidStepCountStream,
        _sensorTimeoutDuration = sensorTimeout;
 
@@ -54,10 +57,11 @@ class StepTrackingService {
   final Future<PermissionStatus> Function() _permissionStatus;
   final Future<PermissionStatus> Function() _requestPermission;
   final Future<bool> Function() _hasStepCounter;
-  final Stream<int> Function() _stepCountStream;
+  final Future<bool> Function() _hasAccelerometer;
+  final Stream<dynamic> Function() _stepCountStream;
   final Duration _sensorTimeoutDuration;
   final bool isWeb;
-  StreamSubscription<int>? _subscription;
+  StreamSubscription<dynamic>? _subscription;
   Timer? _sensorTimeout;
   Timer? _retryTimer;
   Timer? _persistenceTimer;
@@ -68,6 +72,7 @@ class StepTrackingService {
   int _todaySteps = 0;
   final Map<int, int> _hourlySteps = {};
   String _storedDate = '';
+  String _storedSource = '';
   bool _startInProgress = false;
   bool _hasReceivedSensorEvent = false;
   Future<void> _eventQueue = Future<void>.value();
@@ -105,10 +110,12 @@ class StepTrackingService {
             message: 'Physical activity permission is required to read your Android step sensor.',
           ),
         );
-        return;
+        if (!await _hasAccelerometer()) return;
       }
 
-      if (!permission.isGranted) {
+      if (!permission.isGranted &&
+          !permission.isPermanentlyDenied &&
+          !permission.isRestricted) {
         _controller.add(
           StepTrackingState(
             steps: _todaySteps,
@@ -127,7 +134,7 @@ class StepTrackingService {
                   : 'Physical activity permission is required to read your Android step sensor.',
             ),
           );
-          return;
+          if (!await _hasAccelerometer()) return;
         }
       }
 
@@ -135,7 +142,7 @@ class StepTrackingService {
       await _loadStoredData();
       if (!await _hasStepCounter()) {
         _emitSensorUnavailable(
-          'This device does not provide a compatible Android step counter.',
+          'This device does not provide a compatible Android step sensor or accelerometer.',
         );
         return;
       }
@@ -196,6 +203,7 @@ class StepTrackingService {
     _storedRaw = _prefs!.getInt('step_tracking_raw') ?? -1;
     _baseline = _prefs!.getInt('step_tracking_baseline') ?? -1;
     _todaySteps = _prefs!.getInt('step_tracking_today') ?? 0;
+    _storedSource = _prefs!.getString('step_tracking_source') ?? '';
     _hourlySteps.clear();
     final rawHourly = _prefs!.getString('step_tracking_hourly');
     if (rawHourly != null) {
@@ -217,17 +225,34 @@ class StepTrackingService {
     }
   }
 
-  void _onStepCount(int event) {
+  void _onStepCount(dynamic event) {
     // Stream callbacks are serialized so rapid sensor events cannot race
     // persistence or overwrite a newer cumulative reading with an older one.
-    _eventQueue = _eventQueue.then((_) => _processStepCount(event)).catchError((
-      Object error,
-    ) {
-      _emitTrackingError('Step data could not be processed: $error');
-    });
+    _eventQueue = _eventQueue
+        .then((_) => _processNativeEvent(event))
+        .catchError((Object error) {
+          _emitTrackingError('Step data could not be processed: $error');
+        });
   }
 
-  Future<void> _processStepCount(int event) async {
+  Future<void> _processNativeEvent(dynamic event) async {
+    if (event is num) {
+      await _processStepCount(event.toInt(), 'counter');
+      return;
+    }
+    if (event is Map) {
+      final value = event['value'];
+      final source = event['source'];
+      if (value is num) {
+        await _processStepCount(
+          value.toInt(),
+          source is String ? source : 'counter',
+        );
+      }
+    }
+  }
+
+  Future<void> _processStepCount(int event, String source) async {
     try {
       _sensorTimeout?.cancel();
       final now = DateTime.now();
@@ -238,7 +263,16 @@ class StepTrackingService {
       if (_storedDate != today) {
         _storedDate = today;
         _hourlySteps.clear();
-        if (previousRaw >= 0 && event >= previousRaw) {
+        if (source == 'detector' || source == 'accelerometer') {
+          delta =
+              _storedSource == source &&
+                  previousRaw >= 0 &&
+                  event >= previousRaw
+              ? event - previousRaw
+              : event;
+          _todaySteps = delta.clamp(0, 999999999);
+          _baseline = 0;
+        } else if (previousRaw >= 0 && event >= previousRaw) {
           // The hardware counter is cumulative since boot. Preserve the delta
           // since the last saved event when the calendar day rolls over.
           _baseline = previousRaw;
@@ -248,6 +282,14 @@ class StepTrackingService {
           _baseline = event;
           _todaySteps = 0;
         }
+      } else if (source == 'detector' || source == 'accelerometer') {
+        if (_storedSource != source || previousRaw < 0) {
+          delta = event;
+        } else if (event >= previousRaw) {
+          delta = event - previousRaw;
+        }
+        _todaySteps = (_todaySteps + delta).clamp(0, 999999999);
+        _baseline = 0;
       } else if (previousRaw < 0) {
         _baseline = event - _todaySteps;
         _todaySteps = (event - _baseline).clamp(0, 999999999);
@@ -262,6 +304,7 @@ class StepTrackingService {
       }
 
       _storedRaw = event;
+      _storedSource = source;
       if (delta > 0) {
         _hourlySteps[now.hour] = (_hourlySteps[now.hour] ?? 0) + delta;
       }
@@ -343,6 +386,7 @@ class StepTrackingService {
     await _prefs!.setInt('step_tracking_raw', _storedRaw);
     await _prefs!.setInt('step_tracking_baseline', _baseline);
     await _prefs!.setInt('step_tracking_today', _todaySteps);
+    await _prefs!.setString('step_tracking_source', _storedSource);
     await _prefs!.setString(
       'step_tracking_hourly',
       jsonEncode(
@@ -378,14 +422,20 @@ class StepTrackingService {
     return available ?? false;
   }
 
-  static Stream<int> _androidStepCountStream() {
+  static Future<bool> hasAccelerometer() async {
+    const channel = MethodChannel('step_counting/sensors');
+    final available = await channel.invokeMethod<bool>('hasAccelerometer');
+    return available ?? false;
+  }
+
+  static Stream<dynamic> _androidStepCountStream() {
     const channel = EventChannel('step_counting/sensor_events');
     return channel.receiveBroadcastStream().map((event) {
       if (event is Map) {
-        final value = event['value'];
-        if (value is num) return value.toInt();
+        return event;
       }
-      return (event as num).toInt();
+      if (event is num) return event;
+      return event;
     });
   }
 }

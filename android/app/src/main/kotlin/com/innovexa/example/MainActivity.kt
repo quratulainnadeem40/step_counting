@@ -44,8 +44,11 @@ class MainActivity : FlutterFragmentActivity() {
                 "hasStepSensor" ->
                     result.success(
                         sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null ||
-                            sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
+                            sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null ||
+                            sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
                     )
+                "hasAccelerometer" ->
+                    result.success(sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null)
                 "startStepTracking" -> {
                     startStepService()
                     result.success(true)

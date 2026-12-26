@@ -686,7 +686,7 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              LocalizedText(
                 greeting,
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
@@ -705,7 +705,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              LocalizedText(
                 dateLabel,
                 style: TextStyle(
                   color: AppColors.secondaryTextOf(context),
@@ -719,7 +719,7 @@ class _Header extends StatelessWidget {
           onPressed: onNotifications,
           icon: const Icon(Icons.notifications_none_rounded),
           color: AppColors.textOf(context),
-          tooltip: 'Notifications',
+          tooltip: AppStrings.translate(context, 'Notifications'),
         ),
       ],
     );
@@ -886,7 +886,7 @@ class _CompletionMetric extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextOf(context),
@@ -1017,7 +1017,7 @@ class _StepCounterCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                        LocalizedText(
                           isLoading
                               ? 'INITIALIZING SENSOR...'
                               : 'TODAY\'S STEPS',
@@ -1250,7 +1250,7 @@ class _CounterMetric extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(
             color: secondaryForeground ?? AppColors.secondaryTextOf(context),
@@ -1348,7 +1348,7 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          LocalizedText(
             estimate ? '$label · estimate' : label,
             style: TextStyle(
               color: AppColors.secondaryTextOf(context),
