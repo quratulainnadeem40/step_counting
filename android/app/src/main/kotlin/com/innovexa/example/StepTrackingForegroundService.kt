@@ -3,6 +3,7 @@ package com.innovexa.example
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -86,6 +87,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     private var detectorCount = 0L
     private var fallbackCount = 0L
     private var lastRaw = -1L
+    private var lastCounterEventAtMs = 0L
     private var lastEventElapsedNs = 0L
     private var gravityX = 0f
     private var gravityY = 0f
@@ -99,10 +101,10 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
     private var rhythmConfirmed = false
     private var listenerRegistered = false
     private var lowerThreshold = 1.5f
-    private var upperThreshold = 15f
+    private var upperThreshold = 13.5f
     private var minimumIntervalMs = 300L
     private var maximumIntervalMs = 1200L
-    private var confirmationThreshold = 3
+    private var confirmationThreshold = 4
 
     // Persisted native daily state
     private var storedDate = ""
@@ -118,18 +120,20 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
 
         val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         lowerThreshold = prefs.getFloat("flutter.step_accel_lower_threshold", 1.5f)
-        upperThreshold = prefs.getFloat("flutter.step_accel_upper_threshold", 15f)
+        upperThreshold = prefs.getFloat("flutter.step_accel_upper_threshold", 13.5f)
         minimumIntervalMs =
             prefs.getInt("flutter.step_accel_min_interval_ms", 300).toLong()
         maximumIntervalMs =
             prefs.getInt("flutter.step_accel_max_interval_ms", 1200).toLong()
         confirmationThreshold =
-            prefs.getInt("flutter.step_accel_confirmation_steps", 3).coerceIn(2, 10)
+            prefs.getInt("flutter.step_accel_confirmation_steps", 4).coerceIn(2, 10)
         createNotificationChannel()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        loadNativeState()
         startAsForeground()
+        updateNotification()
         selectAndRegisterSensor()
         return START_STICKY
     }
@@ -228,15 +232,27 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
         }
     }
 
-    private fun buildNotification(): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun buildNotification(): Notification {
+        val launchIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+        val contentIntent = PendingIntent.getActivity(this, 0, launchIntent, pendingFlags)
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.mipmap.sym_def_app_icon)
             .setContentTitle("StepTrack")
-            .setContentText("Daily step tracking is active ($todaySteps steps today)")
+            .setContentText("$todaySteps steps today • Tap to open")
+            .setContentIntent(contentIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
+    }
 
     private fun updateNotification() {
         val manager = getSystemService(NotificationManager::class.java)
@@ -399,26 +415,41 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             baseline = raw - todaySteps
             bridgedStepsSinceCounter = 0
         } else {
+            val nowMs = SystemClock.elapsedRealtime()
             val rawDelta = (raw - previousRaw).toInt().coerceAtLeast(0)
-            delta = (rawDelta - bridgedStepsSinceCounter).coerceAtLeast(0)
-            bridgedStepsSinceCounter = 0
-            val counterToday = (raw - baseline).toInt().coerceIn(0, 999_999_999)
-            if (counterToday >= todaySteps) {
-                todaySteps = counterToday
+            val elapsedSec = if (lastCounterEventAtMs > 0L) {
+                ((nowMs - lastCounterEventAtMs) / 1000.0).coerceAtLeast(0.5)
             } else {
+                0.0
+            }
+            val isUnrealisticSpike =
+                lastCounterEventAtMs > 0L && elapsedSec >= 2.0 && (rawDelta / elapsedSec) > 5.0
+
+            if (isUnrealisticSpike) {
+                Log.w(TAG, "STEP_SPIKE_REJECTED rawDelta=$rawDelta elapsedSec=$elapsedSec")
+                delta = 0
+                bridgedStepsSinceCounter = 0
                 baseline = raw - todaySteps
+            } else {
+                delta = (rawDelta - bridgedStepsSinceCounter).coerceAtLeast(0)
+                bridgedStepsSinceCounter = 0
+                val counterToday = (raw - baseline).toInt().coerceIn(0, 999_999_999)
+                if (counterToday >= todaySteps) {
+                    todaySteps = counterToday
+                } else {
+                    baseline = raw - todaySteps
+                }
             }
         }
 
+        lastCounterEventAtMs = SystemClock.elapsedRealtime()
         lastRaw = raw
         if (delta > 0) {
             val hour = currentHour()
             hourlySteps[hour] = (hourlySteps[hour] ?: 0) + delta
         }
         saveNativeState()
-        if (delta > 0) {
-            updateNotification()
-        }
+        updateNotification()
         broadcast(value = raw, delta = delta, reset = reset, eventSource = "counter")
     }
 
@@ -488,7 +519,7 @@ class StepTrackingForegroundService : Service(), SensorEventListener {
             peakValue = max(peakValue, filteredMagnitude)
             if (filteredMagnitude < 0.6f) {
                 val peakToValley = peakValue - filteredMagnitude
-                if (peakToValley < 1.0f) {
+                if (peakToValley < 1.2f) {
                     resetPeak()
                     return
                 }
